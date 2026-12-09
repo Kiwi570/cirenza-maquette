@@ -1608,6 +1608,14 @@ section { position: relative; }
 .inscription__acompte { margin: 1rem 0 1.4rem; padding: 1.2rem 1.4rem; border-radius: var(--rayon); background: var(--neige); border: 1px solid var(--ligne); }
 .inscription__montant { font-size: 1.4rem; color: var(--ambre-texte); margin-left: .4rem; }
 .inscription__merci { grid-column: 2; }
+/* v8.7 · rétractation en ligne (lettre de Lisa, 4.2) */
+.retractation__form { margin-top: 2rem; }
+.retractation__form .champ .note { margin: .4rem 0 0; }
+.recu { margin: 1.4rem 0 0; display: grid; gap: .6rem; }
+.recu div { display: grid; grid-template-columns: minmax(10rem, auto) 1fr; gap: 1rem; align-items: baseline; }
+.recu dt { font-family: var(--mono); font-size: .8125rem; letter-spacing: .02em; color: var(--granite-doux); }
+.recu dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .recu div { grid-template-columns: 1fr; gap: .1rem; } }
 /* Recherche */
 .recherche { padding: calc(var(--entete) + 8vh) var(--marge) 14vh; max-width: 1000px; }
 .recherche__form { display: flex; gap: .6rem; margin: 1.6rem 0 1rem; }

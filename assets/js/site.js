@@ -2390,6 +2390,21 @@
   function inscriptions() {
     $$('[data-inscription]').forEach(function (f) {
       var merci = f.parentNode.querySelector('.inscription__merci');
+      // v8.7 · rétractation : le numéro de commande peut arriver dans l'adresse (lien du courriel de commande : ?order=…)
+      var dansAdresse = /[?&]order=([^&#]+)/.exec(location.search);
+      if (dansAdresse && f.elements.commande && !f.elements.commande.value) {
+        try { f.elements.commande.value = decodeURIComponent(dansAdresse[1].replace(/\+/g, ' ')).slice(0, 60); } catch (err) {}
+      }
+      // v8.7 · le message de confirmation reprend ce qui vient d'être envoyé, avec la date et l'heure
+      function recu() {
+        if (!merci) return;
+        $$('[data-recu]', merci).forEach(function (el) {
+          var cle = el.getAttribute('data-recu'), c = f.elements[cle];
+          el.textContent = cle === 'date'
+            ? new Date().toLocaleString(D.langue === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })
+            : ((c && c.value) || '').trim();
+        });
+      }
       var resume = $('.formulaire__erreurs', f);
       var fr = D.langue === 'fr';
       var OBL = T.form_obligatoire || (fr ? 'Ce champ est obligatoire.' : 'This field is required.');
@@ -2421,6 +2436,7 @@
         if (echec) echec.hidden = true;
         occupe(f, true);
         wixEnvoyer(f, wixLire(f)).then(function () {
+          recu();
           f.hidden = true;
           if (merci) { merci.hidden = false; merci.focus(); }
         }, function () {

@@ -187,11 +187,14 @@ Toutes sont réalisables, mais **Wix et Mailchimp ne suppriment rien tout seuls 
   - La page de paiement Wix suit les réglages de confidentialité de ton site Wix : on les règle ensemble à la séance 1.
 - **4.2. Bouton de rétractation** : Wix Stores ne le propose pas tout fait.
   - L'aide Wix (mise à jour le 30 juin 2026) conseille d'ajouter un bouton qui mène à un formulaire. Des applications payantes existent aussi, mais on n'en a pas besoin.
-  - **Ce que je construis** :
+  - **C'est construit, sur le site de test** :
     - un lien « Withdraw from the contract here » / « Renoncer au contrat ici » dans le pied de page de toutes les pages, donc visible pendant les 14 jours et au-delà ;
-    - une page où l'acheteur indique son nom, son e-mail et choisit sa commande ;
+    - une page où l'acheteur indique son nom, son e-mail et son numéro de commande ;
     - un bouton « Confirm withdrawal » / « Confirmer la rétractation » ;
-    - un e-mail d'accusé de réception envoyé tout de suite par ton site Wix, avec une copie à atelier@cirenza.com.
+    - un e-mail d'accusé de réception envoyé tout de suite à l'acheteur par le site Wix, avec son nom, son numéro de commande, la date et l'heure.
+  - **« Choisir la commande »** : sans compte client, l'acheteur saisit son numéro de commande. Le lien de l'e-mail de commande (4.5) le remplira à sa place.
+  - **Le texte de l'e-mail est provisoire** : « We have received your withdrawal from the contract. » / « Nous avons bien reçu votre rétractation. » Envoie-moi ton texte, je le mets tel quel.
+  - **La copie pour atelier@cirenza.com** : chaque rétractation arrive dans le tableau de bord Wix (Formulaires). On règle la notification par e-mail sur ton site, ensemble à la séance 1.
   - **Une question** : ta lettre dit « Withdraw from the contract here », mais tes CGV en anglais (partie 9) disent « Cancel contract here ». Lequel gardes-tu ? Les deux textes doivent être identiques.
 - **4.3 et 4.4. Bouton et case du panier** : fait dans le panier du nouveau site.
   - La case « I have read and accept the terms of sale » / « J'ai lu et j'accepte les conditions générales de vente » est obligatoire et décochée par défaut. Elle renvoie à la page CGV.

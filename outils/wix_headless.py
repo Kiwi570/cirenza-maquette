@@ -75,4 +75,11 @@ FORMULAIRES = {'pip': {'id': '66628789-e92d-481f-96b2-f14cd103c63f',
             'champs': {'email': 'email_1b3aa5',
                        'abonnement': 'newsletter_26fb2e',
                        'liste': 'list_9e9c23',
-                       'langue': 'page_language_0b3fe4'}}}
+                       'langue': 'page_language_0b3fe4'}},
+ # v8.7 · rétractation en ligne (lettre de Lisa, 4.2) : formulaire « Withdrawal » et automatisation
+ # « Withdrawal · acknowledgment of receipt » (e-mail d'accusé de réception envoyé par Wix à l'acheteur)
+ 'retractation': {'id': '2d19e53e-32be-4327-96b3-380e7fb691f2',
+                  'champs': {'nom': 'name_5228f8',
+                             'email': 'email_d9802f',
+                             'commande': 'order_number_a6e74f',
+                             'langue': 'page_language_41b8b3'}}}

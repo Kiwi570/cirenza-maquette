@@ -1,5 +1,17 @@
 # Historique
 
+## v8.7 · 9 décembre 2026 · rétractation en ligne (lettre de Lisa, 4.2)
+
+Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.
+
+- Pied de page de toutes les pages : lien « Withdraw from the contract here » / « Renoncer au contrat ici ».
+- Nouvelle page `/withdrawal` et `/fr/withdrawal` : nom, courriel, numéro de commande, bouton « Confirm withdrawal » / « Confirmer la rétractation ». La phrase d'introduction est reprise mot pour mot des CGV de Lisa (point 9) ; le générateur s'arrête si elle n'y figure plus.
+- Après l'envoi, la page affiche ce qui vient d'être envoyé, avec la date et l'heure. Le numéro de commande peut arriver dans l'adresse (`?order=…`) : ce sera le lien du futur e-mail de commande (4.5).
+- Wix, site de test : formulaire « Withdrawal » (Wix Forms) et automatisation « Withdrawal · acknowledgment of receipt ». Elle envoie tout de suite à l'acheteur un e-mail d'accusé de réception, en anglais puis en français, avec son nom, son numéro de commande, la date et l'heure. Texte provisoire, à valider par Lisa.
+- Vérifié : 32 contrôles en navigateur (EN, FR, téléphone, envoi incomplet refusé, échec signalé, lien présent sur les 93 pages), un envoi réel accepté par Wix, e-mail vérifié en aperçu.
+- À tester depuis une connexion normale : la réception de l'e-mail. Les envois partis de l'outil de développement sont classés en indésirables par Wix (adresse IP), donc l'automatisation ne se déclenche pas pour eux.
+- Reste à construire : l'e-mail de commande (4.5), le vrai panier avec Stripe et l'acompte de 200 € (10.1, 10.2), Mailchimp (5.4), les redirections dans Wix (10.3).
+
 ## v8.6 · 9 décembre 2026 · relecture de la lettre de Lisa, point par point
 
 Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.

@@ -38,6 +38,7 @@ PAGES = {
     "politique_cookies": {"en": "cookies", "fr": "fr/cookies"},
     "conditions_site": {"en": "terms-of-use", "fr": "fr/terms-of-use"},
     "cgv": {"en": "terms-of-sale", "fr": "fr/terms-of-sale"},
+    "retractation": {"en": "withdrawal", "fr": "fr/withdrawal"},
 }
 DOSSIER_SALLES = {"en": "works", "fr": "fr/oeuvres"}
 
@@ -74,7 +75,7 @@ T = {
         "accroche": "Painting light, water, rock and time",
         "description": "Lisa Cirenza is a painter in the French Alps: light, water, rock and time (ice, snow, fog, lake and mountains) in encaustic, mixed media, oil and watercolour.",
         "nav": {"accueil": "Home", "oeuvres": "Portfolio", "artiste": "Bio", "parcours": "CV", "presse": "Press", "espace": "L'Espace", "cours": "Classes", "evenements": "Gather at the Espace", "retraites": "Retreats", "pip": "Painting in Paradise", "encaustics": "Alpine Creative Pause", "boutique": "Commissions and Available Works", "contact": "Contact",
-                "salon_the": "Boutique & Tea Room", "cosessions": "Co-Creating Sessions", "expositions": "Exhibitions & Events", "recherche": "Search", "mentions": "Legal notice", "confidentialite": "Privacy policy", "politique_cookies": "Cookie policy", "conditions_site": "Website terms of use", "cgv": "Terms of sale", "conditions": "Retreat payment and cancellation", "inscription_pip": "Registration", "inscription_encaustics": "Registration",
+                "salon_the": "Boutique & Tea Room", "cosessions": "Co-Creating Sessions", "expositions": "Exhibitions & Events", "recherche": "Search", "mentions": "Legal notice", "confidentialite": "Privacy policy", "politique_cookies": "Cookie policy", "conditions_site": "Website terms of use", "cgv": "Terms of sale", "retractation": "Withdraw from the contract here", "conditions": "Retreat payment and cancellation", "inscription_pip": "Registration", "inscription_encaustics": "Registration",
                 "cours_prives": "Bespoke Courses & Workshops", "studio": "Studio notes", "archive": "Archive", "editions": "Lucite blocks", "recent": "A Record of Time", "declaration": "Statement", "bio": "Bio"},
         "univers": {"atelier": "Artist", "atelier_long": "Lisa Cirenza · Fine Art", "atelier_sous": "Works, editions, commissions", "espace": "Espace", "espace_long": "Espace Créa-Tea-Vité", "espace_sous": "Gallery, tea room, classes, retreats", "aria": "Choose a side of the house"},
         "disponible": "Available", "non_disponible": "Not for sale", "en_pret": "On loan", "reserve": "Reserved",
@@ -113,7 +114,7 @@ T = {
         "accroche": "Peintre de la lumière, de l'eau, de la roche et du temps",
         "description": "Lisa Cirenza, peintre dans les Alpes françaises : la lumière, l'eau, la roche et le temps (glace, neige, brouillard, lac et montagnes), à l'encaustique, en techniques mixtes, à l'huile et à l'aquarelle.",
         "nav": {"accueil": "Accueil", "oeuvres": "Portfolio", "artiste": "Bio", "parcours": "Parcours", "presse": "Presse", "espace": "L'Espace", "cours": "Cours", "evenements": "Se réunir à l'Espace", "retraites": "Retraites", "pip": "Peindre au paradis", "encaustics": "Pause créative alpine", "boutique": "Commandes et œuvres disponibles", "contact": "Contact",
-                "salon_the": "Boutique et salon de thé", "cosessions": "Sessions de co-création", "expositions": "Expositions et événements", "recherche": "Rechercher", "mentions": "Mentions légales", "confidentialite": "Politique de confidentialité", "politique_cookies": "Politique de cookies", "conditions_site": "Conditions d'utilisation du site", "cgv": "Conditions générales de vente", "conditions": "Paiement et annulation des stages", "inscription_pip": "Inscription", "inscription_encaustics": "Inscription",
+                "salon_the": "Boutique et salon de thé", "cosessions": "Sessions de co-création", "expositions": "Expositions et événements", "recherche": "Rechercher", "mentions": "Mentions légales", "confidentialite": "Politique de confidentialité", "politique_cookies": "Politique de cookies", "conditions_site": "Conditions d'utilisation du site", "cgv": "Conditions générales de vente", "retractation": "Renoncer au contrat ici", "conditions": "Paiement et annulation des stages", "inscription_pip": "Inscription", "inscription_encaustics": "Inscription",
                 "cours_prives": "Cours et ateliers sur mesure", "studio": "Notes d'atelier", "archive": "Archive", "editions": "Blocs en lucite", "recent": "Strates du temps", "declaration": "Déclaration", "bio": "Biographie"},
         "univers": {"atelier": "Artiste", "atelier_long": "Lisa Cirenza · Fine Art", "atelier_sous": "Œuvres, éditions, commandes", "espace": "Espace", "espace_long": "Espace Créa-Tea-Vité", "espace_sous": "Galerie, salon de thé, cours, retraites", "aria": "Choisir un côté de la maison"},
         "disponible": "Disponible", "non_disponible": "Non disponible à la vente", "en_pret": "En prêt", "reserve": "Réservée",
