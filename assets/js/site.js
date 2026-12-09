@@ -62,7 +62,7 @@
     });
   }
   /* Copie hébergée chez Wix : les images des œuvres et les photos sont dans la médiathèque Wix (assets/js/medias.js). */
-  function M(p) { var m = window.LC_MEDIAS; return (m && m[p]) || A + p; }
+  function M(p) { if (/^https?:/.test(p)) return p; var m = window.LC_MEDIAS; return (m && m[p]) || A + p; }
   function urlOeuvre(id, taille) { return M('img/oeuvres/' + id + '-' + taille + '.webp'); }
 
   /* ------------------------------------------------------------ boucle unique */
@@ -1831,6 +1831,14 @@
       b.addEventListener('click', function () {
         var c = b.getAttribute('data-payer');
         if (!PN[c].length || b.disabled) return;
+        // v8 · case des CGV obligatoire, décochée par défaut (lettre de Lisa, 4.4)
+        var cgv = b.parentNode && $('[data-cgv]', b.parentNode), cgvErr = cgv && $('.champ__erreur', cgv.closest('.panier__cgv'));
+        if (cgv && b.getAttribute('data-mode') !== 'demande' && !cgv.checked) {
+          if (cgvErr) cgvErr.textContent = TX.cgv || '';
+          cgv.setAttribute('aria-invalid', 'true'); cgv.focus();
+          return;
+        }
+        if (cgv) { cgv.removeAttribute('aria-invalid'); if (cgvErr) cgvErr.textContent = ''; cgv.checked = false; }
         b.disabled = true;
         var recu = $('[data-recu="' + c + '"]', tiroir);
         recu.textContent = (b.getAttribute('data-mode') === 'demande' ? TX.recu_demande : TX.recu_paye).replace('{n}', noms[c]);
@@ -1855,7 +1863,7 @@
       };
       $$('.filtre', filtres).forEach(function (x) { x.addEventListener('click', function () { filtrer(x.getAttribute('data-filtre'), true); }); });
       var f0 = params.get('filtre');
-      if (f0 === 'edition' || f0 === 'original') filtrer(f0, false);
+      if (f0 === 'tirage' || f0 === 'original') filtrer(f0, false);
     }
     rendre();
   }

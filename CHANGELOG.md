@@ -1,5 +1,20 @@
 # Historique
 
+## v8 · 9 décembre 2026 · lettre de Lisa du 6 décembre
+
+Réponses point par point : `REPONSES-LISA-3.md`. cirenza.com n'est pas modifié (lecture seule).
+
+- **Pages légales et CGV** copiées mot pour mot depuis les PDF de Lisa, en anglais et en français : mentions légales, confidentialité, cookies, conditions d'utilisation, conditions générales de vente (avec le formulaire de rétractation), paiement et annulation des retraites. Adresses /legal-notice, /privacy, /cookies, /terms-of-use, /terms-of-sale, /retreat-terms (français sous /fr/) ; les anciennes adresses y renvoient. Aucun crochet publié ; date de mise à jour écrite le jour de la mise en ligne ; téléphone et adresse de retour remplis.
+- **Pied de page** : les six liens légaux sur toutes les pages ; « VAT FR83 989 397 146 » / « TVA FR83 989 397 146 ».
+- **Accroche** (8 décembre) : « Learn to see like an artist. And find the courage to say it your way. » / « Apprenez à voir comme une artiste. Et trouvez le courage de le dire à votre façon. »
+- **Séances sur mesure** : la carte des expériences créatives de Lisa (dix expériences en trois familles, atelier ouvert, plein air, approche, témoignages, bon à savoir, tarifs exacts). Français : sa carte ; anglais : sa page /privateclasses, rien de traduit par nous.
+- **Formulaires** : cases 5.1 (conditions des retraites, obligatoire, lien vers /retreat-terms), 5.2 (données de santé, obligatoire dès qu'un champ santé est rempli, texte d'aide), 5.3 (photos) et 5.4 (lettre d'information), décochées par défaut ; toutes les options de logement.
+- **Boutique** : les cinq tirages et les trois originaux du Wix Stores de Lisa, avec leurs variantes, prix et images servies par Wix ; filtres Originaux / Tirages ; section « Lucite blocks » / « Blocs en lucite » ; délais de livraison renvoyés vers les CGV.
+- **Panier** : case obligatoire « I have read and accept the terms of sale » / « J'ai lu et j'accepte les conditions générales de vente » (lien vers les CGV), bouton « Order with obligation to pay » / « Commander avec obligation de paiement ».
+- **Polices et couleurs** : Lora pour les titres et le texte (italique pour les citations), Fraunces seulement pour le nom de Lisa, bleu profond `#172B48` pour le pied de page et le bandeau des témoignages ; étiquettes en 13 px graisse normale, adresse en 15 px ; grands titres un peu réduits.
+- **En-tête** : plus aucun chevauchement entre 1 280 et 1 600 px (libellé « Search » seulement au-delà de 1 680 px).
+- **Notes de maquette retirées** : « Mock-up », « to come », « example », lieux « à confirmer », transporteur « à confirmer », documentaire BBC « titre et année à venir ».
+
 ## v7.2 · 26 novembre 2026 · un seul compte de paiement
 
 - La SAS vend aussi les œuvres (accord du comptable de Lisa) : le Stripe artiste est retiré. Un seul panier, un seul paiement, à l'Espace Créa-Tea-Vité (SAS Atelier Truffle).

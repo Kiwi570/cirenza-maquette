@@ -162,7 +162,7 @@ PIP = {
     "decor_jour": {1: "refuge-alpage-terrasse-16x9"},
     "etapes": [
         {"nom": "La Clusaz", "lat": 45.9045, "lon": 6.4237, "jour": 1, "texte": {"en": "Espace Créa-Tea-Vité, our home base", "fr": "L'Espace Créa-Tea-Vité, notre camp de base"}},
-        {"nom": "Col des Aravis", "lat": 45.8734, "lon": 6.4646, "jour": 2, "texte": {"en": "Hike to a refuge, painting facing the Mont Blanc range (exact place to be confirmed)", "fr": "Marche jusqu'à un refuge, peinture face au Mont-Blanc (lieu exact à confirmer)"}},
+        {"nom": "Col des Aravis", "lat": 45.8734, "lon": 6.4646, "jour": 2, "texte": {"en": "Hike to a refuge, painting facing the Mont Blanc range", "fr": "Marche jusqu'à un refuge, peinture face au Mont-Blanc"}},
         {"nom": {"en": "Lake Annecy", "fr": "Lac d'Annecy"}, "lat": 45.862, "lon": 6.175, "jour": 3, "texte": {"en": "Sunset dinner, paragliders overhead", "fr": "Dîner au coucher du soleil, sous les parapentes"}},
         {"nom": "Talloires", "lat": 45.8406, "lon": 6.2133, "jour": 4, "texte": {"en": "In the footsteps of Cézanne", "fr": "Sur les traces de Cézanne"}},
     ],
@@ -294,7 +294,7 @@ ENCAUSTICS = {
     "decor_jour": {},
     "etapes": [
         {"nom": "La Clusaz", "lat": 45.9045, "lon": 6.4237, "jour": 1, "texte": {"en": "Espace Créa-Tea-Vité, our home base", "fr": "L'Espace Créa-Tea-Vité, notre camp de base"}},
-        {"nom": {"en": "A mountain valley", "fr": "Un vallon de montagne"}, "lat": 45.8734, "lon": 6.4646, "jour": 2, "texte": {"en": "Hike up to a high valley, black and white studies (exact place to be confirmed)", "fr": "Montée vers un vallon d'altitude, études en noir et blanc (lieu exact à confirmer)"}},
+        {"nom": {"en": "A mountain valley", "fr": "Un vallon de montagne"}, "lat": 45.8734, "lon": 6.4646, "jour": 2, "texte": {"en": "Hike up to a high valley, black and white studies", "fr": "Montée vers un vallon d'altitude, études en noir et blanc"}},
         {"nom": {"en": "Lake Annecy", "fr": "Lac d'Annecy"}, "lat": 45.862, "lon": 6.175, "jour": 3, "texte": {"en": "Sunset dinner, paragliders overhead", "fr": "Dîner au coucher du soleil, sous les parapentes"}},
         {"nom": {"en": "Annecy or Talloires", "fr": "Annecy ou Talloires"}, "lat": 45.8992, "lon": 6.1294, "jour": 4, "texte": {"en": "A day of shapes and textures", "fr": "Une journée de formes et de textures"}},
     ],

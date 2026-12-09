@@ -30,13 +30,14 @@ PAGES = {
     "expositions": {"en": "exhibitions-events", "fr": "fr/expositions-evenements"},
     "inscription_pip": {"en": "regjune27", "fr": "fr/regjune27"},
     "inscription_encaustics": {"en": "septregistration", "fr": "fr/septregistration"},
-    "conditions": {"en": "retreats/payment-and-cancellation", "fr": "fr/retraites/paiement-et-annulation"},
+    "conditions": {"en": "retreat-terms", "fr": "fr/retreat-terms"},  # v8 · adresses demandées par Lisa
     "recherche": {"en": "search", "fr": "fr/recherche"},
-    # v7 · pages légales : textes de Lisa à venir (EN/FR), modifiables dans Wix sur le site final
-    "mentions": {"en": "legal-notice", "fr": "fr/mentions-legales"},
-    "confidentialite": {"en": "privacy-policy", "fr": "fr/confidentialite"},
-    "politique_cookies": {"en": "cookie-policy", "fr": "fr/politique-cookies"},
-    "conditions_site": {"en": "website-terms", "fr": "fr/conditions-d-utilisation"},
+    # v8 · pages légales : textes de Lisa mot pour mot (PDF du 6 décembre 2026), adresses qu'elle a choisies
+    "mentions": {"en": "legal-notice", "fr": "fr/legal-notice"},
+    "confidentialite": {"en": "privacy", "fr": "fr/privacy"},
+    "politique_cookies": {"en": "cookies", "fr": "fr/cookies"},
+    "conditions_site": {"en": "terms-of-use", "fr": "fr/terms-of-use"},
+    "cgv": {"en": "terms-of-sale", "fr": "fr/terms-of-sale"},
 }
 DOSSIER_SALLES = {"en": "works", "fr": "fr/oeuvres"}
 
@@ -73,8 +74,8 @@ T = {
         "accroche": "Painting light, water, rock and time",
         "description": "Lisa Cirenza is a painter in the French Alps: light, water, rock and time (ice, snow, fog, lake and mountains) in encaustic, mixed media, oil and watercolour.",
         "nav": {"accueil": "Home", "oeuvres": "Portfolio", "artiste": "Bio", "parcours": "CV", "presse": "Press", "espace": "L'Espace", "cours": "Classes", "evenements": "Gather at the Espace", "retraites": "Retreats", "pip": "Painting in Paradise", "encaustics": "Alpine Creative Pause", "boutique": "Commissions and Available Works", "contact": "Contact",
-                "salon_the": "Boutique & Tea Room", "cosessions": "Co-Creating Sessions", "expositions": "Exhibitions & Events", "recherche": "Search", "mentions": "Legal notice", "confidentialite": "Privacy policy", "politique_cookies": "Cookie policy", "conditions_site": "Website terms", "conditions": "Payment & cancellation", "inscription_pip": "Registration", "inscription_encaustics": "Registration",
-                "cours_prives": "Bespoke Courses & Workshops", "studio": "Studio notes", "archive": "Archive", "editions": "Collectors' editions", "recent": "A Record of Time", "declaration": "Statement", "bio": "Bio"},
+                "salon_the": "Boutique & Tea Room", "cosessions": "Co-Creating Sessions", "expositions": "Exhibitions & Events", "recherche": "Search", "mentions": "Legal notice", "confidentialite": "Privacy policy", "politique_cookies": "Cookie policy", "conditions_site": "Website terms of use", "cgv": "Terms of sale", "conditions": "Retreat payment and cancellation", "inscription_pip": "Registration", "inscription_encaustics": "Registration",
+                "cours_prives": "Bespoke Courses & Workshops", "studio": "Studio notes", "archive": "Archive", "editions": "Lucite blocks", "recent": "A Record of Time", "declaration": "Statement", "bio": "Bio"},
         "univers": {"atelier": "Artist", "atelier_long": "Lisa Cirenza · Fine Art", "atelier_sous": "Works, editions, commissions", "espace": "Espace", "espace_long": "Espace Créa-Tea-Vité", "espace_sous": "Gallery, tea room, classes, retreats", "aria": "Choose a side of the house"},
         "disponible": "Available", "non_disponible": "Not for sale", "en_pret": "On loan", "reserve": "Reserved",
         "inventaire": "Inventory no.", "parue_dans": "Featured in",
@@ -117,8 +118,8 @@ T = {
         "accroche": "Peintre de la lumière, de l'eau, de la roche et du temps",
         "description": "Lisa Cirenza, peintre dans les Alpes françaises : la lumière, l'eau, la roche et le temps (glace, neige, brouillard, lac et montagnes), à l'encaustique, en techniques mixtes, à l'huile et à l'aquarelle.",
         "nav": {"accueil": "Accueil", "oeuvres": "Portfolio", "artiste": "Bio", "parcours": "Parcours", "presse": "Presse", "espace": "L'Espace", "cours": "Cours", "evenements": "Se réunir à l'Espace", "retraites": "Retraites", "pip": "Peindre au paradis", "encaustics": "Pause créative alpine", "boutique": "Commandes et œuvres disponibles", "contact": "Contact",
-                "salon_the": "Boutique et salon de thé", "cosessions": "Sessions de co-création", "expositions": "Expositions et événements", "recherche": "Rechercher", "mentions": "Mentions légales", "confidentialite": "Politique de confidentialité", "politique_cookies": "Politique cookies", "conditions_site": "Conditions d'utilisation", "conditions": "Paiement et annulation", "inscription_pip": "Inscription", "inscription_encaustics": "Inscription",
-                "cours_prives": "Cours et ateliers sur mesure", "studio": "Notes d'atelier", "archive": "Archive", "editions": "Éditions de collection", "recent": "Strates du temps", "declaration": "Déclaration", "bio": "Biographie"},
+                "salon_the": "Boutique et salon de thé", "cosessions": "Sessions de co-création", "expositions": "Expositions et événements", "recherche": "Rechercher", "mentions": "Mentions légales", "confidentialite": "Politique de confidentialité", "politique_cookies": "Politique de cookies", "conditions_site": "Conditions d'utilisation du site", "cgv": "Conditions générales de vente", "conditions": "Paiement et annulation des stages", "inscription_pip": "Inscription", "inscription_encaustics": "Inscription",
+                "cours_prives": "Cours et ateliers sur mesure", "studio": "Notes d'atelier", "archive": "Archive", "editions": "Blocs en lucite", "recent": "Strates du temps", "declaration": "Déclaration", "bio": "Biographie"},
         "univers": {"atelier": "Artiste", "atelier_long": "Lisa Cirenza · Fine Art", "atelier_sous": "Œuvres, éditions, commandes", "espace": "Espace", "espace_long": "Espace Créa-Tea-Vité", "espace_sous": "Galerie, salon de thé, cours, retraites", "aria": "Choisir un côté de la maison"},
         "disponible": "Disponible", "non_disponible": "Non disponible à la vente", "en_pret": "En prêt", "reserve": "Réservée",
         "inventaire": "N° d'inventaire", "parue_dans": "Parue dans",
@@ -253,16 +254,16 @@ HISTOIRES = {
 PRESSE = [
     # v5 · réunion : le podcast vient de sortir ; nom de l'émission, titre de l'épisode et lien à envoyer par Lisa
     {"titre": "Podcast interview", "media": "Podcast", "date": {"en": "November 2026", "fr": "novembre 2026"},
-     "texte": {"en": "A new podcast interview with Lisa about A Record of Time and Espace Créa-Tea-Vité. Show, episode title and link to come.",
-               "fr": "Un nouvel entretien en podcast avec Lisa, sur Strates du temps et l'Espace Créa-Tea-Vité. Nom de l'émission, titre de l'épisode et lien à venir."},
+     "texte": {"en": "A new podcast interview with Lisa about A Record of Time and Espace Créa-Tea-Vité.",
+               "fr": "Un nouvel entretien en podcast avec Lisa, sur Strates du temps et l'Espace Créa-Tea-Vité."},
      "url": None, "image": "atelier/glacier-sur-le-chevalet", "nouveau": True, "ancre": "podcast"},
     {"titre": "Beyond the Surface", "media": "Wax Fusion · International Encaustic Artists", "date": {"en": "Fall 2026, issue XIV", "fr": "automne 2026, n° XIV"},
      "texte": {"en": "“The Luminous Layer: Cultivating Hope through Creativity in an Uncertain World.” A fourteen-page feature written by Lisa: the paradox of a hyper-connected world, the physics of light in wax, works in progress, and the founding of Espace Créa-Tea-Vité.",
                "fr": "« The Luminous Layer : cultiver l'espoir par la créativité dans un monde incertain. » Un dossier de quatorze pages écrit par Lisa : le paradoxe d'un monde hyperconnecté, la physique de la lumière dans la cire, les œuvres en cours et la naissance de l'Espace Créa-Tea-Vité."},
      "url": "https://online.fliphtml5.com/InternationalEncausticArtists/Wax_Fusion_Fall_2026_Issue_14_Master/#p=18", "image": "presse/wax-fusion-fall-2026-couverture", "nouveau": True},
     {"titre": "L'art de créer du lien avec Lisa Cirenza", "media": "M2616 · La Clusaz", "date": {"en": "December 2026 (forthcoming)", "fr": "décembre 2026 (à paraître)"},
-     "texte": {"en": "Portrait in the La Clusaz lifestyle magazine: painter, trained scientist, mentor, passionate skier and nature lover. Magazine name and link to be confirmed on publication.",
-               "fr": "Portrait dans le magazine art de vivre de La Clusaz : « artiste peintre, scientifique de formation, mentor, skieuse passionnée et amoureuse de la nature ». Nom exact du magazine et lien à confirmer à la parution."},
+     "texte": {"en": "Portrait in the La Clusaz lifestyle magazine: painter, trained scientist, mentor, passionate skier and nature lover.",
+               "fr": "Portrait dans le magazine art de vivre de La Clusaz : « artiste peintre, scientifique de formation, mentor, skieuse passionnée et amoureuse de la nature »."},
      "url": None, "image": "espace/visiteuse-contemplation", "nouveau": True, "a_paraitre": True},
     {"titre": "Quand Art Nous Connecte", "media": "Maisons et Jardins", "date": {"en": "May 2022", "fr": "mai 2022"},
      "texte": {"en": "Feature article, “When Art Connects Us”.", "fr": "Grand article, « Quand l'art nous connecte »."},
@@ -275,7 +276,7 @@ PRESSE = [
      "url": "https://www.artrabbit.com/events/lisa-cirenza-collective-works", "image": "presse/art-rabbit"},
     {"archive": True, "titre": "Etchr Labs Interview", "media": "Etchr Labs", "date": None, "texte": {"en": "Interview.", "fr": "Entretien."},
      "url": "https://etchrlab.com/blogs/news/cirenza", "image": "artiste/lisa-ipad-malecon-nuit-etchr"},
-    {"titre": "BBC Documentary", "media": "BBC", "date": {"en": "title and year to follow", "fr": "titre et année à venir"},
+    {"titre": "BBC Documentary", "media": "BBC", "date": None,
      "texte": {"en": "BBC documentary on Stockton featuring Dream Big (see 1:16 – 1:20).", "fr": "Documentaire de la BBC sur Stockton, avec Dream Big (voir 1:16 – 1:20)."},
      "url": "http://bit.ly/DreamBigCommission", "image": "presse/bbc-documentaire"},
     {"titre": "London's best satellite fairs: ‘different conversations and collegiate feel’", "media": "Financial Times · Rachel Spence", "date": {"en": "October 2017", "fr": "octobre 2017"},
@@ -484,7 +485,7 @@ M2616 = {
 
 # Vidéo « Un petit tour de l'Espace » (Vimeo, non répertoriée ; sous-titres anglais à venir)
 VIDEO_ESPACE = {"id": "1244276713", "h": "526c6c3f2f", "titre": "Espace Crea-Tea-Vite", "image": "espace/visite-video-vignette",
-                "legende": {"en": "A short tour of the Espace, in French (English subtitles coming).", "fr": "Un petit tour de l'Espace, en français (sous-titres anglais à venir)."}}
+                "legende": {"en": "A short tour of the Espace, in French.", "fr": "Un petit tour de l'Espace, en français."}}
 
 # Cours en ligne annoncé dans Wax Fusion
 COURS_EN_LIGNE = {
@@ -510,8 +511,8 @@ BOUTIQUE = {
                      "fr": "Séances d'atelier ouvert, places de retraite après un échange découverte, et une sélection de la boutique."},
     "originaux": {"en": "Originals: price and availability on request. Your basket becomes a reservation request; nothing is charged.",
                   "fr": "Originaux : prix et disponibilité sur demande. Votre panier devient une demande de réservation ; rien n'est débité."},
-    "livraison": {"en": "Shipping from La Clusaz: France, Europe and worldwide, insured and tracked; rates calculated at checkout (carrier to be confirmed). Outside the European Union, import duties and taxes may be charged on delivery.",
-                  "fr": "Expédition depuis La Clusaz : France, Europe et monde entier, assurée et suivie ; tarifs calculés à la commande (transporteur à confirmer). Hors Union européenne, des droits et taxes d'importation peuvent être demandés à la livraison."},
+    "livraison": {"en": "Shipping from La Clusaz: France, Europe and worldwide, insured and tracked; rates calculated at checkout. Outside the European Union, import duties and taxes may be charged on delivery.",
+                  "fr": "Expédition depuis La Clusaz : France, Europe et monde entier, assurée et suivie ; tarifs calculés à la commande. Hors Union européenne, des droits et taxes d'importation peuvent être demandés à la livraison."},
     "retrait": {"en": "Free pick-up at the Espace, Thursday to Saturday, 2:30 – 6:30 pm.", "fr": "Retrait gratuit à l'Espace, du jeudi au samedi, 14 h 30 – 18 h 30."},
     "simulation": {"en": "Mock-up: the basket and payment are simulated. On the live site, everything is paid to the Stripe account of SAS Atelier Truffle.",
                    "fr": "Maquette : panier et paiement simulés. Sur le site en ligne, tout est encaissé sur le compte Stripe de la SAS Atelier Truffle."},
@@ -663,7 +664,7 @@ CV = {
     "presse": [
         {"en": "Rachel Spence, “London's best satellite fairs: ‘different conversations and collegiate feel’”, Financial Times, October 2017. Pull quote: “…blends tradition and contemporary practice with authority.”",
          "fr": "Rachel Spence, « London's best satellite fairs: ‘different conversations and collegiate feel’ », Financial Times, octobre 2017. Citation : « …blends tradition and contemporary practice with authority. »"},
-        {"en": "BBC documentary on Stockton featuring Dream Big (title and year to follow)", "fr": "Documentaire de la BBC sur Stockton, avec Dream Big (titre et année à venir)"},
+        {"en": "BBC documentary on Stockton featuring Dream Big", "fr": "Documentaire de la BBC sur Stockton, avec Dream Big"},
         {"en": "Maisons et Jardins, feature article, May 2022", "fr": "Maisons et Jardins, grand article, mai 2022"},
     ],
     "publications": [
@@ -679,9 +680,9 @@ CV = {
 PDF_A_VENIR = {"cv": {"en": "Full CV (PDF): to come, sent separately by the artist", "fr": "CV complet (PDF) : à venir, envoyé séparément par l'artiste"},
                "presse": {"en": "Press kit (PDF): to come", "fr": "Dossier de presse (PDF) : à venir"}}
 
-# Collectors' editions : petits blocs d'acrylique, archive numérique
+# Blocs en lucite (anciennement « Collectors' editions ») : petits blocs d'acrylique, archive numérique
 EDITIONS_COLLECTION = {
-    "titre": {"en": "Collectors' editions", "fr": "Éditions de collection"},
+    "titre": {"en": "Lucite blocks", "fr": "Blocs en lucite"},  # v8 · nom provisoire de Lisa (lettre du 6 décembre, 7.2)
     "texte": {"en": "Small 15 × 20 cm works mounted in thick acrylic blocks, from my archive of digital work. They sell quickly (one went within fifteen minutes of the Salon d'Automne opening) and bring new collectors to my work.",
               "fr": "De petites œuvres de 15 × 20 cm montées dans d'épais blocs d'acrylique, tirées de mon archive de travail numérique. Elles partent vite (l'une a trouvé preneur dans le quart d'heure suivant l'ouverture du Salon d'Automne) et amènent de nouveaux collectionneurs à mon travail."},
     "datation": {"en": "Each piece is dated twice: the year of the image and the year of the block (for example, “Tube series, 2017 — acrylic block, 2026”).",
@@ -695,16 +696,15 @@ EDITIONS_COLLECTION = {
     ],
     "a_venir": {"en": "Photographs of the blocks as objects, titles, years and prices: to come (Artwork Archive).",
                 "fr": "Photos des blocs comme objets, titres, années et prix : à venir (Artwork Archive)."},
-    "tirages": {"en": "Prints of selected works are printed on demand by creativehub (theprintspace) and shipped with Boxtal, if compatible.",
-                "fr": "Des tirages de certaines œuvres sont imprimés à la demande par creativehub (theprintspace) et expédiés avec Boxtal, si compatible."},
+    "tirages": {"en": "Limited edition prints are printed to order and shipped by creativehub (theprintspace).",
+                "fr": "Les tirages en édition limitée sont imprimés à la commande et expédiés par creativehub (theprintspace)."},
 }
 
 # Cours privés sur mesure (Espace) : pour hôtels, conciergeries et organisateurs d'événements ; la page Classes est masquée
 COURS_PRIVES = {
     "titre": {"en": "Bespoke Courses & Workshops", "fr": "Cours et ateliers sur mesure"},
-    "pour": {"en": "Bespoke art sessions at Espace Créa-Tea-Vité, in La Clusaz, for individuals, families, groups, teams and event planners.",
-             "fr": "Des séances d'art sur mesure à l'Espace Créa-Tea-Vité, à La Clusaz, pour les particuliers, les familles, les groupes, les équipes et les organisateurs d'événements."},
-    "a_completer": {"en": "Lengths, group sizes and rates: to come from Lisa.", "fr": "Durées, tailles de groupe et tarifs : à venir de Lisa."},
+    "pour": {"en": "Learn to see like an artist. And find the courage to say it your way.",
+             "fr": "Apprenez à voir comme une artiste. Et trouvez le courage de le dire à votre façon."},
 }
 
 # Lettre d'information : la langue de la page choisit la liste Mailchimp
@@ -712,30 +712,29 @@ LISTES_LETTRE = {"en": "You will join the English list: collectors and retreats.
 
 # Fermetures, ouvertures exceptionnelles et annonces : dans assets/data/horaires.json (« exceptions »).
 
-# ---------------------------------------------------------------- v5 · cours privés : catégories, expériences, tarifs (EXEMPLES)
-# Réunion : Lisa prépare un document de synthèse (catégories, expériences, tarifs). En attendant, la page montre la
-# structure avec des durées, tailles de groupe et prix d'EXEMPLE, signalés comme tels. Sur le site final : une
-# collection Wix « Cours privés » (une ligne par expérience) que Lisa tient à jour.
-OFFRE_COURS_PRIVES = [
-    {"cle": "atelier", "titre": {"en": "Studio sessions", "fr": "Séances à l'atelier"},
-     "intro": {"en": "Private sessions at Espace Créa-Tea-Vité, focused on process and medium.", "fr": "Des séances privées à l'Espace Créa-Tea-Vité, centrées sur le geste et le médium."},
-     "experiences": [
-         {"ref": 0, "duree": {"en": "2 h 30", "fr": "2 h 30"}, "groupe": {"en": "1 to 6 guests", "fr": "1 à 6 personnes"}, "prix": {"en": "from €140 per person", "fr": "à partir de 140 € par personne"}},
-         {"ref": 1, "duree": {"en": "2 h", "fr": "2 h"}, "groupe": {"en": "1 to 6 guests", "fr": "1 à 6 personnes"}, "prix": {"en": "from €120 per person", "fr": "à partir de 120 € par personne"}},
-         {"ref": 2, "duree": {"en": "2 h", "fr": "2 h"}, "groupe": {"en": "1 to 6 guests", "fr": "1 à 6 personnes"}, "prix": {"en": "from €110 per person", "fr": "à partir de 110 € par personne"}},
-         {"ref": 3, "duree": {"en": "2 h 30", "fr": "2 h 30"}, "groupe": {"en": "1 to 6 guests", "fr": "1 à 6 personnes"}, "prix": {"en": "from €130 per person", "fr": "à partir de 130 € par personne"}},
-         {"ref": 4, "duree": {"en": "2 h", "fr": "2 h"}, "groupe": {"en": "1 to 4 guests", "fr": "1 à 4 personnes"}, "prix": {"en": "from €150 per person", "fr": "à partir de 150 € par personne"}},
-     ]},
-    {"cle": "equipes", "titre": {"en": "Teams and institutions", "fr": "Équipes et institutions"},
-     "intro": {"en": "I don't teach teams how to replicate a process; I teach them how to cultivate the garden of creative thinking.", "fr": "Je n'apprends pas aux équipes à reproduire une méthode : je leur apprends à cultiver le jardin de la pensée créative."},
-     "experiences": [
-         {"ref_equipe": 0, "photo": "teambuilding/atelier-cires-jaunes", "duree": {"en": "Half day", "fr": "Demi-journée"}, "groupe": {"en": "6 to 20 people", "fr": "6 à 20 personnes"}, "prix": {"en": "on request", "fr": "sur devis"}},
-         {"ref_equipe": 1, "photo": "conferences/atelier-blouses-blanches", "duree": {"en": "Half day or full day", "fr": "Demi-journée ou journée"}, "groupe": {"en": "6 to 30 people", "fr": "6 à 30 personnes"}, "prix": {"en": "on request", "fr": "sur devis"}},
-     ]},
-]
-ETAPES_COURS_PRIVES = [
-    ({"en": "Send the request", "fr": "Envoyez la demande"}, {"en": "Date, group size and the session you would like, by the form, email or WhatsApp.", "fr": "La date, la taille du groupe et la séance souhaitée, par le formulaire, courriel ou WhatsApp."}),
-    ({"en": "Receive a quote", "fr": "Recevez un devis"}, {"en": "Lisa confirms the date and sends a quote within 24 hours.", "fr": "Lisa confirme la date et envoie un devis sous 24 heures."}),
-    ({"en": "Your guests paint", "fr": "Vos clients peignent"}, {"en": "Materials and aprons are included; tea and coffee are served at the Espace.", "fr": "Matériel et tabliers compris ; thé et café servis à l'Espace."}),
-]
-PARTENAIRES_COURS_PRIVES = {"en": "Rates for groups, teams and event planners: on request.", "fr": "Tarifs pour les groupes, les équipes et les organisateurs : sur demande."}
+
+
+# ---------------------------------------------------------------- v8 · cases des formulaires, textes de Lisa mot pour mot (lettre du 6 décembre 2026, points 5.1 à 5.4)
+# Chaque texte : (avant le lien, texte du lien, après le lien). Les adresses atelier@cirenza.com et cirenza.com deviennent des liens.
+CASES = {
+    "conditions_retraite": {
+        "en": ("I have read and accept the ", "Retreat Payment Schedule and Cancellation Policy", ". I understand that the 14-day right of withdrawal does not apply to this booking."),
+        "fr": ("J'ai lu et j'accepte ", "l'échéancier de paiement et les conditions d'annulation des stages", ". Je reconnais que le droit de rétractation de 14 jours ne s'applique pas à cette réservation."),
+    },
+    "sante": {
+        "en": "I agree that Espace Créa-Tea-Vité (SAS Atelier Truffle) may use the health information I give in this form, such as allergies, dietary needs or medical conditions, only to keep me safe and comfortable during the retreat. Only Lisa and the retreat team see it. It is deleted 3 months after the retreat ends. I can withdraw my consent at any time by writing to atelier@cirenza.com.",
+        "fr": "J'accepte que l'Espace Créa-Tea-Vité (SAS Atelier Truffle) utilise les informations de santé que je donne dans ce formulaire, comme mes allergies, mon régime alimentaire ou mes problèmes de santé, uniquement pour assurer ma sécurité et mon confort pendant le stage. Seules Lisa et l'équipe du stage y ont accès. Ces informations sont supprimées 3 mois après la fin du stage. Je peux retirer mon consentement à tout moment en écrivant à atelier@cirenza.com.",
+    },
+    "sante_aide": {
+        "en": "Rather not share health details here? Leave this box empty and we'll talk by phone.",
+        "fr": "Vous préférez ne pas indiquer d'informations de santé ici ? Laissez cette case vide, nous en parlerons par téléphone.",
+    },
+    "photos": {
+        "en": "Yes, Lisa can share photos and videos of me and my work from the retreat or workshop on cirenza.com, in the newsletter and on social media. She promises to pick only photos I'd be proud to share. It's optional, and I can change my mind at any time by writing to atelier@cirenza.com: the photos then come off the website and aren't used in new posts. (For under-18s, a parent or guardian ticks this box.)",
+        "fr": "Oui, Lisa peut partager des photos et vidéos de moi et de mes créations, prises pendant le stage ou l'atelier, sur cirenza.com, dans la lettre d'information et sur les réseaux sociaux. Elle s'engage à ne choisir que des photos que j'aurai plaisir à partager. C'est facultatif, et je peux changer d'avis à tout moment en écrivant à atelier@cirenza.com : les photos sont alors retirées du site et ne sont plus utilisées dans de nouvelles publications. (Pour les moins de 18 ans, un parent ou tuteur coche cette case.)",
+    },
+    "lettre": {
+        "en": "I'd like to receive the newsletter from Lisa Cirenza and Espace Créa-Tea-Vité: new works, workshops and retreats. I can unsubscribe in one click at any time.",
+        "fr": "Je souhaite recevoir la lettre d'information de Lisa Cirenza et de l'Espace Créa-Tea-Vité : nouvelles œuvres, ateliers et retraites. Je peux me désinscrire en un clic à tout moment.",
+    },
+}
