@@ -1,5 +1,24 @@
 # Historique
 
+## v8.9 · 9 décembre 2026 · pages plus légères sur téléphone
+
+Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.
+
+Constat de l'audit : sur un téléphone récent (écran très dense), le navigateur chargeait presque partout la plus grande taille d'image, faute de taille intermédiaire. La police du nom de Lisa pesait 331 Ko pour un seul titre.
+
+Corrigé :
+- Images : une taille intermédiaire est ajoutée (1100 px pour les œuvres, 1200 px pour les photos ; 108 fichiers, `outils/tailles_intermediaires.py`). Les vignettes annoncent aussi leur vraie largeur à l'écran. Aucune image n'est recadrée ni retouchée.
+- Poids des images chargées sur un téléphone de 390 px, page parcourue jusqu'en bas (mesure locale, avant → après) : accueil 2,7 → 2,1 Mo ; œuvres 8,3 → 4,4 Mo ; œuvres disponibles 2,6 → 2,1 Mo ; retraite 2,2 → 1,8 Mo ; l'Espace 1,4 → 1,2 Mo.
+- Site Wix : la taille intermédiaire est fabriquée par Wix à partir de la grande image déjà en médiathèque (aucun nouvel envoi d'image).
+- Police Fraunces (le nom de Lisa sur l'accueil) : 331 Ko → 54 Ko, rendu identique au pixel près (ordinateur, téléphone, français). Les fichiers complets restent dans `outils/polices` pour les images de partage.
+- Lecteurs d'écran et commande vocale : trois boutons avaient un nom lu qui ne reprenait pas le texte affiché (panier de l'en-tête, vidéo de l'Espace, vidéos du processus). Le nom lu commence maintenant par le texte visible.
+
+Vérifié après ces changements : 93 pages sur ordinateur et téléphone (186 chargements, aucune erreur de script, aucune image cassée, aucun défilement horizontal), 821 images affichées à trois densités d'écran sur le site et sur la copie Wix, tous les parcours visiteur (boutique, fiche produit, panier, formulaires, rétractation, cookies, devises, recherche).
+
+Laissé tel quel, voulu :
+- Effet de lecture mot à mot (accueil, presse) et étapes d'itinéraire estompées tant qu'elles ne sont pas actives (retraites) : contraste faible par dessin.
+- Chiffres de 11 px dans les pastilles de la carte des retraites.
+
 ## v8.8 · 9 décembre 2026 · audit complet avant la bascule
 
 Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.

@@ -1,4 +1,4 @@
-# Lisa Cirenza · maquette v8.8 (direction « Strates », série « A Record of Time »)
+# Lisa Cirenza · maquette v8.9 (direction « Strates », série « A Record of Time »)
 
 Site statique (HTML, CSS, JavaScript), sans étape de construction, prêt pour Vercel.
 Adresse de la maquette : https://cirenza-maquette.vercel.app
@@ -7,7 +7,8 @@ Adresse de la maquette : https://cirenza-maquette.vercel.app
 - 53 pages : accueil, œuvres (A Record of Time en tête, puis l'Archive), l'artiste, notes d'atelier, parcours, presse, l'Espace Créa-Tea-Vité, cours privés sur mesure, cours (hors navigation), événements privés, retraites (A Creative Pause, Painting in Paradise, Alpine Encaustics), boutique, contact, éditeur des horaires (outil interne, hors menu), 404.
 - Site final : **Wix Headless**. Notre code reste la vitrine (GitHub, hébergement comme la maquette, branches de prévisualisation et retour en arrière inchangés) ; Wix sert de coulisses (Wix Stores, paiements, collections CMS que Lisa modifie).
 - `vercel.json` : adresses propres (`cleanUrls`), noindex (`X-Robots-Tag`), en-têtes de sécurité de base, redirection des anciennes adresses (Molten Magic et Alpine Pause vers Alpine Encaustics, l'ancienne salle récente vers A Record of Time). Jamais de `X-Frame-Options` : la maquette s'affiche dans le module Wix « Intégrer un site ».
-- Polices hébergées avec le site (`assets/polices`) : Lora (titres et texte), Fraunces (le nom de Lisa seulement) et IBM Plex Mono, licence SIL OFL.
+- Polices hébergées avec le site (`assets/polices`) : Lora (titres et texte), Fraunces (le nom de Lisa seulement) et IBM Plex Mono, licence SIL OFL. Fraunces est servie en version allégée (réglages du titre figés, lettres latines seulement, 54 Ko au lieu de 331) ; les fichiers complets restent dans `outils/polices` pour les images de partage.
+- Images en trois tailles (640, 1100 ou 1200, 1600 px) : le navigateur prend la plus petite qui suffit à l'écran. Sur le site Wix, la taille intermédiaire est fabriquée par Wix à partir de la grande image.
 - Formulaires envoyés au site Wix Headless de test (Wix Forms). Rétractation en ligne : page `/withdrawal` et `/fr/withdrawal`, lien « Renoncer au contrat ici » en pied de page, accusé de réception envoyé par Wix. Boutique lue en direct dans son Wix Stores (prix, formats, stock, photos), une page dédiée par œuvre. Panier et paiements encore simulés : rien n'est débité.
 - Devises : le taux du jour est lu chez Wix (Currency Converter) quand le visiteur choisit la livre, le dollar ou le yen ; des taux de repli servent si Wix ne répond pas.
 - **Bascule** : `python3 -I outils/generer.py <copie du dépôt> --lancement` produit le site prêt pour le domaine de Lisa (indexation ouverte sauf pages privées, adresses canoniques sur `https://www.cirenza.com`, redirections permanentes, fichiers `_redirects` et `_headers` pour Cloudflare Pages ou Netlify). `--domaine https://…` change le domaine. À lancer dans une copie : la maquette en ligne reste en `noindex`. Le générateur rappelle alors ce qui reste à brancher (paiement, site Wix de Lisa, articles du blog).
@@ -190,7 +191,7 @@ python3 -I outils/generer.py . --liens propres
 
 Fermetures exceptionnelles : ajouter une ligne à `ANNONCES` dans `outils/contenu.py` (dates de début et de fin, texte anglais et français) ; elle s'affiche en haut de toutes les pages pendant ces dates seulement.
 
-Nouvelles images : les déposer dans un dossier `oeuvres/<id>.jpg` et `photos/<dossier>/<nom>.jpg`, les déclarer dans `outils/ajouts_v3.json` (ou un nouveau manifeste), puis `python3 -I outils/ajouter_medias.py <dossier> .`. Les œuvres ne sont jamais recadrées ni retouchées : seul le redimensionnement est appliqué.
+Nouvelles images : les déposer dans un dossier `oeuvres/<id>.jpg` et `photos/<dossier>/<nom>.jpg`, les déclarer dans `outils/ajouts_v3.json` (ou un nouveau manifeste), puis `python3 -I outils/ajouter_medias.py <dossier> .`. Lancer ensuite `python3 -I outils/tailles_intermediaires.py .` pour créer les tailles intermédiaires. Les œuvres ne sont jamais recadrées ni retouchées : seul le redimensionnement est appliqué.
 
 ## À la mise en ligne définitive
 

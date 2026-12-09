@@ -19,7 +19,11 @@
    ],
    "dominante": "#d3cabb",
    "fond": "#eeebe6",
-   "accent": "#7b6540"
+   "accent": "#7b6540",
+   "1100": [
+    724,
+    1100
+   ]
   },
   "en-cours-2": {
    "original": [
@@ -57,7 +61,11 @@
    ],
    "dominante": "#648fa7",
    "fond": "#e0eef6",
-   "accent": "#456f86"
+   "accent": "#456f86",
+   "1100": [
+    754,
+    1100
+   ]
   },
   "en-cours-4": {
    "original": [
@@ -129,7 +137,11 @@
    ],
    "dominante": "#aa4636",
    "fond": "#ffe4de",
-   "accent": "#a94535"
+   "accent": "#a94535",
+   "1100": [
+    1100,
+    386
+   ]
   },
   "hope-2": {
    "original": [
@@ -150,7 +162,11 @@
    ],
    "dominante": "#ccb56c",
    "fond": "#f2ebd4",
-   "accent": "#7d6719"
+   "accent": "#7d6719",
+   "1100": [
+    1100,
+    1024
+   ]
   },
   "hope-3": {
    "original": [
@@ -171,7 +187,11 @@
    ],
    "dominante": "#dea746",
    "fond": "#f7e9d4",
-   "accent": "#905d00"
+   "accent": "#905d00",
+   "1100": [
+    1004,
+    1100
+   ]
   },
   "hope-4": {
    "original": [
@@ -192,7 +212,11 @@
    ],
    "dominante": "#b9b99b",
    "fond": "#ecece2",
-   "accent": "#6c6c42"
+   "accent": "#6c6c42",
+   "1100": [
+    939,
+    1100
+   ]
   },
   "cool-reflections": {
    "original": [
@@ -213,7 +237,11 @@
    ],
    "dominante": "#817f74",
    "fond": "#ecebe7",
-   "accent": "#736940"
+   "accent": "#736940",
+   "1100": [
+    1100,
+    869
+   ]
   },
   "des-reflets-froids": {
    "original": [
@@ -234,7 +262,11 @@
    ],
    "dominante": "#dad6cb",
    "fond": "#ecebe7",
-   "accent": "#776740"
+   "accent": "#776740",
+   "1100": [
+    1100,
+    1100
+   ]
   },
   "reaching-for-the-sky": {
    "original": [
@@ -255,7 +287,11 @@
    ],
    "dominante": "#797472",
    "fond": "#ecebea",
-   "accent": "#855f49"
+   "accent": "#855f49",
+   "1100": [
+    1100,
+    807
+   ]
   },
   "your-mountains-majesty": {
    "original": [
@@ -276,7 +312,11 @@
    ],
    "dominante": "#8d7767",
    "fond": "#f1e9e4",
-   "accent": "#836146"
+   "accent": "#836146",
+   "1100": [
+    1100,
+    1100
+   ]
   },
   "in-denial": {
    "original": [
@@ -297,7 +337,11 @@
    ],
    "dominante": "#3396c7",
    "fond": "#d7effe",
-   "accent": "#0072a1"
+   "accent": "#0072a1",
+   "1100": [
+    1100,
+    1100
+   ]
   },
   "the-mellow-bar": {
    "original": [
@@ -318,7 +362,11 @@
    ],
    "dominante": "#a78955",
    "fond": "#f4ead9",
-   "accent": "#806430"
+   "accent": "#806430",
+   "1100": [
+    908,
+    1100
+   ]
   },
   "a-moment-at-the-art-show": {
    "original": [
@@ -339,7 +387,11 @@
    ],
    "dominante": "#fefefe",
    "fond": "#ebebeb",
-   "accent": "#706a41"
+   "accent": "#706a41",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "a-moment-at-the-airport": {
    "original": [
@@ -377,7 +429,11 @@
    ],
    "dominante": "#fafafa",
    "fond": "#ebebeb",
-   "accent": "#47745f"
+   "accent": "#47745f",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "a-moment-at-the-lecture": {
    "original": [
@@ -398,7 +454,11 @@
    ],
    "dominante": "#d6d96c",
    "fond": "#eceed5",
-   "accent": "#6e6e00"
+   "accent": "#6e6e00",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "a-moment-in-time": {
    "original": [
@@ -419,7 +479,11 @@
    ],
    "dominante": "#fefefe",
    "fond": "#ebebeb",
-   "accent": "#766840"
+   "accent": "#766840",
+   "1100": [
+    778,
+    1100
+   ]
   },
   "the-bauhaus-lecture": {
    "original": [
@@ -440,7 +504,11 @@
    ],
    "dominante": "#fefefe",
    "fond": "#ebebeb",
-   "accent": "#7e6441"
+   "accent": "#7e6441",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "the-rembrandt-drawing-room": {
    "original": [
@@ -461,7 +529,11 @@
    ],
    "dominante": "#fefefe",
    "fond": "#ebebeb",
-   "accent": "#7c6540"
+   "accent": "#7c6540",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "paperless": {
    "original": [
@@ -482,7 +554,11 @@
    ],
    "dominante": "#c4c68c",
    "fond": "#ecedda",
-   "accent": "#6c6d36"
+   "accent": "#6c6d36",
+   "1100": [
+    824,
+    1100
+   ]
   },
   "passport": {
    "original": [
@@ -503,7 +579,11 @@
    ],
    "dominante": "#b3a26c",
    "fond": "#f1ebda",
-   "accent": "#786833"
+   "accent": "#786833",
+   "1100": [
+    824,
+    1100
+   ]
   },
   "passport-2": {
    "original": [
@@ -524,7 +604,11 @@
    ],
    "dominante": "#bb3d2d",
    "fond": "#ffe4df",
-   "accent": "#af3e2f"
+   "accent": "#af3e2f",
+   "1100": [
+    824,
+    1100
+   ]
   },
   "the-grunge-and-glow-of-havana": {
    "original": [
@@ -613,7 +697,11 @@
    ],
    "dominante": "#d6626c",
    "fond": "#ffe3e4",
-   "accent": "#ad3d4a"
+   "accent": "#ad3d4a",
+   "1100": [
+    1100,
+    825
+   ]
   },
   "easily-distracted": {
    "original": [
@@ -685,7 +773,11 @@
    ],
    "dominante": "#3392f3",
    "fond": "#dcedff",
-   "accent": "#106abc"
+   "accent": "#106abc",
+   "1100": [
+    778,
+    1100
+   ]
   },
   "dream-big": {
    "original": [
@@ -706,7 +798,11 @@
    ],
    "dominante": "#4e505d",
    "fond": "#eaebf0",
-   "accent": "#4a4e72"
+   "accent": "#4a4e72",
+   "1100": [
+    733,
+    1100
+   ]
   },
   "tic-tact-toe": {
    "original": [
@@ -727,7 +823,11 @@
    ],
    "dominante": "#18213f",
    "fond": "#e6ebf8",
-   "accent": "#404b6e"
+   "accent": "#404b6e",
+   "1100": [
+    940,
+    1100
+   ]
   },
   "nyc-contrasts": {
    "original": [
@@ -748,7 +848,11 @@
    ],
    "dominante": "#d1865e",
    "fond": "#fee5d9",
-   "accent": "#9a532c"
+   "accent": "#9a532c",
+   "1100": [
+    1100,
+    1100
+   ]
   },
   "dubai-contrasts": {
    "original": [
@@ -769,7 +873,11 @@
    ],
    "dominante": "#a08f81",
    "fond": "#f0eae5",
-   "accent": "#826145"
+   "accent": "#826145",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "hope-has-a-champion": {
    "original": [
@@ -790,7 +898,11 @@
    ],
    "dominante": "#5d3d4b",
    "fond": "#f4e7ec",
-   "accent": "#663f51"
+   "accent": "#663f51",
+   "1100": [
+    1100,
+    825
+   ]
   },
   "connections-2": {
    "original": [
@@ -862,7 +974,11 @@
    ],
    "dominante": "#453a2c",
    "fond": "#efeae5",
-   "accent": "#624726"
+   "accent": "#624726",
+   "1100": [
+    1100,
+    765
+   ]
   },
   "constructing-life": {
    "original": [
@@ -1002,7 +1118,11 @@
    ],
    "dominante": "#d19d4c",
    "fond": "#f8e9d4",
-   "accent": "#8e5e00"
+   "accent": "#8e5e00",
+   "1100": [
+    1100,
+    856
+   ]
   },
   "threesome": {
    "original": [
@@ -1023,7 +1143,11 @@
    ],
    "dominante": "#c5b9a2",
    "fond": "#efebe3",
-   "accent": "#7a6640"
+   "accent": "#7a6640",
+   "1100": [
+    1100,
+    825
+   ]
   },
   "long-day": {
    "original": [
@@ -1044,7 +1168,11 @@
    ],
    "dominante": "#da995c",
    "fond": "#fbe7d6",
-   "accent": "#945915"
+   "accent": "#945915",
+   "1100": [
+    1100,
+    856
+   ]
   },
   "furry-hat": {
    "original": [
@@ -1116,7 +1244,11 @@
    ],
    "dominante": "#e7e5df",
    "fond": "#ecebe9",
-   "accent": "#766840"
+   "accent": "#766840",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "colour": {
    "original": [
@@ -1137,7 +1269,11 @@
    ],
    "dominante": "#af6f4a",
    "fond": "#fde6d9",
-   "accent": "#955732"
+   "accent": "#955732",
+   "1100": [
+    780,
+    1100
+   ]
   },
   "music": {
    "original": [
@@ -1158,7 +1294,11 @@
    ],
    "dominante": "#3b352e",
    "fond": "#edebe8",
-   "accent": "#624726"
+   "accent": "#624726",
+   "1100": [
+    778,
+    1100
+   ]
   },
   "joy": {
    "original": [
@@ -1196,7 +1336,11 @@
    ],
    "dominante": "#e5cfb0",
    "fond": "#f1eae0",
-   "accent": "#7d6441"
+   "accent": "#7d6441",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "b-if-commission": {
    "original": [
@@ -1217,7 +1361,11 @@
    ],
    "dominante": "#67574a",
    "fond": "#f0eae5",
-   "accent": "#735336"
+   "accent": "#735336",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "ski-chalet-commission": {
    "original": [
@@ -1255,7 +1403,11 @@
    ],
    "dominante": "#fbfdfe",
    "fond": "#ebebeb",
-   "accent": "#456f86"
+   "accent": "#456f86",
+   "1100": [
+    964,
+    1100
+   ]
   },
   "recente-01": {
    "original": [
@@ -1276,7 +1428,11 @@
    ],
    "dominante": "#bfba9b",
    "fond": "#edece1",
-   "accent": "#716a40"
+   "accent": "#716a40",
+   "1100": [
+    825,
+    1100
+   ]
   },
   "recente-02": {
    "original": [
@@ -1365,7 +1521,11 @@
    ],
    "dominante": "#6a7166",
    "fond": "#e9ece8",
-   "accent": "#5c714c"
+   "accent": "#5c714c",
+   "1100": [
+    754,
+    1100
+   ]
   },
   "recente-07": {
    "original": [
@@ -1467,7 +1627,11 @@
     1600,
     669
    ],
-   "fond": "#ecebe9"
+   "fond": "#ecebe9",
+   "1200": [
+    1200,
+    502
+   ]
   },
   "artiste/lisa-a-4-ans": {
    "original": [
@@ -1482,7 +1646,11 @@
     1200,
     1600
    ],
-   "fond": "#f5e8e4"
+   "fond": "#f5e8e4",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "artiste/lisa-cascade-avec-son-chien": {
    "original": [
@@ -1497,7 +1665,11 @@
     1200,
     1600
    ],
-   "fond": "#ebebe8"
+   "fond": "#ebebe8",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "artiste/lisa-et-grand-portrait": {
    "original": [
@@ -1538,7 +1710,11 @@
     1200,
     1600
    ],
-   "fond": "#f2eadd"
+   "fond": "#f2eadd",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "artiste/lisa-peint-au-chevalet": {
    "original": [
@@ -1553,7 +1729,11 @@
     1600,
     1203
    ],
-   "fond": "#f2eae2"
+   "fond": "#f2eae2",
+   "1200": [
+    1200,
+    902
+   ]
   },
   "artiste/lisa-peint-grand-format-bleu": {
    "original": [
@@ -1568,7 +1748,11 @@
     1600,
     1200
    ],
-   "fond": "#e3edf3"
+   "fond": "#e3edf3",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "artiste/lisa-peint-sur-ipad": {
    "original": [
@@ -1609,7 +1793,11 @@
     1600,
     1067
    ],
-   "fond": "#eeeae8"
+   "fond": "#eeeae8",
+   "1200": [
+    1200,
+    800
+   ]
   },
   "artiste/lisa-portrait-fond-glacier": {
    "original": [
@@ -1624,7 +1812,11 @@
     1200,
     1600
    ],
-   "fond": "#f0eae3"
+   "fond": "#f0eae3",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "artiste/plongeon-eau-libre": {
    "original": [
@@ -1639,7 +1831,11 @@
     1600,
     1471
    ],
-   "fond": "#e4ecf4"
+   "fond": "#e4ecf4",
+   "1200": [
+    1200,
+    1103
+   ]
   },
   "atelier/chalumeau-encaustique": {
    "original": [
@@ -1654,7 +1850,11 @@
     1600,
     1069
    ],
-   "fond": "#ecece4"
+   "fond": "#ecece4",
+   "1200": [
+    1200,
+    802
+   ]
   },
   "atelier/home-sur-chevalet": {
    "original": [
@@ -1680,7 +1880,11 @@
     1520,
     1600
    ],
-   "fond": "#f0eae3"
+   "fond": "#f0eae3",
+   "1200": [
+    1140,
+    1200
+   ]
   },
   "atelier/oeuvre-en-cours-pastels-sur-cire": {
    "original": [
@@ -1710,7 +1914,11 @@
     1530,
     514
    ],
-   "fond": "#f2eae0"
+   "fond": "#f2eae0",
+   "1200": [
+    1200,
+    403
+   ]
   },
   "atelier/table-des-cires": {
    "original": [
@@ -1740,7 +1948,11 @@
     900,
     1600
    ],
-   "fond": "#efeae4"
+   "fond": "#efeae4",
+   "1200": [
+    675,
+    1200
+   ]
   },
   "atelier/video-hot-surface": {
    "original": [
@@ -1781,7 +1993,11 @@
     1600,
     1600
    ],
-   "fond": "#eaebf1"
+   "fond": "#eaebf1",
+   "1200": [
+    1200,
+    1200
+   ]
   },
   "conferences/atelier-zetland-cires-jaunes": {
    "original": [
@@ -1796,7 +2012,11 @@
     1600,
     1200
    ],
-   "fond": "#f4e9e0"
+   "fond": "#f4e9e0",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "conferences/from-oil-paint-to-pixels-affiche": {
    "original": [
@@ -1811,7 +2031,11 @@
     1200,
     1600
    ],
-   "fond": "#eeeae7"
+   "fond": "#eeeae7",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "conferences/performance-numerique-ecran-geant": {
    "original": [
@@ -1826,7 +2050,11 @@
     1600,
     1200
    ],
-   "fond": "#efebe2"
+   "fond": "#efebe2",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "conferences/salle-de-conference": {
    "original": [
@@ -1856,7 +2084,11 @@
     1600,
     1200
    ],
-   "fond": "#ebece1"
+   "fond": "#ebece1",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "cours/atelier-blouse-feuille-verte": {
    "original": [
@@ -1871,7 +2103,11 @@
     1600,
     1600
    ],
-   "fond": "#eaebf0"
+   "fond": "#eaebf0",
+   "1200": [
+    1200,
+    1200
+   ]
   },
   "cours/atelier-cartes-de-voeux-couple": {
    "original": [
@@ -1886,7 +2122,11 @@
     1567,
     1600
    ],
-   "fond": "#ffe4e1"
+   "fond": "#ffe4e1",
+   "1200": [
+    1175,
+    1200
+   ]
   },
   "cours/atelier-cartes-de-voeux": {
    "original": [
@@ -1901,7 +2141,11 @@
     1600,
     1200
    ],
-   "fond": "#efeae5"
+   "fond": "#efeae5",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "cours/atelier-fusain": {
    "original": [
@@ -1927,7 +2171,11 @@
     1600,
     1479
    ],
-   "fond": "#edebe9"
+   "fond": "#edebe9",
+   "1200": [
+    1200,
+    1109
+   ]
   },
   "cours/atelier-libre-pastel": {
    "original": [
@@ -1957,7 +2205,11 @@
     1600,
     1491
    ],
-   "fond": "#edebe8"
+   "fond": "#edebe8",
+   "1200": [
+    1200,
+    1118
+   ]
   },
   "cours/cours-encaustique-sur-papier": {
    "original": [
@@ -1987,7 +2239,11 @@
     1600,
     1307
    ],
-   "fond": "#f6e8e0"
+   "fond": "#f6e8e0",
+   "1200": [
+    1200,
+    980
+   ]
   },
   "cours/demo-aquarelle-automne": {
    "original": [
@@ -2032,7 +2288,11 @@
     1200,
     1600
    ],
-   "fond": "#f0eae4"
+   "fond": "#f0eae4",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "cours/eleves-montrent-leurs-toiles": {
    "original": [
@@ -2073,7 +2333,11 @@
     1600,
     1200
    ],
-   "fond": "#f0eae6"
+   "fond": "#f0eae6",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "cours/in-the-studio": {
    "original": [
@@ -2103,7 +2367,11 @@
     1600,
     477
    ],
-   "fond": "#f0eae4"
+   "fond": "#f0eae4",
+   "1200": [
+    1200,
+    358
+   ]
   },
   "cours/table-aquarelle-2": {
    "original": [
@@ -2118,7 +2386,11 @@
     1399,
     1600
    ],
-   "fond": "#eeeae6"
+   "fond": "#eeeae6",
+   "1200": [
+    1049,
+    1200
+   ]
   },
   "cours/table-aquarelle": {
    "original": [
@@ -2133,7 +2405,11 @@
     1200,
     1600
    ],
-   "fond": "#edebe7"
+   "fond": "#edebe7",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "cours/table-dessin-cheminee": {
    "original": [
@@ -2148,7 +2424,11 @@
     1200,
     1600
    ],
-   "fond": "#f1eae2"
+   "fond": "#f1eae2",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "decors/pinceau-dessin-ipad": {
    "original": [
@@ -2163,7 +2443,11 @@
     391,
     1600
    ],
-   "fond": "#ebebeb"
+   "fond": "#ebebeb",
+   "1200": [
+    293,
+    1200
+   ]
   },
   "decors/tulipes-numeriques-bandeau": {
    "original": [
@@ -2178,7 +2462,11 @@
     1600,
     590
    ],
-   "fond": "#dff1e0"
+   "fond": "#dff1e0",
+   "1200": [
+    1200,
+    442
+   ]
   },
   "espace/atelier-rangements": {
    "original": [
@@ -2249,7 +2537,11 @@
     1600,
     629
    ],
-   "fond": "#efeae5"
+   "fond": "#efeae5",
+   "1200": [
+    1200,
+    472
+   ]
   },
   "espace/salon-canape": {
    "original": [
@@ -2279,7 +2571,11 @@
     1201,
     1600
    ],
-   "fond": "#efeae6"
+   "fond": "#efeae6",
+   "1200": [
+    901,
+    1200
+   ]
   },
   "espace/table-vue-pistes": {
    "original": [
@@ -2354,7 +2650,11 @@
     1600,
     1200
    ],
-   "fond": "#eeeae8"
+   "fond": "#eeeae8",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "evenements/apero-rencontre-regards-sur-cuba-affiche": {
    "original": [
@@ -2369,7 +2669,11 @@
     1131,
     1600
    ],
-   "fond": "#edeae8"
+   "fond": "#edeae8",
+   "1200": [
+    848,
+    1200
+   ]
   },
   "evenements/cuba-musiciens": {
    "original": [
@@ -2384,7 +2688,11 @@
     1287,
     1600
    ],
-   "fond": "#e0ecff"
+   "fond": "#e0ecff",
+   "1200": [
+    965,
+    1200
+   ]
   },
   "evenements/table-de-diner-dans-la-galerie": {
    "original": [
@@ -2414,7 +2722,11 @@
     1600,
     1200
    ],
-   "fond": "#edebe7"
+   "fond": "#edebe7",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "exposition-en-cours/affiche-vernissage-bnt": {
    "original": [
@@ -2429,7 +2741,11 @@
     1129,
     1600
    ],
-   "fond": "#ebebeb"
+   "fond": "#ebebeb",
+   "1200": [
+    847,
+    1200
+   ]
   },
   "exposition-en-cours/bnt-designs-soudure": {
    "original": [
@@ -2444,7 +2760,11 @@
     1206,
     1564
    ],
-   "fond": "#eeeae8"
+   "fond": "#eeeae8",
+   "1200": [
+    925,
+    1200
+   ]
   },
   "exposition-en-cours/collage-cuba": {
    "original": [
@@ -2500,7 +2820,11 @@
     1600,
     1200
    ],
-   "fond": "#eeeae8"
+   "fond": "#eeeae8",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "expositions/bermondsey-gallery-vitrine-nuit": {
    "original": [
@@ -2515,7 +2839,11 @@
     1600,
     1200
    ],
-   "fond": "#e8ebef"
+   "fond": "#e8ebef",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "expositions/kyoto-rencontre": {
    "original": [
@@ -2560,7 +2888,11 @@
     1200,
     1600
    ],
-   "fond": "#f2eae1"
+   "fond": "#f2eae1",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "expositions/salon-beaux-arts-2019-affiche": {
    "original": [
@@ -2586,7 +2918,11 @@
     1600,
     1200
    ],
-   "fond": "#fbe6db"
+   "fond": "#fbe6db",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "expositions/the-other-art-fair-2018": {
    "original": [
@@ -2616,7 +2952,11 @@
     1600,
     1200
    ],
-   "fond": "#eeeae6"
+   "fond": "#eeeae6",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "expositions/vernissage-grand-portrait": {
    "original": [
@@ -2631,7 +2971,11 @@
     1600,
     1200
    ],
-   "fond": "#f0eae5"
+   "fond": "#f0eae5",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "paysages/annecy-canal-vertical": {
    "original": [
@@ -2672,7 +3016,11 @@
     1600,
     1014
    ],
-   "fond": "#f7e8de"
+   "fond": "#f7e8de",
+   "1200": [
+    1200,
+    760
+   ]
   },
   "paysages/brume-sur-la-neige": {
    "original": [
@@ -2687,7 +3035,11 @@
     1600,
     1600
    ],
-   "fond": "#e4ecf5"
+   "fond": "#e4ecf5",
+   "1200": [
+    1200,
+    1200
+   ]
   },
   "paysages/cheval-plateau-beauregard": {
    "original": [
@@ -2702,7 +3054,11 @@
     1600,
     1496
    ],
-   "fond": "#ebeddc"
+   "fond": "#ebeddc",
+   "1200": [
+    1200,
+    1122
+   ]
   },
   "paysages/fleurs-alpage-bandeau": {
    "original": [
@@ -2717,7 +3073,11 @@
     1600,
     424
    ],
-   "fond": "#e9ede0"
+   "fond": "#e9ede0",
+   "1200": [
+    1200,
+    318
+   ]
   },
   "paysages/lac-annecy-parapentes": {
    "original": [
@@ -2747,7 +3107,11 @@
     1600,
     905
    ],
-   "fond": "#e6ebf6"
+   "fond": "#e6ebf6",
+   "1200": [
+    1200,
+    679
+   ]
   },
   "paysages/nuages-telesiege": {
    "original": [
@@ -2773,7 +3137,11 @@
     1600,
     1515
    ],
-   "fond": "#efebe3"
+   "fond": "#efebe3",
+   "1200": [
+    1200,
+    1136
+   ]
   },
   "paysages/oiseau-et-montagnes": {
    "original": [
@@ -2788,7 +3156,11 @@
     1600,
     1200
    ],
-   "fond": "#f1ecd5"
+   "fond": "#f1ecd5",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "paysages/route-des-aravis-au-soir": {
    "original": [
@@ -2896,7 +3268,11 @@
     275,
     1600
    ],
-   "fond": "#eeeae7"
+   "fond": "#eeeae7",
+   "1200": [
+    206,
+    1200
+   ]
   },
   "presse/ft-extrait-texte": {
    "original": [
@@ -2926,7 +3302,11 @@
     1600,
     1600
    ],
-   "fond": "#fde6da"
+   "fond": "#fde6da",
+   "1200": [
+    1200,
+    1200
+   ]
   },
   "presse/london-visual-arts": {
    "original": [
@@ -2963,7 +3343,11 @@
     1223,
     1600
    ],
-   "fond": "#ebebeb"
+   "fond": "#ebebeb",
+   "1200": [
+    917,
+    1200
+   ]
   },
   "presse/riseart-just-marvelous": {
    "original": [
@@ -3000,7 +3384,11 @@
     1200,
     1600
    ],
-   "fond": "#e8ebf0"
+   "fond": "#e8ebf0",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "retraites/atelier-cire-en-groupe": {
    "original": [
@@ -3015,7 +3403,11 @@
     1600,
     1200
    ],
-   "fond": "#ebebe8"
+   "fond": "#ebebe8",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "retraites/croquis-col-des-aravis": {
    "original": [
@@ -3045,7 +3437,11 @@
     1412,
     1600
    ],
-   "fond": "#eeebe1"
+   "fond": "#eeebe1",
+   "1200": [
+    1059,
+    1200
+   ]
   },
   "retraites/groupe-painters-in-paradise": {
    "original": [
@@ -3071,7 +3467,11 @@
     1600,
     1580
    ],
-   "fond": "#ecebe8"
+   "fond": "#ecebe8",
+   "1200": [
+    1200,
+    1185
+   ]
   },
   "retraites/journee-talloires-dejeuner": {
    "original": [
@@ -3086,7 +3486,11 @@
     1561,
     1600
    ],
-   "fond": "#f4e9e3"
+   "fond": "#f4e9e3",
+   "1200": [
+    1171,
+    1200
+   ]
   },
   "retraites/ouverture-des-boites-magiques": {
    "original": [
@@ -3101,7 +3505,11 @@
     1600,
     1200
    ],
-   "fond": "#f0eae5"
+   "fond": "#f0eae5",
+   "1200": [
+    1200,
+    900
+   ]
   },
   "retraites/peinture-en-plein-air": {
    "original": [
@@ -3116,7 +3524,11 @@
     1200,
     1600
    ],
-   "fond": "#eaeddb"
+   "fond": "#eaeddb",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "retraites/plein-air-en-foret": {
    "original": [
@@ -3172,7 +3584,11 @@
     1200,
     1600
    ],
-   "fond": "#e2ecfd"
+   "fond": "#e2ecfd",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "retraites/roc-de-chere": {
    "original": [
@@ -3202,7 +3618,11 @@
     1200,
     1600
    ],
-   "fond": "#fce6d9"
+   "fond": "#fce6d9",
+   "1200": [
+    900,
+    1200
+   ]
   },
   "teambuilding/atelier-cires-jaunes": {
    "original": [
@@ -3359,7 +3779,11 @@
     1237,
     1600
    ],
-   "fond": "#e8ecec"
+   "fond": "#e8ecec",
+   "1200": [
+    928,
+    1200
+   ]
   },
   "presse/wax-fusion-fall-2026-article": {
    "original": [
@@ -3374,7 +3798,11 @@
     1237,
     1600
    ],
-   "fond": "#ebebeb"
+   "fond": "#ebebeb",
+   "1200": [
+    928,
+    1200
+   ]
   },
   "espace/visite-video-vignette": {
    "original": [
@@ -3389,7 +3817,11 @@
     1600,
     900
    ],
-   "fond": "#f0eae5"
+   "fond": "#f0eae5",
+   "1200": [
+    1200,
+    675
+   ]
   }
  },
  "decors": {

@@ -24,7 +24,8 @@ CALCAIRE, GRANITE, AMBRE, ESPACE = (242, 239, 232), (43, 42, 40), (138, 79, 14),
 
 
 def police(taille, italique=False):
-    for f in (SITE / "assets" / "polices" / ("fraunces-italique.woff" if italique else "fraunces.woff"), Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf")):
+    # v8.9 · les polices complètes (accents compris) restent ici, dans outils/polices ; le site sert une version allégée
+    for f in (Path(__file__).resolve().parent / "polices" / ("fraunces-italique.woff" if italique else "fraunces.woff"), Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf")):
         try:
             return ImageFont.truetype(str(f), taille)
         except OSError:

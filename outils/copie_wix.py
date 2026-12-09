@@ -17,6 +17,18 @@ carte = {}
 for l in open(pathlib.Path(__file__).resolve().parent.parent / "connecteurs" / "medias-wix.tsv", encoding="utf-8"):
     p, i = l.rstrip("\n").split("\t")
     carte["img/" + p] = "https://static.wixstatic.com/media/" + i
+# v8.9 · tailles intermédiaires (œuvres -1100, photos -1200) : pas d'import dans la médiathèque. Wix les fabrique à la
+# volée à partir de la grande taille déjà importée (adresse « /v1/fill/w_…,h_… »), aux dimensions inscrites dans medias.json.
+MED = json.loads((pathlib.Path(__file__).resolve().parent / "medias.json").read_text(encoding="utf-8"))
+for oid, m_ in MED["oeuvres"].items():
+    grande = carte.get(f"img/oeuvres/{oid}-1600.webp")
+    if "1100" in m_ and grande:
+        carte[f"img/oeuvres/{oid}-1100.webp"] = f'{grande}/v1/fill/w_{m_["1100"][0]},h_{m_["1100"][1]},al_c,q_85,enc_auto/{oid}-1100.webp'
+for cle, m_ in MED["photos"].items():
+    nom = cle.replace("/", "-")
+    grande = carte.get(f"img/photos/{nom}-1600.webp")
+    if "1200" in m_ and grande:
+        carte[f"img/photos/{nom}-1200.webp"] = f'{grande}/v1/fill/w_{m_["1200"][0]},h_{m_["1200"][1]},al_c,q_85,enc_auto/{nom}-1200.webp'
 motif = re.compile(r'(?:https://cirenza-maquette\.vercel\.app/|/|(?:\.\./)*)assets/(img/(?:oeuvres|photos)/[A-Za-z0-9._-]+\.webp)')
 inconnus, n_rempl, n_fichiers = set(), 0, 0
 for f in sorted(COPIE.rglob("*")):
