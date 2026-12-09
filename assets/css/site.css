@@ -70,8 +70,8 @@ main, .pied { position: relative; z-index: 2; }
 .surtitre__n::after { content: ""; display: inline-block; width: 2.2em; height: 1px; background: currentColor; vertical-align: middle; margin-left: .9em; }
 .titre-section { font-size: clamp(2.1rem, 1.3rem + 3.6vw, 4.6rem); font-weight: 360; letter-spacing: -.02em; font-variation-settings: "opsz" 120, "SOFT" 60; margin-bottom: .45em; max-width: 18ch; }
 .note { font-family: var(--mono); font-size: .8125rem; line-height: 1.55; color: var(--granite-doux); letter-spacing: .02em; font-weight: 400; }
-.lien-simple { font-family: var(--mono); font-size: .8125rem; letter-spacing: .06em; font-weight: 400; }
-.lien-bouton { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; font-family: var(--mono); font-size: .8125rem; color: var(--ambre-texte); font-weight: 400; }
+.lien-simple { font-family: var(--mono); font-size: .8125rem; letter-spacing: .06em; font-weight: 400; display: inline-block; padding-block: .2em; }
+.lien-bouton { background: none; border: 0; padding: 0; min-height: 24px; text-decoration: underline; text-underline-offset: .2em; font-family: var(--mono); font-size: .8125rem; color: var(--ambre-texte); font-weight: 400; }
 .prix-grand { font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.6rem); font-variation-settings: "opsz" 96; color: var(--ambre-texte); margin: .4em 0 .2em; }
 .citation { margin: 2.5rem 0; }
 .citation p { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.2; font-style: italic; font-variation-settings: "opsz" 96, "SOFT" 100; }
@@ -160,7 +160,7 @@ blockquote { margin: 0; }
 .menu__bas p { margin: 0; }
 
 /* altimètre */
-.altimetre { position: fixed; z-index: 90; right: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; padding: 12px 4px; border-radius: 99px; background: color-mix(in srgb, #f2efe8 80%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+.altimetre { position: fixed; z-index: 90; right: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; padding: 12px 4px; border-radius: 99px; background: #f2efe8;
   font-family: var(--mono); font-size: .8125rem; letter-spacing: .12em; text-transform: uppercase; color: var(--granite-doux); font-weight: 400; }
 .altimetre__haut, .altimetre__strate { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; max-height: 26vh; overflow: hidden; text-overflow: ellipsis; }
 .altimetre__strate { color: var(--ambre-texte); }
@@ -881,7 +881,7 @@ section { position: relative; }
   .salle .oeuvre { --h: min(52svh, calc(22svh + var(--s) * 3svh)); }
 }
 @media (max-width: 600px) {
-  .entete__menu-texte { display: none; }
+  .entete__menu-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } /* v8.8 · caché à l'œil, lu par les lecteurs d'écran */
   .entete__menu { padding: 0 .7em; }
   .signature { width: 104px; }
   .menu__grille { grid-template-columns: 1fr; }
@@ -1341,7 +1341,7 @@ section { position: relative; }
 .atelier-maintenant__a .fossile__cadre { aspect-ratio: 3/4; }
 .atelier-maintenant__b { margin: 0; }
 .atelier-maintenant__chevalet { font-size: clamp(1.35rem, 1rem + 1.5vw, 2.3rem); line-height: 1.22; font-style: italic; font-variation-settings: "opsz" 96, "SOFT" 100; max-width: 26ch; }
-.lien-fleche { font-family: var(--mono); font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .15em; font-weight: 400; }
+.lien-fleche { font-family: var(--mono); font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .15em; font-weight: 400; display: inline-block; padding-top: .15em; }
 
 /* 05 · éditions de collection : petits blocs d'acrylique */
 .editions-accueil { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(24px, 6vw, 110px); padding: 14vh var(--marge); align-items: center; }
@@ -1439,7 +1439,14 @@ section { position: relative; }
 }
 @media (max-width: 600px) {
   .barre__adresse { display: none; }
-  .entete__barre { font-size: .75rem; }
+  .entete__barre { gap: .7rem; letter-spacing: 0; } /* v8.8 · 13 px comme partout */
+  .barre__nom-long { display: none; }
+  .barre__statut { flex: 0 1 auto; min-width: 0; letter-spacing: 0; }
+  .barre__statut .statut__texte { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .barre__lieu { flex: none; }
+  .topo__lieu text { font-size: 38px; }
+  .topo__lieu--depart text { font-size: 34px; }
+  .topo__lieu .topo__jour { font-size: 11px; }
   .prix__ligne { flex-direction: column; gap: .2rem; }
 }
 .declaration-accueil__photo, .declaration__photo { width: 100%; max-width: 300px; justify-self: end; }
@@ -1691,6 +1698,7 @@ section { position: relative; }
 @media (max-width: 600px) { .menu__recherche .bouton { padding-inline: 1rem; } }
 /* pied de page : pages légales, devise */
 .pied__legal a, .pied__bas > a { color: inherit; }
+.pied__bas > a { padding-block: .2em; }
 .pied__devise { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3em .6em; }
 .pied__devise select { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: .3em .8em; min-height: 36px; }
 .pied__devise select option { color: #2b2a28; background: #fbfaf6; }
@@ -1748,3 +1756,11 @@ body { font-weight: 400; }
 blockquote, .citation p, .citation-ft p, .citation-cp, .accroche-cp { font-style: italic; }
 .pied { background: var(--espace-profond); }
 .pied address { font-size: .9375rem; }
+
+/* ------------------------------------------------------------ v8.8 · audit avant bascule */
+/* téléphones étroits : le statut des horaires seul, centré (avec « Espace », la phrase anglaise la plus longue était coupée) */
+@media (max-width: 400px) {
+  .barre__lieu { display: none; }
+  .entete__barre { justify-content: center; }
+}
+@media (max-width: 340px) { .entete__barre { padding: 0 10px; } }

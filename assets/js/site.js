@@ -2257,12 +2257,35 @@
   }
   function demanderMedias(f, bloc) { if (CONSENT.demander) CONSENT.demander(f, bloc); else f(); }
 
+  /* v8.8 · tableaux des pages légales : quand ils défilent sur le côté (téléphone), on peut les atteindre au clavier */
+  function tableauxDefilants() {
+    $$('.legal__texte table').forEach(function (t) {
+      if (t.scrollWidth > t.clientWidth + 1) t.setAttribute('tabindex', '0'); else t.removeAttribute('tabindex');
+    });
+  }
+
   /* v7 · devises : le visiteur choisit EUR, GBP, USD ou JPY dans le pied de page. Chaque prix en euros reçoit
-     son équivalent indicatif (≈). Le paiement reste toujours en euros. Maquette : taux d'exemple (D.devises) ;
-     site final : taux du jour de Wix (Currency Converter, source XE). */
+     son équivalent indicatif (≈). Le paiement reste toujours en euros.
+     v8.8 · taux du jour lu chez Wix (Currency Converter, source XE) au moment où une devise est choisie, gardé en mémoire
+     de la page seulement ; tant que Wix n'a pas répondu, ou s'il ne répond pas, les taux de repli (D.devises). */
   function devises() {
     var X = D.devises, sel = $('[data-devise]');
     if (!X || !sel) return;
+    var taux = {}, demande = {};
+    Object.keys(X.taux).forEach(function (k) { taux[k] = X.taux[k]; });
+    function tauxDuJour(c) {
+      if (c === 'EUR' || demande[c] || !X.taux[c] || !window.fetch || !(D.wix && D.wix.client)) return;
+      demande[c] = 1;
+      wixDemanderJeton().then(function (jeton) {
+        return fetch('https://www.wixapis.com/currency_converter/v1/currencies/rate/EUR/convert/' + c, { headers: { Authorization: jeton } });
+      }).then(function (r) { if (!r.ok) throw new Error('taux ' + r.status); return r.json(); })
+        .then(function (d) {
+          var v = d && d.rate ? Number(d.rate.value) / Math.pow(10, d.rate.decimalPlaces || 0) : 0;
+          if (!isFinite(v) || v <= 0 || Math.abs(v / X.taux[c] - 1) > .5) throw new Error('taux inattendu');
+          taux[c] = v;
+          if (choix === c) tout();
+        }).catch(function () { demande[c] = 0; });
+    }
     var CLE = 'lc-devise';
     var choix = 'EUR';
     try { choix = localStorage.getItem(CLE) || 'EUR'; } catch (e) { /* rien */ }
@@ -2283,7 +2306,7 @@
       catch (e) { f = new Intl.NumberFormat(loc, { style: 'currency', currency: c, maximumFractionDigits: 0 }); }
       var parts = txt.split(/\s?[-–]\s?(?=€|\d)/).map(nombre).filter(function (n) { return !isNaN(n); });
       if (!parts.length) return '';
-      return ' (≈ ' + parts.map(function (n) { return f.format(Math.round(n * X.taux[c])); }).join(' – ') + ')';
+      return ' (≈ ' + parts.map(function (n) { return f.format(Math.round(n * taux[c])); }).join(' – ') + ')';
     }
     var EXCLUS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, SELECT: 1, INPUT: 1, NOSCRIPT: 1 };
     function convertir(racine, c) {
@@ -2318,10 +2341,12 @@
     var occupe = false;
     function tout() { occupe = true; convertir(document.body, choix); occupe = false; }
     tout();
+    tauxDuJour(choix);
     sel.addEventListener('change', function () {
       choix = sel.value;
       try { localStorage.setItem(CLE, choix); } catch (e) { /* rien */ }
       tout();
+      tauxDuJour(choix);
     });
     /* v8.3 · prix réécrits (lecture en direct, choix d'un format) : on recalcule leurs équivalents */
     function recalculer(ev) {
@@ -2904,6 +2929,7 @@
     cookies();
     consentementVideos();
     devises();
+    tableauxDefilants();
     paniers();
     videos();
     videosProcede();

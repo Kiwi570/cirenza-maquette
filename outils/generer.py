@@ -27,8 +27,13 @@ import wix_headless as WH  # noqa: E402
 SITE = Path(sys.argv[1]).resolve()
 MODE = sys.argv[sys.argv.index("--liens") + 1] if "--liens" in sys.argv else "propres"
 APERCU = "--apercu" in sys.argv
+# v8.8 · bascule : « --lancement » produit le site prêt pour le domaine de Lisa (indexation ouverte, adresses canoniques
+# sur son domaine, redirections permanentes, fichiers _redirects et _headers pour un hébergeur autre que Vercel).
+# À lancer dans une copie du dépôt : la maquette en ligne, elle, reste en « noindex ».
+LANCEMENT = "--lancement" in sys.argv
+DOMAINE = sys.argv[sys.argv.index("--domaine") + 1].rstrip("/") if "--domaine" in sys.argv else "https://www.cirenza.com"
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "8.7"
+VERSION = "8.8"
 AUJ = DT.date.today()
 # Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
 HEURES = HOR.charger(SITE)
@@ -40,7 +45,7 @@ for _l in ("en", "fr"):
 AA = json.loads((ICI / "artwork_archive.json").read_text()) if (ICI / "artwork_archive.json").exists() else {}
 # Nouvelles œuvres venues d'Artwork Archive (outils/import_artwork_archive.py), avec leurs images préparées
 AA_NOUVELLES = json.loads((ICI / "aa_nouvelles.json").read_text()) if (ICI / "aa_nouvelles.json").exists() else []
-MAQUETTE = True  # au lancement : False (et retirer X-Robots-Tag de vercel.json)
+MAQUETTE = not LANCEMENT  # maquette : aucune indexation ; avec --lancement : indexation ouverte
 AFFICHER_PRIX = True  # brief de Lisa : « prices where shown » ; les prix connus d'Artwork Archive s'affichent, les autres restent sur demande
 # Côté de la maison de chaque page : l'atelier (Lisa Cirenza Fine Art, artiste-auteur) ou l'Espace (SAS)
 UNIVERS = {"produit": "atelier", "produit_libre": "atelier", "oeuvres": "atelier", "salle": "atelier", "artiste": "atelier", "parcours": "atelier", "presse": "atelier",
@@ -48,7 +53,7 @@ UNIVERS = {"produit": "atelier", "produit_libre": "atelier", "oeuvres": "atelier
            "pip": "espace", "encaustics": "espace", "salon_the": "espace", "cosessions": "espace", "expositions": "espace",
            "inscription_pip": "espace", "inscription_encaustics": "espace", "conditions": "espace", "recherche": "maison",
            "accueil": "maison", "boutique": "maison", "contact": "maison", "404": "maison"}
-SITE_URL = "https://cirenza-maquette.vercel.app"
+SITE_URL = DOMAINE if LANCEMENT else "https://cirenza-maquette.vercel.app"
 LANGS = ("en", "fr")
 
 
@@ -412,7 +417,7 @@ def attrs_wix(cle):
     """Attributs du formulaire HTML : identifiant du formulaire Wix et correspondance champ HTML → champ Wix."""
     f = WH.FORMULAIRES[cle]
     return f' data-wix-form="{f["id"]}" data-wix-champs="{e(json.dumps(f["champs"], separators=(",", ":")))}"'
-NOINDEX_TOUJOURS = {"inscription_pip", "inscription_encaustics", "horaires", "recherche", "produit_libre"}
+NOINDEX_TOUJOURS = {"inscription_pip", "inscription_encaustics", "horaires", "recherche", "produit_libre", "404"}  # v8.8 · la page 404 aussi
 
 
 def nom_retraite(r, lang):
@@ -464,7 +469,7 @@ def entete(lang, cle, prof, autre_href):
     annonces = '<p class="barre__annonce" data-annonce hidden></p>'
     return f'''<header class="entete" data-entete>
   <div class="entete__barre">
-    <p class="barre__lieu"><a href="{lien(lang, "espace", prof)}">Espace Créa-Tea-Vité</a><span class="barre__adresse"> · {e(C.COORD["rue"])}, La Clusaz</span></p>
+    <p class="barre__lieu"><a href="{lien(lang, "espace", prof)}">Espace<span class="barre__nom-long"> Créa-Tea-Vité</span></a><span class="barre__adresse"> · {e(C.COORD["rue"])}, La Clusaz</span></p>
     {annonces}
     {statut(lang, "barre__statut")}
   </div>
@@ -987,7 +992,7 @@ def page_accueil(lang):
     <h2 class="titre-section">{lettres("Small blocks, held in acrylic" if not fr else "De petits blocs, pris dans l'acrylique")}</h2>
     <p data-apparait>{e(E["texte"][lang])}</p>
     <p class="note" data-apparait>{e(E["datation"][lang])}</p>
-    <p data-apparait>{bouton(t["nav"]["editions"], lien(lang, "boutique", prof, "#editions"), "bouton bouton--atelier")}{bouton("Prints" if not fr else "Tirages", lien(lang, "boutique", prof, "#atelier") + "?filtre=tirage", "bouton bouton--ligne")}</p>
+    <p data-apparait>{bouton(t["nav"]["editions"], lien(lang, "boutique", prof, "#editions"), "bouton bouton--atelier")}{bouton("Prints" if not fr else "Tirages", lien(lang, "boutique", prof) + "?filtre=tirage#atelier", "bouton bouton--ligne")}</p>
   </div>
   <ul class="editions-accueil__series">{editions}</ul>
 </section>
@@ -1441,7 +1446,7 @@ def carnet(lang, prof, cle):
         items.append(f'<li class="carnet__item" style="--r:{w / h:.4f}">{figure_photo(prof, src, en if lang == "en" else fr, "", "fossile carnet__img", "(max-width: 900px) 70vw, 30vw")}</li>')
     return (f'<section class="carnet" data-strate="{e(c["titre"][i])}">'
             f'<div class="carnet__tete">{surtitre(c["sur"][i])}<h2 class="titre-section">{lettres(c["titre"][i])}</h2></div>'
-            f'<div class="carnet__fenetre"><ul class="carnet__piste" data-defile>{"".join(items)}</ul></div></section>')
+            f'<div class="carnet__fenetre" tabindex="0" role="region" aria-label="{e(c["titre"][i])}"><ul class="carnet__piste" data-defile>{"".join(items)}</ul></div></section>')
 
 
 def avec_carnet(corps, lang, prof, cle):
@@ -1481,7 +1486,7 @@ def page_espace(lang):
   <div class="bandeau__image"><span class="logo-espace">{f'<img src="{asset(prof, "img/logos/espace.webp")}" width="{C_LOGO[0]}" height="{C_LOGO[1]}" alt="Créa-Tea-Vité">'}</span></div>
 </section>
 <section class="panorama" data-panorama-pin data-strate="{e("Inside" if lang == "en" else "À l'intérieur")}">
-  <div class="panorama__collant"><div class="panorama__piste">{img_photo(prof, "espace/panorama-interieur", "Panoramic view inside the Espace: gallery, tea room and studio" if lang == "en" else "Vue panoramique de l'Espace : galerie, salon de thé et atelier", "300vw")}</div></div>
+  <div class="panorama__collant" tabindex="0" role="region" aria-label="{e("Panoramic view inside the Espace" if lang == "en" else "Vue panoramique de l'Espace")}"><div class="panorama__piste">{img_photo(prof, "espace/panorama-interieur", "Panoramic view inside the Espace: gallery, tea room and studio" if lang == "en" else "Vue panoramique de l'Espace : galerie, salon de thé et atelier", "300vw")}</div></div>
 </section>
 <section class="histoire-espace" data-strate="{e("From L'Ourson to Créa-Tea-Vité" if lang == "en" else "De L'Ourson à Créa-Tea-Vité")}">
   <div class="video" data-video="{V["id"]}" data-video-h="{V["h"]}" data-effet="video">
@@ -2420,7 +2425,7 @@ def page_horaires(lang):
              ["Modifiez ici les horaires de la semaine, les fermetures et les annonces de l'Espace, puis voyez-les sur tout le site avant toute publication.",
               "Sur le site final, ces mêmes champs sont dans le tableau de bord Wix, en deux collections : Horaires et Exceptions. Vous les modifiez depuis l'application Wix sur votre téléphone, et le site se met à jour tout seul."])
     corps = f'''
-{bandeau(lang, prof, None, "Mock-up tool · for Lisa" if not fr else "Outil de la maquette · pour Lisa", titre_p, intro, figure_photo(prof, "espace/enseigne-rue-village", "The Espace Créa-Tea-Vité sign in the village street" if not fr else "L'enseigne de l'Espace Créa-Tea-Vité dans la rue du village", "", "fossile", "(max-width: 900px) 80vw, 30vw"), titre_p, "bandeau--horaires")}
+{bandeau(lang, prof, None, "Internal tool · for Lisa" if not fr else "Outil interne · pour Lisa", titre_p, intro, figure_photo(prof, "espace/enseigne-rue-village", "The Espace Créa-Tea-Vité sign in the village street" if not fr else "L'enseigne de l'Espace Créa-Tea-Vité dans la rue du village", "", "fossile", "(max-width: 900px) 80vw, 30vw"), titre_p, "bandeau--horaires")}
 <section class="editeur" data-editeur-horaires data-strate="{e("Editor" if not fr else "Éditeur")}">
   <div class="editeur__colonne">
     {surtitre("Every week" if not fr else "Chaque semaine", 1)}
@@ -2845,7 +2850,8 @@ def page_recherche(lang):
 def pages_publiques():
     """(cle, salle) de chaque page publique, dans les deux langues."""
     # v8 · formulaires d'inscription hors du plan du site (liens privés, demande de Lisa)
-    cles = [k for k in C.PAGES if k not in ("horaires", "inscription_pip", "inscription_encaustics")]
+    # v8.8 · aucune page « noindex » au plan du site (la recherche y figurait encore)
+    cles = [k for k in C.PAGES if k not in NOINDEX_TOUJOURS]
     out = [(k, None) for k in cles]
     out += [("salle", sid) for sid in ORDRE]
     out += [("produit", slug_) for slug_ in PRODUITS_PAR_SLUG]  # v8.4 · pages produit
@@ -2929,9 +2935,9 @@ def redirections():
         return lien_salle(lg, cible[1], 0) if isinstance(cible, tuple) else lien(lg, cible, 0)
     r = []
     for ancien, cible in SEO.ANCIENNES_MAQUETTE.items():
-        r.append({"source": ancien, "destination": dest("en", cible), "permanent": False})
+        r.append({"source": ancien, "destination": dest("en", cible), "permanent": LANCEMENT})
     for ancien, cible in SEO.ANCIENNES_MAQUETTE_FR.items():
-        r.append({"source": ancien, "destination": dest("fr", cible), "permanent": False})
+        r.append({"source": ancien, "destination": dest("fr", cible), "permanent": LANCEMENT})
     exacts = [(a, c) for a, c in SEO.ANCIEN_SITE.items() if a not in SEO.MOTIFS]
     motifs = [(a, SEO.ANCIEN_SITE[a]) for a in SEO.MOTIFS]
     def anciennes(paires):
@@ -2939,13 +2945,13 @@ def redirections():
             for lg, pre in (("en", ""), ("fr", "/fr")):
                 d = dest(lg, cible)
                 if pre + ancien != d:  # ex. /press existe déjà sous le même nom
-                    r.append({"source": pre + ancien, "destination": d, "permanent": False})
+                    r.append({"source": pre + ancien, "destination": d, "permanent": LANCEMENT})
     anciennes(exacts)
     # v8.4 · pages produit de l'ancien site (/product-page/<slug>, mêmes slugs dans Wix Stores) vers leur nouvelle page ;
     # les autres produits suivent le motif général, vers la boutique
     for slug_ in PRODUITS_PAR_SLUG:
         for lg, pre in (("en", ""), ("fr", "/fr")):
-            r.append({"source": f"{pre}/product-page/{slug_}", "destination": lien_produit(lg, slug_, 0), "permanent": False})
+            r.append({"source": f"{pre}/product-page/{slug_}", "destination": lien_produit(lg, slug_, 0), "permanent": LANCEMENT})
     anciennes(motifs)
     return r
 
@@ -2984,14 +2990,31 @@ for lang in LANGS:
 page_404()
 # Maquette : pas d'indexation (le site actuel garde son référencement), en-têtes de sécurité de base,
 # aucune règle Cache-Control (Vercel revérifie chaque fichier), jamais X-Frame-Options (affichage dans Wix).
+# Lancement (--lancement) : plus de X-Robots-Tag, redirections permanentes (301 ou 308 selon l'hébergeur).
+REDIRECTIONS = redirections()
+EN_TETES = ([] if LANCEMENT else [("X-Robots-Tag", "noindex, nofollow")]) + [("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "strict-origin-when-cross-origin")]
 (SITE / "vercel.json").write_text(json.dumps({
     "cleanUrls": True, "trailingSlash": False,
-    "redirects": redirections(),
-    "headers": [{"source": "/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"},
-                                                {"key": "X-Content-Type-Options", "value": "nosniff"},
-                                                {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}]}],
+    "redirects": REDIRECTIONS,
+    "headers": [{"source": "/(.*)", "headers": [{"key": k, "value": v} for k, v in EN_TETES]}],
 }, indent=2) + "\n")
+if LANCEMENT:
+    # Mêmes règles pour Cloudflare Pages ou Netlify (adresses sans .html servies d'office par ces deux hébergeurs).
+    # Motifs Vercel « /a/:nom* » → « /a/* » ; l'ordre est gardé : précises d'abord, motifs ensuite.
+    def _motif(src):
+        return re.sub(r":[a-z_]+\*", "*", src)
+    assert not any(":" in r_["destination"] for r_ in REDIRECTIONS), "destination avec paramètre : à convertir pour _redirects"
+    (SITE / "_redirects").write_text("".join(f'{_motif(r_["source"])} {r_["destination"]} 301\n' for r_ in REDIRECTIONS), encoding="utf-8")
+    (SITE / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in EN_TETES), encoding="utf-8")
 (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /manage/\nDisallow: /fr/gestion/\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 ecrire_plan_du_site()
 ecrire_llms()
 print("pages générées, liens :", MODE, "· œuvres :", len(OEUVRES))
+if LANCEMENT:
+    print("LANCEMENT ·", SITE_URL, "· indexation ouverte ·", len(REDIRECTIONS), "redirections permanentes")
+    print("À régler avant de pointer le domaine :")
+    for _p in ("paiement : le panier est encore un essai (« Commande test ») ; brancher le paiement Wix du site de Lisa",
+               "Wix : outils/wix_headless.py et outils/boutique_wix.py pointent sur le site de test (formulaires, boutique) ; mettre ceux du site de Lisa",
+               "blog : les boutons « Read the story » (contenu.py, HISTOIRES) visent des articles de l'ancien site ; les afficher sur le nouveau site ou retirer les liens",
+               "hébergeur : vérifier une dizaine d'anciennes adresses (redirections) et l'en-tête de sécurité une fois le site déposé"):
+        print("  -", _p)
