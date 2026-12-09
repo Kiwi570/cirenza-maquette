@@ -1208,12 +1208,6 @@ section { position: relative; }
 .comptoir__note { max-width: 80ch; margin-top: 5vh; }
 .livraison { display: grid; grid-template-columns: .7fr 1.3fr; gap: clamp(24px, 6vw, 110px); padding: 14vh var(--marge); align-items: center; }
 .livraison__img .fossile__cadre { aspect-ratio: 3/4; }
-.livraison__comptes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0; }
-.livraison__compte { padding: 1rem 1.2rem; border-radius: var(--rayon); color: var(--neige); }
-.livraison__compte dt { font-size: 1.1rem; }
-.livraison__compte dd { margin: .3em 0 0; font-family: var(--mono); font-size: .8125rem; opacity: .9; font-weight: 400; }
-.livraison__compte--atelier { background: var(--atelier); }
-.livraison__compte--espace { background: var(--espace); }
 
 /* tiroir des paniers */
 .panier { position: fixed; inset: 0; z-index: 200; }
@@ -1226,11 +1220,8 @@ section { position: relative; }
 .panier__tete { display: flex; justify-content: space-between; align-items: center; }
 .panier__tete h2 { font-size: 1.8rem; }
 .panier__fermer { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--ligne-forte); background: none; font-size: 1.5rem; line-height: 1; }
-.panier__explication { margin: 0; font-size: .95rem; color: var(--granite-doux); }
 .panier__comptoir { padding: 1rem 1.1rem 1.2rem; border-radius: var(--rayon); background: var(--neige); border-top: 5px solid var(--atelier); }
 .panier__comptoir--espace { border-top-color: var(--espace); }
-.panier__comptoir h3 { display: grid; gap: .2em; font-size: 1.2rem; margin-bottom: .8rem; }
-.panier__comptoir h3 small { font-family: var(--mono); font-size: .8125rem; letter-spacing: .06em; color: var(--granite-doux); font-weight: 400; }
 .panier__liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
 .panier__ligne { display: grid; grid-template-columns: 52px 1fr auto; gap: .8rem; align-items: center; font-size: .92rem; }
 .panier__ligne img { width: 52px; height: 52px; object-fit: contain; background: #ece7dd; border-radius: 2px; }
@@ -1259,10 +1250,8 @@ section { position: relative; }
 .pied__maison { padding-top: 1.2rem; border-top: 4px solid var(--ambre); }
 .pied__maison--espace { border-top-color: #6f97bd; }
 .pied__maison--espace h2 { color: #bcd3e6; }
-.pied__forme { font-family: var(--mono); font-size: .8125rem; letter-spacing: .04em; color: #cfc9be; font-weight: 400; }
 .pied__maison .pied__plan { columns: 2; margin: 1.2rem 0; }
 .pied__infos { padding-top: 1.2rem; border-top: 4px solid rgba(255,255,255,.25); }
-.index-oeuvres__base { max-width: 80ch; margin-top: 4rem; }
 .etiquette--prix { color: var(--atelier); border-style: solid; }
 
 @media (max-width: 1240px) {
@@ -1291,7 +1280,6 @@ section { position: relative; }
   .portes__liste { grid-template-columns: 1fr; }
   .porte__img, .porte__vantaux { aspect-ratio: 4/3; border-radius: 90px 90px var(--rayon) var(--rayon); }
   .pied__maisons { grid-template-columns: 1fr; }
-  .livraison__comptes { grid-template-columns: 1fr; }
   .produits { grid-template-columns: 1fr 1fr; }
   .produit__titre { font-size: 1.05rem; }
   .produits--espace { grid-template-columns: 1fr; }
@@ -1592,7 +1580,7 @@ section { position: relative; }
 .acces a { white-space: nowrap; }
 /* Co-Creating Sessions */
 .calendrier { padding: 10vh var(--marge) 4vh; }
-.calendrier__cadre { margin-top: 1.4rem; padding: 1.6rem; border: 1px dashed var(--ligne-forte); border-radius: var(--rayon); background: var(--neige); max-width: 760px; }
+.calendrier__cadre { margin-top: 1.4rem; max-width: 760px; }
 .conditions-courtes { padding: 6vh var(--marge) 12vh; }
 .conditions-courtes__deux { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 60px); margin: 1.4rem 0 2rem; max-width: 1100px; }
 .conditions-courtes h3 { font-family: var(--mono); font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .6rem; font-weight: 400; }

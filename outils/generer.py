@@ -28,7 +28,7 @@ SITE = Path(sys.argv[1]).resolve()
 MODE = sys.argv[sys.argv.index("--liens") + 1] if "--liens" in sys.argv else "propres"
 APERCU = "--apercu" in sys.argv
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "8.4"
+VERSION = "8.5"
 AUJ = DT.date.today()
 # Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
 HEURES = HOR.charger(SITE)
@@ -489,7 +489,6 @@ def pied(lang, prof, autre_href):
     plan_a = "".join(f'<li><a href="{lien(lang, k, prof)}">{e(t["nav"][k])}</a></li>' for k in ("oeuvres", "artiste", "parcours", "presse"))
     plan_e = "".join(f'<li><a href="{lien(lang, k, prof)}">{e(t["nav"][k])}</a></li>' for k in ("espace", "salon_the", "cosessions", "cours_prives", "evenements", "retraites", "expositions"))
     ext = ' target="_blank" rel="noopener"'
-    a_completer = t["a_completer"]
     return f'''<footer class="pied">
   <div class="pied__haut">
     <span class="signature signature--complete" role="img" aria-label="Lisa Cirenza"></span>
@@ -498,16 +497,12 @@ def pied(lang, prof, autre_href):
   <div class="pied__maisons">
     <section class="pied__maison pied__maison--atelier">
       <h2>{e(t["univers"]["atelier_long"])}</h2>
-      <p class="pied__forme">{e(c["vendeur"][lang][0].upper() + c["vendeur"][lang][1:])} · SIRET {e(c["siret_espace"])}</p>
-      <p>{e(t["pied_atelier"])}</p>
       <ul class="pied__plan">{plan_a}<li><a href="{lien(lang, "boutique", prof, "#atelier")}">{e(t["nav"]["boutique"])}</a></li></ul>
       <p><a class="courriel" href="mailto:{c["courriel"]}">{c["courriel"]}</a></p>
       <p class="pied__reseaux"><a href="{c["instagram"]}"{ext}>Instagram art.lc</a> · <a href="{c["linkedin"]}"{ext}>LinkedIn</a> · <a href="{c["facebook"]}"{ext}>Facebook</a></p>
     </section>
     <section class="pied__maison pied__maison--espace">
       <h2>{e(c["espace"])}</h2>
-      <p class="pied__forme">{e(c["forme_espace"][lang])} · SIRET {e(c["siret_espace"])}</p>
-      <p>{e(t["pied_espace"])}</p>
       <ul class="pied__plan">{plan_e}</ul>
       <p><a class="courriel" href="mailto:{c["courriel_espace"]}">{c["courriel_espace"]}</a></p>
       <p class="pied__reseaux"><a href="{c["instagram_espace"]}"{ext}>Instagram espacecreateavite</a></p>
@@ -1119,10 +1114,7 @@ def page_oeuvres(lang):
     def index_serie(sid):
         s = SERIES[sid]
         vs = "".join(vignette(prof, oid, lang, sid) for oid in LISTES[sid])
-        manque = ""
-        if s.get("sans_image"):
-            manque = "".join(f'<figure class="vignette vignette--vide"><span class="oeuvre__toile vide"><span>{e("Image to be requested" if not fr else "Visuel à demander")}</span></span><figcaption><span class="cartel__titre">{e(x["titre"])}</span></figcaption></figure>' for x in s["sans_image"])
-        return f'<section class="index-serie" data-strate="{e(s["titre"][lang])}"><h3><a href="{lien_salle(lang, sid, prof)}">{e(s["titre"][lang])}</a> <small>{e(n_oeuvres(len(LISTES[sid]), lang))}</small></h3><div class="index-serie__grille">{vs}{manque}</div></section>'
+        return f'<section class="index-serie" data-strate="{e(s["titre"][lang])}"><h3><a href="{lien_salle(lang, sid, prof)}">{e(s["titre"][lang])}</a> <small>{e(n_oeuvres(len(LISTES[sid]), lang))}</small></h3><div class="index-serie__grille">{vs}</div></section>'
     lead = SERIES[LEAD]
     n_archive = sum(len(LISTES[x]) for x in ARCHIVE)
     corps = f'''
@@ -1141,7 +1133,6 @@ def page_oeuvres(lang):
 <section class="index-oeuvres index-oeuvres--archive" id="archive" tabindex="-1" data-strate="{e(t["nav"]["archive"])}">
   <div class="index-oeuvres__tete">{surtitre(t["nav"]["archive"] + " · " + n_oeuvres(n_archive, lang), 2)}<h2 class="titre-section">{lettres(t["nav"]["archive"])}</h2><p data-apparait>{e(C.SERIE_ACTUELLE["archive"][lang])}</p></div>
   {"".join(index_serie(sid) for sid in ARCHIVE)}
-  <p class="note index-oeuvres__base">{e("Catalogue kept in Artwork Archive, the artist's inventory: titles, sizes, years, media, prices and availability come from it. Untitled works are awaiting their Artwork Archive entry." if not fr else "Catalogue tenu dans Artwork Archive, l'inventaire de l'artiste : titres, dimensions, années, techniques, prix et disponibilités en viennent. Les œuvres sans titre attendent leur fiche Artwork Archive.")}</p>
 </section>'''
     ecrire(chemin, page(lang, "oeuvres", chemin, t["nav"]["oeuvres"], corps, href_autre(lang, "oeuvres", prof), {}, "page-oeuvres"))
 
@@ -1161,13 +1152,10 @@ def page_salle(lang, sid):
             g = groupes[oid]
             items.append(f'<div class="passage"><p class="passage__titre">{e(g[lang])}</p><p class="passage__n">{e(n_oeuvres(len(g["ids"]), lang))}</p></div>')
         items.append(figure_oeuvre(prof, oid, lang, sid))
-    for x in s.get("sans_image", []):
-        items.append(f'<figure class="oeuvre oeuvre--vide" style="--ratio:0.8;--s:8"><span class="oeuvre__toile vide"><span>{e("Image to be requested" if lang == "en" else "Visuel à demander")}</span></span><figcaption class="cartel"><span class="cartel__titre">{e(x["titre"])}</span><span class="cartel__faits">{e(t["a_completer"])}</span></figcaption></figure>')
     contexte = "".join(figure_photo(prof, c, "", "", "fossile salle__contexte", "(max-width: 800px) 60vw, 22vw") for c in s.get("contexte", [])[:1])
     periode = L(lang, s["periode"]) if s.get("periode") else None
-    meta = n_oeuvres(len(ids) + len(s.get("sans_image", [])), lang) + (f" · {periode}" if periode else "")
+    meta = n_oeuvres(len(ids), lang) + (f" · {periode}" if periode else "")
     sous = L(lang, s["sous_titre"]) if s.get("sous_titre") else ""
-    valider = f'<p class="note">{e("This page is published on the current site but missing from its menu: to be validated with the artist." if lang == "en" else "Page publiée sur le site actuel mais absente de son menu : à valider avec l'artiste.")}</p>' if s.get("a_valider") else ""
     corps = f'''
 <section class="salle" data-piste data-strate="{e(s["titre"][lang])}" style="--fond-salle:{OEUVRES[ids[0]]["fond"]}">
   <div class="salle__collant">
@@ -1177,7 +1165,6 @@ def page_salle(lang, sid):
         <h1 class="salle__titre">{lettres(s["titre"][lang])}</h1>
         {f'<p class="salle__sous">{e(sous)}</p>' if sous else ""}
         <p class="salle__texte" data-apparait>{e(s["texte"][lang])}</p>
-        {valider}
         <div class="salle__contextes">{contexte}</div>
         <p class="salle__aide" aria-hidden="true">{"Keep scrolling: the room moves sideways" if lang == "en" else "Continuez à défiler : la salle glisse de côté"} <i></i></p>
       </div>
@@ -1933,11 +1920,6 @@ def page_retraite(lang, cle):
   <div class="programme__tete">{surtitre("Agenda" if not fr else "Programme", num())}<h2 class="titre-section">{lettres("Day by day" if not fr else "Jour après jour")}</h2></div>
   <ol class="jours">{"".join(jours)}</ol>
 </section>'''
-    else:
-        sections_programme += f'''<section class="programme programme--a-venir" data-strate="{e("Agenda" if not fr else "Programme")}">
-  {surtitre("Agenda" if not fr else "Programme", num())}<h2 class="titre-section">{lettres("Day by day" if not fr else "Jour après jour")}</h2>
-  <p class="note">{e(L(lang, r.get("programme_a_completer")) or "")}</p>
-</section>'''
     if r.get("pour_qui"):
         sections_programme += f'''<section class="pour-qui" data-strate="{e("Is this retreat right for me?" if not fr else "Est-ce pour moi ?")}">
   {fig_retraite(lang, prof, cle, "pour_qui", "pour-qui__img", "(max-width: 900px) 80vw, 34vw")}
@@ -1948,7 +1930,7 @@ def page_retraite(lang, cle):
         sections_programme += f'''<section class="temoignages" data-strate="{e("What people say" if not fr else "Ils en parlent")}">
   {fig_retraite(lang, prof, cle, "temoignages", "temoignages__img", "100vw")}
   {surtitre("What people say" if not fr else "Ce qu'ils en disent")}<ul class="temoignages__liste">{temoins}</ul>
-  <p class="note">{e("Testimonials as published on the current site, in their original language." if not fr else "Témoignages tels que publiés sur le site actuel, dans leur langue d'origine.")}</p>
+  {'<p class="note">' + e("Témoignages dans leur langue d'origine.") + '</p>' if fr else ""}
 </section>'''
     inclus = (f'<div><h2 class="titre-section">{lettres("What is included" if not fr else "Ce qui est inclus")}</h2><ul class="liste-traits liste-traits--oui">{"".join(f"<li>{e(x)}</li>" for x in R.INCLUS[lang])}</ul></div>'
               f'<div><h2 class="titre-section">{lettres("Not included" if not fr else "Non inclus")}</h2><ul class="liste-traits liste-traits--non">{"".join(f"<li>{e(x)}</li>" for x in R.NON_INCLUS[lang])}</ul></div>')
@@ -2115,7 +2097,6 @@ def textes_boutique(lang, prof):
 def section_livraison(lang, prof, n=4):
     B = C.BOUTIQUE
     E = C.EDITIONS_COLLECTION
-    c = C.COORD
     fr = lang == "fr"
     return f'''<section class="livraison" id="livraison" tabindex="-1" data-strate="{e("Delivery" if not fr else "Livraison")}">
   {figure_photo(prof, "espace/facade-de-nuit", "The Espace Créa-Tea-Vité at night" if not fr else "L'Espace Créa-Tea-Vité de nuit", "", "fossile livraison__img", "(max-width: 800px) 80vw, 30vw")}
@@ -2125,9 +2106,6 @@ def section_livraison(lang, prof, n=4):
     <p data-apparait>{e(E["tirages"][lang])}</p>
     <p data-apparait>{e(B["livraison"][lang])}</p>
     <p data-apparait>{e(B["retrait"][lang])}</p>
-    <dl class="livraison__comptes">
-      <div class="livraison__compte livraison__compte--espace"><dt>{e("One payment account" if not fr else "Un seul compte de paiement")}</dt><dd>{e("Stripe · SAS Atelier Truffle · SIRET ")}{e(c["siret_espace"])}</dd></div>
-    </dl>
     <p><a class="lien-fleche" href="{lien(lang, "cgv", prof)}">{e("Terms of sale" if not fr else "Conditions générales de vente")} →</a></p>
   </div>
 </section>'''
@@ -2201,9 +2179,9 @@ def page_boutique(lang):
     corps = f'''
 <section class="bandeau bandeau--boutique" data-strate="{e(t["nav"]["boutique"])}">
   <div class="bandeau__texte">
-    {surtitre("Lisa Cirenza Fine Art · " + c["vendeur"][lang])}
+    {surtitre(t["univers"]["atelier_long"])}
     <h1 class="bandeau__titre">{lettres(t["nav"]["boutique"])}</h1>
-    <div class="bandeau__intro" data-apparait><p>{e("Commissions, original works, limited edition prints and lucite blocks by Lisa Cirenza, sold by Espace Créa-Tea-Vité (SAS Atelier Truffle). One basket, one card payment." if not fr else "Commandes, œuvres originales, tirages en édition limitée et blocs en lucite de Lisa Cirenza, vendus par l'Espace Créa-Tea-Vité (SAS Atelier Truffle). Un seul panier, un seul paiement par carte.")}</p></div>
+    <div class="bandeau__intro" data-apparait><p>{e("Commissions, original works, limited edition prints and lucite blocks by Lisa Cirenza." if not fr else "Commandes, œuvres originales, tirages en édition limitée et blocs en lucite de Lisa Cirenza.")}</p></div>
     <p class="comptoirs__onglets" data-apparait><a class="bouton aimant bouton--atelier" href="#commandes"><span>{e("Commissions" if not fr else "Commandes")}</span></a><a class="bouton bouton--ligne aimant" href="#atelier"><span>{e("Originals and prints" if not fr else "Originaux et tirages")}</span></a><a class="bouton bouton--ligne aimant" href="#editions"><span>{e(t["nav"]["editions"])}</span></a></p>
   </div>
   <div class="bandeau__image bandeau__image--duo">
@@ -2223,7 +2201,7 @@ def page_boutique(lang):
 
 <section class="comptoir comptoir--atelier" id="atelier" tabindex="-1" data-strate="{e("Originals and prints" if not fr else "Originaux et tirages")}">
   <div class="comptoir__tete">
-    {surtitre(t["univers"]["atelier_long"] + " · " + c["vendeur"][lang], 2)}
+    {surtitre(t["univers"]["atelier_long"], 2)}
     <h2 class="titre-section">{lettres("Originals and prints" if not fr else "Originaux et tirages")}</h2>
     <div class="filtres" role="group" aria-label="{e("Filter the works" if not fr else "Filtrer les œuvres")}" data-filtres>
       {bouton_filtre("tout", "Everything" if not fr else "Tout", n_or + n_ti, True)}{bouton_filtre("original", "Originals" if not fr else "Originaux", n_or)}{bouton_filtre("tirage", "Prints" if not fr else "Tirages", n_ti)}
@@ -2248,9 +2226,8 @@ def page_boutique(lang):
 def panier_html(lang, prof):
     t = C.T[lang]
     fr = lang == "fr"
-    def compartiment(cle, nom, forme, compte):
+    def compartiment(cle):
         return f'''<section class="panier__comptoir panier__comptoir--{cle}" data-comptoir="{cle}">
-      <h3><span>{e(nom)}</span><small>{e(forme)} · {e(compte)}</small></h3>
       <ul class="panier__liste" data-liste="{cle}"></ul>
       <p class="panier__vide">{e("Nothing here yet." if not fr else "Rien pour l'instant.")}</p>
       <p class="panier__total"><span>{e("Total")}</span><strong data-total="{cle}">—</strong></p>
@@ -2262,11 +2239,10 @@ def panier_html(lang, prof):
   <div class="panier__voile" data-panier-fermer></div>
   <div class="panier__tiroir">
     <div class="panier__tete"><h2 id="panier-titre">{e("Your basket" if not fr else "Votre panier")}</h2><button class="panier__fermer" type="button" data-panier-fermer aria-label="{e(t["fermer"])}">×</button></div>
-    <p class="panier__explication">{e("One basket, one payment, to Espace Créa-Tea-Vité (SAS Atelier Truffle)." if not fr else "Un seul panier, un seul paiement, à l'Espace Créa-Tea-Vité (SAS Atelier Truffle).")}</p>
-    {compartiment("atelier", "Lisa Cirenza · Espace Créa-Tea-Vité", C.COORD["forme_espace"][lang], "Stripe")}
+    {compartiment("atelier")}
   </div>
 </div>
-<div class="panier-texte" hidden data-textes-panier='{e(json.dumps({"retirer": "Remove" if not fr else "Retirer", "sur_demande": t["prix_demande"], "a_completer": "Price to be completed" if not fr else "Prix à compléter", "demande": "Send the request" if not fr else "Envoyer la demande", "payer": "Order with obligation to pay", "cgv": "Please accept the terms of sale.", "recu_paye": "Test order for {n}: on the live site, Stripe takes the payment and you receive the confirmation email.", "recu_demande": "Request ready for {n}: Lisa will reply with price and availability.", "plus_a_completer": " + items at a price to be completed", "ajoute": "Added to the {n} basket", "fr": fr} if not fr else {"retirer": "Retirer", "sur_demande": t["prix_demande"], "a_completer": "Prix à compléter", "demande": "Envoyer la demande", "payer": "Commander avec obligation de paiement", "cgv": "Merci d'accepter les conditions générales de vente.", "recu_paye": "Commande test pour {n} : sur le site en ligne, Stripe encaisse le paiement et vous recevez le courriel de confirmation.", "recu_demande": "Demande prête pour {n} : Lisa répondra avec le prix et la disponibilité.", "plus_a_completer": " + articles au prix à compléter", "ajoute": "Ajouté au panier {n}", "fr": fr}, ensure_ascii=False))}'></div>'''
+<div class="panier-texte" hidden data-textes-panier='{e(json.dumps({"retirer": "Remove" if not fr else "Retirer", "sur_demande": t["prix_demande"], "demande": "Send the request", "payer": "Order with obligation to pay", "cgv": "Please accept the terms of sale.", "recu_paye": "Test order: no payment has been taken.", "recu_demande": "For these works, please write to " + C.COORD["courriel_demande"] + ".", "ajoute": "Added to your basket", "fr": fr} if not fr else {"retirer": "Retirer", "sur_demande": t["prix_demande"], "demande": "Envoyer la demande", "payer": "Commander avec obligation de paiement", "cgv": "Merci d'accepter les conditions générales de vente.", "recu_paye": "Commande test : aucun paiement n'a été prélevé.", "recu_demande": "Pour ces œuvres, écrivez à " + C.COORD["courriel_demande"] + ".", "ajoute": "Ajouté à votre panier", "fr": fr}, ensure_ascii=False))}'></div>'''
 
 
 # ================================================================ contact
@@ -2369,10 +2345,6 @@ def donnees_js(lang):
         notes = []
         if o["situation"]:
             notes.append(t["photo_situation"])
-        if o["a_confirmer"]:
-            notes.append(t["image_a_confirmer"])
-        if o["dims_a_verifier"]:
-            notes.append(("Dimensions " if lang == "en" else "Dimensions ") + t["dims_a_verifier"])
         oe[oid] = {
             "titre": o["titre"], "titreAff": titre(o, lang), "dims": dims_txt(o, lang), "h": o["hcm"], "l": o["lcm"],
             "technique": (o["technique"] or {}).get(lang), "edition": (o["edition"] or {}).get(lang), "annee": o["annee"],
@@ -2388,6 +2360,7 @@ def donnees_js(lang):
     }
     d = {"langue": lang, "textes": t, "oeuvres": oe, "series": series, "decors": decors,
          "pageContact": C.PAGES["contact"][lang] + (".html" if MODE == "html" else ""),
+         "pageCookies": C.PAGES["politique_cookies"][lang] + (".html" if MODE == "html" else ""),
          "espace": {"horaires": HEURES, "courriel": C.COORD["courriel"]}, "demande": C.COORD["courriel_demande"], "devises": C.DEVISES,
          "wix": {"client": WH.CLIENT_ID},
          "retraites": {"pip": {"debut": R.PIP["debut"], "titre": R.PIP["titre"]}, "encaustics": {"debut": R.ENCAUSTICS["debut"], "titre": R.ENCAUSTICS["titre"]}}}
@@ -2484,8 +2457,7 @@ def videos_procede(lang):
         items += (f'<li class="video-procede" data-video-mp4="{src}"><button class="video-procede__bouton" type="button" aria-label="{e(("Play: " if not fr else "Lire : ") + nom)}">'
                   f'<img src="{affiche}" alt="" width="640" height="640" loading="lazy" decoding="async"><span class="video__jouer" aria-hidden="true"><i></i></span>'
                   f'<span class="video-procede__duree">{v["duree"]}</span></button>{consentement_video(lang, "wix")}<p>{e(nom)}</p></li>')
-    return (f'<div class="videos-procede"><p class="surtitre"><span>{e("Wax process videos" if not fr else "Vidéos du procédé à la cire")}</span></p><ul class="videos-procede__liste">{items}</ul>'
-            f'<p class="note">{e("The three videos already online on cirenza.com (Processes page), hosted by Wix. They load only when you play them." if not fr else "Les trois vidéos déjà en ligne sur cirenza.com (page Processes), hébergées par Wix. Elles ne se chargent que si vous les lancez.")}</p></div>')
+    return (f'<div class="videos-procede"><p class="surtitre"><span>{e("Wax process videos" if not fr else "Vidéos du procédé à la cire")}</span></p><ul class="videos-procede__liste">{items}</ul></div>')
 
 
 ENTITE_ESPACE = {"en": "Espace Créa-Tea-Vité · SAS Atelier Truffle · SIRET 989 397 146 00014 · VAT FR83 989 397 146 · 27 Passage du Mont Blanc, 74220 La Clusaz, France · atelier@cirenza.com",
@@ -2553,8 +2525,8 @@ def page_cosessions(lang):
     corps = f'''
 {bandeau(lang, prof, None, "Open studio · €30" if not fr else "Atelier ouvert · 30 €", t["nav"]["cosessions"], [K["accroche"][lang], K["description"][lang]], figure_photo(prof, "cours/atelier-libre-pastel", "A participant working in the studio" if not fr else "Une participante au travail à l'atelier", "", "fossile", "(max-width: 900px) 80vw, 34vw"), t["nav"]["cosessions"])}
 <section class="calendrier" data-strate="{e("Upcoming sessions" if not fr else "Prochaines séances")}">
-  {surtitre("Upcoming sessions" if not fr else "Prochaines séances", 1)}<h2 class="titre-section">{lettres("Calendar" if not fr else "Calendrier")}</h2>
-  <div class="calendrier__cadre"><p>{e("On the final site, this calendar shows the sessions from Wix Bookings on your current site (the same service, prices and bookings), and visitors book and pay here." if not fr else "Sur le site final, ce calendrier affiche les séances de Wix Bookings de votre site actuel (même service, mêmes prix, mêmes réservations), et les visiteurs réservent et paient ici.")}</p>
+  {surtitre("Upcoming sessions" if not fr else "Prochaines séances", 1)}<h2 class="titre-section">{lettres("Next dates" if not fr else "Prochaines dates")}</h2>
+  <div class="calendrier__cadre"><p>{e("Write to us for the next dates and to book your place." if not fr else "Écrivez-nous pour connaître les prochaines dates et réserver votre place.")}</p>
   <p>{bouton("Ask for the next dates" if not fr else "Demander les prochaines dates", lien(lang, "contact", prof) + "?objet=autre")}</p></div>
 </section>
 <section class="conditions-courtes" data-strate="{e("Cancellation policy" if not fr else "Conditions d'annulation")}">
@@ -2596,7 +2568,7 @@ def page_expositions(lang):
 </section>
 <section class="evenements-liste" data-strate="{e("Events" if not fr else "Événements")}">
   {surtitre("Events" if not fr else "Événements", 2)}<h2 class="titre-section">{lettres("Coming up" if not fr else "À venir")}</h2>
-  <ul class="liste-traits">{a_venir or "<li>" + e("Opening, talks and other events: dates to come from Lisa." if not fr else "Vernissage, rencontres et autres événements : dates à venir de Lisa.") + "</li>"}</ul>
+  <ul class="liste-traits">{a_venir}</ul>
   <p>{bouton(t["nav"]["evenements"], lien(lang, "evenements", prof), "bouton bouton--ligne")}{bouton(t["nav"]["cosessions"], lien(lang, "cosessions", prof), "bouton bouton--ligne")}</p>
 </section>'''
     ecrire(chemin, page(lang, "expositions", chemin, t["nav"]["expositions"], corps, href_autre(lang, "expositions", prof), {"expoFin": ex["fin"]}, "page-expositions"))
@@ -2884,7 +2856,7 @@ def ecrire_llms():
 ## Contact
 
 - Artist and works (Lisa Cirenza Fine Art): {c["courriel"]}
-- Espace, sessions, courses, retreats and events (Espace Créa-Tea-Vité, SAS Atelier Truffle): {c["courriel_espace"]}
+- Espace, sessions, courses, retreats and events (Espace Créa-Tea-Vité): {c["courriel_espace"]}
 """
     (SITE / "llms.txt").write_text(txt, encoding="utf-8")
 
