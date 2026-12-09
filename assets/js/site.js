@@ -772,8 +772,11 @@
       if (!canvas || ETAT.reduit) { if (canvas) canvas.classList.add('est-fini'); return; }
       var ctx = canvas.getContext('2d');
       var pret = false, fini = false, dernierTest = 0;
+      // v8.2 (demande de Lisa, 9 décembre 2026) : la couche à gratter est sa photo de cire, à la place de la couche dorée
       var tex = new Image();
-      tex.src = A + 'img/decors/cire-fondue-1x1-640.webp';
+      var r0 = canvas.getBoundingClientRect();
+      var grand = (r0.width || 600) * Math.min(2, window.devicePixelRatio || 1) > 700;
+      tex.src = A + 'img/decors/texture-cire-lisa-3x4-' + (grand ? '1200' : '640') + '.webp';
       function peindre() {
         var r = canvas.getBoundingClientRect();
         if (!r.width) return;
@@ -781,18 +784,14 @@
         canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalCompositeOperation = 'source-over';
-        var g = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        g.addColorStop(0, '#efe2c8'); g.addColorStop(0.5, '#e3c58f'); g.addColorStop(1, '#d9b06e');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#a5a098'; // teinte moyenne de la photo, le temps qu'elle charge
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         if (tex.complete && tex.naturalWidth) {
-          ctx.globalAlpha = 0.55; ctx.globalCompositeOperation = 'multiply';
+          // la photo couvre toute l'œuvre, centrée, sans déformation
           var s = Math.max(canvas.width / tex.naturalWidth, canvas.height / tex.naturalHeight);
-          ctx.drawImage(tex, 0, 0, tex.naturalWidth * s, tex.naturalHeight * s);
-          ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-        }
-        for (var k = 1; k < 7; k++) {
-          ctx.fillStyle = 'rgba(255,255,255,' + (0.05 + (k % 2) * 0.05) + ')';
-          ctx.fillRect(0, canvas.height * k / 7 - 2, canvas.width, 3);
+          var w = tex.naturalWidth * s, h = tex.naturalHeight * s;
+          ctx.drawImage(tex, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
         }
         pret = true;
       }

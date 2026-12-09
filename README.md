@@ -1,4 +1,4 @@
-# Lisa Cirenza · maquette v8.1 (direction « Strates », série « A Record of Time »)
+# Lisa Cirenza · maquette v8.2 (direction « Strates », série « A Record of Time »)
 
 Site statique (HTML, CSS, JavaScript), sans étape de construction, prêt pour Vercel.
 Adresse de la maquette : https://cirenza-maquette.vercel.app
@@ -49,6 +49,11 @@ Les prix ne s'affichent que si `AFFICHER_PRIX = True` dans `outils/generer.py` (
 - appliqué au site : « The Grunge and the Glow of Havana » est vendue (titre exact d'Artwork Archive, retirée de la boutique) ; « Bank » est de 2016 (prix connu, non affiché) ;
 - absentes du site et à importer avec l'export : Where the Mountains Breathe (2025, encaustique sur papier, 34 × 25,5 cm, 145 €), Light Across the Thaw (encaustique sur panneau, 30 × 30 cm, 240 €), Blissful Light (2024, 200 €), Doucement Entrelacés (2024, 80 €), The Silence of Thawing Waters, Talking to the Wild (2023), The Blues (2021), Lost in the trees, and missing the Forest (2019), Cycles, Heat Waves, Chasing the Ephemeral (240 €), UH-Huh (125 €), A moment in Havanna (150 €) ;
 - certaines de ces œuvres sont sans doute parmi les 11 œuvres récentes sans titre de la maquette, mais sans les images rien ne permet de les rapprocher : aucun titre n'a été attribué au hasard.
+
+## v8.2 · texture de la cire à gratter (mail de Lisa du 9 décembre 2026)
+
+- Accueil, « La géologie de l'invisible » : la couche à gratter au-dessus de Cool Reflections est maintenant la photo de cire envoyée par Lisa (« Texture for website scrape »), à la place de la couche dorée. La photo couvre toute l'œuvre, centrée, sans déformation.
+- Fichiers : `assets/img/decors/texture-cire-lisa-3x4-1200.webp` et `-640.webp` (photo HEIC d'origine 4284 × 5712, convertie ; le navigateur charge la petite version sur les petits écrans).
 
 ## v8.1 · boutique et formulaires sur le site Wix Headless de test (9 décembre 2026)
 

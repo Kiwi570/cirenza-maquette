@@ -1,5 +1,9 @@
 # Historique
 
+## v8.2 · 9 décembre 2026 · texture de la cire à gratter
+
+- Mail de Lisa « Texture for scrape away image » : sa photo de cire remplace la couche dorée de l'image à gratter (accueil, au-dessus de Cool Reflections). Deux tailles en WebP (1200 et 640 px de large), centrées sans déformation. Vérifié en navigateur, sur ordinateur et sur mobile.
+
 ## v8.1 · 9 décembre 2026 · boutique et formulaires sur le site Wix Headless de test
 
 Site Wix Headless de TEST uniquement (`outils/wix_headless.py`) ; cirenza.com n'est pas modifié.
