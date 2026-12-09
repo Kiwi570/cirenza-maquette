@@ -28,7 +28,7 @@ SITE = Path(sys.argv[1]).resolve()
 MODE = sys.argv[sys.argv.index("--liens") + 1] if "--liens" in sys.argv else "propres"
 APERCU = "--apercu" in sys.argv
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "8.3"
+VERSION = "8.4"
 AUJ = DT.date.today()
 # Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
 HEURES = HOR.charger(SITE)
@@ -43,7 +43,7 @@ AA_NOUVELLES = json.loads((ICI / "aa_nouvelles.json").read_text()) if (ICI / "aa
 MAQUETTE = True  # au lancement : False (et retirer X-Robots-Tag de vercel.json)
 AFFICHER_PRIX = True  # brief de Lisa : « prices where shown » ; les prix connus d'Artwork Archive s'affichent, les autres restent sur demande
 # Côté de la maison de chaque page : l'atelier (Lisa Cirenza Fine Art, artiste-auteur) ou l'Espace (SAS)
-UNIVERS = {"oeuvres": "atelier", "salle": "atelier", "artiste": "atelier", "parcours": "atelier", "presse": "atelier",
+UNIVERS = {"produit": "atelier", "produit_libre": "atelier", "oeuvres": "atelier", "salle": "atelier", "artiste": "atelier", "parcours": "atelier", "presse": "atelier",
            "studio": "atelier", "espace": "espace", "cours": "espace", "cours_prives": "espace", "horaires": "espace", "evenements": "espace", "retraites": "espace",
            "pip": "espace", "encaustics": "espace", "salon_the": "espace", "cosessions": "espace", "expositions": "espace",
            "inscription_pip": "espace", "inscription_encaustics": "espace", "conditions": "espace", "recherche": "maison",
@@ -246,6 +246,19 @@ def lien_salle(lang, sid, prof):
     return f"{prefixe(prof)}{chemin}{'.html' if MODE == 'html' else ''}"
 
 
+def lien_produit(lang, slug, prof):
+    """v8.4 · page dédiée d'une œuvre de la boutique : /available-works/<slug> (français : /fr/oeuvres-disponibles/<slug>)."""
+    return f"{prefixe(prof)}{C.PAGES['boutique'][lang]}/{slug}{'.html' if MODE == 'html' else ''}"
+
+
+# Page produit « libre » : pour un produit ajouté dans Wix après la dernière génération du site, elle se remplit en direct (?slug=…)
+PRODUIT_LIBRE = {"en": "available-work", "fr": "fr/oeuvre-disponible"}
+
+
+def lien_produit_libre(lang, prof):
+    return f"{prefixe(prof)}{PRODUIT_LIBRE[lang]}{'.html' if MODE == 'html' else ''}?slug="
+
+
 def asset(prof, chemin):
     return f"{prefixe(prof)}assets/{chemin}"
 
@@ -386,7 +399,7 @@ NAV_UNIVERS = {
     "atelier": ("oeuvres", "artiste", "parcours", "presse", "boutique"),
     "espace": ("espace", "salon_the", "cosessions", "cours_prives", "evenements", "retraites"),
 }
-PARENT = {"salle": "oeuvres", "pip": "retraites", "encaustics": "retraites", "studio": "artiste", "salon_the": "espace", "cosessions": "espace",
+PARENT = {"produit": "boutique", "produit_libre": "boutique", "salle": "oeuvres", "pip": "retraites", "encaustics": "retraites", "studio": "artiste", "salon_the": "espace", "cosessions": "espace",
           "inscription_pip": "pip", "inscription_encaustics": "encaustics", "conditions": "retraites"}
 RETRAITES_ORDRE = ("pip", "encaustics")
 INSCRIPTION = {"pip": "inscription_pip", "encaustics": "inscription_encaustics"}
@@ -399,7 +412,7 @@ def attrs_wix(cle):
     """Attributs du formulaire HTML : identifiant du formulaire Wix et correspondance champ HTML → champ Wix."""
     f = WH.FORMULAIRES[cle]
     return f' data-wix-form="{f["id"]}" data-wix-champs="{e(json.dumps(f["champs"], separators=(",", ":")))}"'
-NOINDEX_TOUJOURS = {"inscription_pip", "inscription_encaustics", "horaires", "recherche"}
+NOINDEX_TOUJOURS = {"inscription_pip", "inscription_encaustics", "horaires", "recherche", "produit_libre"}
 
 
 def nom_retraite(r, lang):
@@ -557,7 +570,11 @@ def url_abs(href):
 
 
 def url_page(lang, cle, salle=None):
-    return url_abs(lien_salle(lang, salle, 0) if salle else lien(lang, cle, 0)) if MODE == "propres" else None
+    if MODE != "propres":
+        return None
+    if cle == "produit":
+        return url_abs(lien_produit(lang, salle, 0))
+    return url_abs(lien_salle(lang, salle, 0) if salle else lien(lang, cle, 0))
 
 
 def img_abs(chemin_asset):
@@ -644,6 +661,23 @@ def schema_fil(lang, cle, titre_court, salle=None):
     return {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(etapes) if u]}
 
 
+def schema_produit(lang, p, genre):
+    """v8.4 · Product (schema.org) d'une page produit. Le navigateur met le prix et la disponibilité à jour d'après Wix Stores."""
+    url = url_page(lang, "produit", p["slug"])
+    if genre == "tirage":
+        prix = [p["prix"] + sup for _, _, sup in p["variantes"]]
+        offre = {"@type": "AggregateOffer", "priceCurrency": "EUR", "lowPrice": min(prix), "highPrice": max(prix), "offerCount": len(prix)}
+        desc = BW.DESCRIPTION_TIRAGE[lang]
+        cat = "Limited edition print" if lang == "en" else "Tirage en édition limitée"
+    else:
+        offre = {"@type": "Offer", "priceCurrency": "EUR", "price": p["prix"]}
+        desc = " · ".join(p["description"] + [BW.CERTIFICAT_ORIGINAL[lang]])
+        cat = "Original" if lang == "en" else "Œuvre originale"
+    offre.update({"availability": "https://schema.org/InStock", "url": url, "seller": {"@type": "Organization", "name": "Espace Créa-Tea-Vité"}})
+    return {"@type": "Product", "name": p["nom"], "image": BW.url_wix(p["image"][0], 1200), "description": desc, "category": cat,
+            "brand": {"@type": "Brand", "name": "Lisa Cirenza"}, "url": url, "offers": offre}
+
+
 def nettoyer_schema(x):
     if isinstance(x, dict):
         return {k: nettoyer_schema(v) for k, v in x.items() if v not in (None, "", [], {})}
@@ -669,6 +703,11 @@ def schema_page(lang, cle, titre_page, donnees_page):
             g.append(schema_faq(RETRAITES[cle]["faq"], lang))
     elif cle == "salle" and d.get("salle"):
         g.append(schema_oeuvres(lang, d["salle"]))
+    elif cle == "produit" and d.get("produit"):
+        p_, genre_ = PRODUITS_PAR_SLUG[d["produit"]]
+        g.append(schema_produit(lang, p_, genre_))
+        etapes = [(C.T[lang]["nav"]["accueil"], url_page(lang, "accueil")), (C.T[lang]["nav"]["boutique"], url_page(lang, "boutique")), (p_["nom"], url_page(lang, "produit", p_["slug"]))]
+        g.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(etapes) if u]})
     if cle != "accueil" and (cle in C.PAGES or cle == "salle"):
         court = SERIES[d["salle"]]["titre"][lang] if cle == "salle" and d.get("salle") else (nom_retraite(RETRAITES[cle], lang) if cle in RETRAITES else C.T[lang]["nav"].get(cle, titre_page))
         g.append(schema_fil(lang, cle, court, d.get("salle")))
@@ -679,7 +718,7 @@ def schema_page(lang, cle, titre_page, donnees_page):
     return f'<script type="application/ld+json">{txt}</script>'
 
 
-def page(lang, cle, chemin, titre_page, corps, autre_chemin, donnees_page=None, classe_corps="", image_og=None, preload=None, description=None):
+def page(lang, cle, chemin, titre_page, corps, autre_chemin, donnees_page=None, classe_corps="", image_og=None, preload=None, description=None, canonique=None):
     t = C.T[lang]
     prof = prof_de(chemin)
     autre = "fr" if lang == "en" else "en"
@@ -709,6 +748,8 @@ def page(lang, cle, chemin, titre_page, corps, autre_chemin, donnees_page=None, 
     if len(description) > 160:
         description = description[:157].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     canon = url_abs(lien_salle(lang, d_page["salle"], 0)) if cle == "salle" and MODE == "propres" else (url_page(lang, cle) if cle in C.PAGES else None)
+    if canonique and MODE == "propres":
+        canon = url_abs(canonique)
     url_autre = url_abs(autre_chemin) if MODE == "propres" else None
     alternes = ""
     if canon and url_autre:
@@ -1978,17 +2019,22 @@ def libelle_variante(txt, lang):
     return f"{a} × {b_} cm ({v(c)} × {v(d)} in)" + (f" · {reste}" if reste else "")
 
 
-def produit_wix(lang, p, genre):
+def produit_wix(lang, p, genre, prof=0, fiche=False):
     # carte produit à partir des données Wix Stores (nom, description, prix, variantes, image)
+    # v8.4 · fiche=True : la même structure, en grand, pour la page dédiée du produit (image, puis prix et achat, puis description)
     fr = lang == "fr"
     media, w, h = p["image"]
-    ss = ", ".join(f"{BW.url_wix(media, x)} {x}w" for x in (400, 800, 1200))
+    base = 1200 if fiche else 800
+    ss = ", ".join(f"{BW.url_wix(media, x)} {x}w" for x in ((800, 1200, 1600) if fiche else (400, 800, 1200)))
     if w >= h:
-        w2, h2 = 800, round(800 * h / w)
+        w2, h2 = base, round(base * h / w)
     else:
-        w2, h2 = round(800 * w / h), 800
-    img = (f'<img src="{BW.url_wix(media, 800)}" srcset="{ss}" sizes="(max-width: 700px) 86vw, 26vw" width="{w2}" height="{h2}" '
-           f'loading="lazy" decoding="async" alt="{e(p["nom"])}">')
+        w2, h2 = round(base * w / h), base
+    tailles = "(max-width: 900px) 92vw, 50vw" if fiche else "(max-width: 700px) 86vw, 26vw"
+    charge = 'fetchpriority="high"' if fiche else 'loading="lazy"'
+    img = (f'<img src="{BW.url_wix(media, base)}" srcset="{ss}" sizes="{tailles}" width="{w2}" height="{h2}" '
+           f'{charge} decoding="async" alt="{e(p["nom"])}">')
+    href = lien_produit(lang, p["slug"], prof)
     variantes = ""
     if genre == "tirage":
         opts = [{"sku": sku, "lib": libelle_variante(lib, lang), "prix": p["prix"] + sup, "vid": BW.VARIANTES_WIX.get(sku, "")} for lib, sku, sup in p["variantes"]]
@@ -2013,17 +2059,127 @@ def produit_wix(lang, p, genre):
     # v8.3 · data-wix-id relie la carte au produit Wix Stores lu en direct (assets/js/site.js, boutiqueDirecte) ;
     # data-source garde le texte anglais de Wix dont vient notre traduction : s'il change dans Wix, la page FR montre le nouveau texte de Lisa.
     source = json.dumps(source, ensure_ascii=False)
-    return f'''<li class="produit produit--{genre}" data-genre="{genre}" data-wix-id="{p["id"]}" data-source='{e(source)}'>
-  <div class="produit__visuel produit__visuel--wix">{img}</div>
+    detail = f'<div class="produit__detail">{"".join(f"<p>{e(x)}</p>" for x in texte)}</div>'
+    prix_h = f'<p class="produit__prix">{e(prix_aff)}</p>'
+    achat = f'''{variantes}
+    <button class="produit__ajouter" type="button" data-ajouter='{e(donnees)}'><span>{e("Add to basket" if not fr else "Ajouter au panier")}</span></button>'''
+    if fiche:
+        sujet = quote(("Enquiry: " if not fr else "Demande : ") + p["nom"])
+        return f'''<article class="produit produit--{genre} produit--fiche" data-fiche-produit data-genre="{genre}" data-wix-id="{p["id"]}" data-slug="{p["slug"]}" data-source='{e(source)}' data-textes-boutique='{e(json.dumps(textes_boutique(lang, prof), ensure_ascii=False))}'>
+  <div class="produit__galerie"><div class="produit__visuel produit__visuel--wix">{img}</div></div>
   <div class="produit__texte">
     <p class="produit__serie">{e(serie)}</p>
-    <h3 class="produit__titre">{e(p["nom"])}</h3>
-    <div class="produit__detail">{"".join(f"<p>{e(x)}</p>" for x in texte)}</div>
-    <p class="produit__prix">{e(prix_aff)}</p>
-    {variantes}
-    <button class="produit__ajouter" type="button" data-ajouter='{e(donnees)}'><span>{e("Add to basket" if not fr else "Ajouter au panier")}</span></button>
+    <h1 class="produit__titre">{e(p["nom"])}</h1>
+    {prix_h}
+    {achat}
+    {detail}
+    <p class="produit__liens"><a class="lien-fleche" href="mailto:{C.COORD["courriel_demande"]}?subject={sujet}" data-demande>{e(C.T[lang]["demander"])} →</a><a class="lien-fleche" href="#livraison">{e("Delivery and pick-up" if not fr else "Livraison et retrait")} ↓</a></p>
+  </div>
+</article>'''
+    return f'''<li class="produit produit--{genre}" data-genre="{genre}" data-wix-id="{p["id"]}" data-source='{e(source)}'>
+  <div class="produit__visuel produit__visuel--wix"><a class="produit__lien" href="{href}">{img}</a></div>
+  <div class="produit__texte">
+    <p class="produit__serie">{e(serie)}</p>
+    <h3 class="produit__titre"><a href="{href}">{e(p["nom"])}</a></h3>
+    {detail}
+    {prix_h}
+    {achat}
   </div>
 </li>'''
+
+
+def textes_boutique(lang, prof):
+    """v8.3 · textes des cartes et des pages produit remplies en direct à partir de Wix Stores."""
+    fr = lang == "fr"
+    return {
+        "original": "Original" if not fr else "Œuvre originale",
+        "tirage": "Limited edition print" if not fr else "Tirage en édition limitée",
+        "lucite": "Lucite block" if not fr else "Bloc en lucite",
+        "des": "from " if not fr else "à partir de ",
+        "ajouter": "Add to basket" if not fr else "Ajouter au panier",
+        "vendu": "Sold" if not fr else "Vendu",
+        "epuise": "Sold out" if not fr else "Épuisé",
+        "format": "Size" if not fr else "Format",
+        "photos": "Photos of {t}" if not fr else "Photos de {t}",
+        "photo": "Photo {i} of {n}" if not fr else "Photo {i} sur {n}",
+        # v8.4 · pages produit
+        "fiche": lien_produit_libre(lang, prof),
+        "voir": "View {t}" if not fr else "Voir {t}",
+        "chargement": "Loading…" if not fr else "Chargement…",
+        "indisponible": "This work is no longer available." if not fr else "Cette œuvre n'est plus disponible.",
+        "panne": "The shop is not answering at the moment. Please try again shortly." if not fr else "La boutique ne répond pas pour l'instant. Merci de réessayer dans un instant.",
+        "demande": "Enquiry: " if not fr else "Demande : ",
+    }
+
+
+def section_livraison(lang, prof, n=4):
+    B = C.BOUTIQUE
+    E = C.EDITIONS_COLLECTION
+    c = C.COORD
+    fr = lang == "fr"
+    return f'''<section class="livraison" id="livraison" tabindex="-1" data-strate="{e("Delivery" if not fr else "Livraison")}">
+  {figure_photo(prof, "espace/facade-de-nuit", "The Espace Créa-Tea-Vité at night" if not fr else "L'Espace Créa-Tea-Vité de nuit", "", "fossile livraison__img", "(max-width: 800px) 80vw, 30vw")}
+  <div class="livraison__texte">
+    {surtitre("Delivery and pick-up" if not fr else "Livraison et retrait", n)}
+    <h2 class="titre-section">{lettres("From La Clusaz to the world" if not fr else "De La Clusaz au monde entier")}</h2>
+    <p data-apparait>{e(E["tirages"][lang])}</p>
+    <p data-apparait>{e(B["livraison"][lang])}</p>
+    <p data-apparait>{e(B["retrait"][lang])}</p>
+    <dl class="livraison__comptes">
+      <div class="livraison__compte livraison__compte--espace"><dt>{e("One payment account" if not fr else "Un seul compte de paiement")}</dt><dd>{e("Stripe · SAS Atelier Truffle · SIRET ")}{e(c["siret_espace"])}</dd></div>
+    </dl>
+    <p><a class="lien-fleche" href="{lien(lang, "cgv", prof)}">{e("Terms of sale" if not fr else "Conditions générales de vente")} →</a></p>
+  </div>
+</section>'''
+
+
+PRODUITS_PAR_SLUG = {p["slug"]: (p, genre) for genre, liste in (("original", BW.ORIGINAUX), ("tirage", BW.TIRAGES)) for p in liste}
+
+
+def page_produit(lang, slug=None):
+    """v8.4 · page dédiée d'un produit de la boutique. Sans slug : page « libre », remplie en direct pour un produit
+    ajouté dans Wix après la dernière génération (adresse ?slug=…)."""
+    fr = lang == "fr"
+    autre = "fr" if lang == "en" else "en"
+    if slug:
+        p, genre = PRODUITS_PAR_SLUG[slug]
+        chemin = f'{C.PAGES["boutique"][lang]}/{slug}.html'
+        prof = prof_de(chemin)
+        fiche = produit_wix(lang, p, genre, prof, fiche=True)
+        nom = p["nom"]
+        serie = textes_boutique(lang, prof)[genre]
+        etat = '<p class="fiche-produit__etat" role="status" data-fiche-etat hidden></p>'
+    else:
+        chemin = PRODUIT_LIBRE[lang] + ".html"
+        prof = prof_de(chemin)
+        T = textes_boutique(lang, prof)
+        nom = "Available work" if not fr else "Œuvre disponible"
+        etat = f'<p class="fiche-produit__etat" role="status" data-fiche-etat>{e(T["chargement"])}</p>'
+        fiche = f'''<article class="produit produit--fiche" data-fiche-produit data-textes-boutique='{e(json.dumps(T, ensure_ascii=False))}' hidden>
+  <div class="produit__galerie"><div class="produit__visuel produit__visuel--wix"><img sizes="(max-width: 900px) 92vw, 50vw" decoding="async" alt=""></div></div>
+  <div class="produit__texte">
+    <p class="produit__serie"></p>
+    <h1 class="produit__titre"></h1>
+    <p class="produit__prix"></p>
+    <button class="produit__ajouter" type="button" data-ajouter="{{}}"><span>{e(T["ajouter"])}</span></button>
+    <div class="produit__detail"></div>
+    <p class="produit__liens"><a class="lien-fleche" href="mailto:{C.COORD["courriel_demande"]}" data-demande>{e(C.T[lang]["demander"])} →</a><a class="lien-fleche" href="#livraison">{e("Delivery and pick-up" if not fr else "Livraison et retrait")} ↓</a></p>
+  </div>
+</article>'''
+    corps = f'''
+<section class="fiche-produit" data-strate="{e(nom)}">
+  <p class="fiche-produit__fil"><a class="lien-simple" href="{lien(lang, "boutique", prof, "#atelier")}">← {e("All available works" if not fr else "Toutes les œuvres disponibles")}</a></p>
+  {etat}
+  {fiche}
+</section>
+
+{section_livraison(lang, prof, 2)}'''
+    if slug:
+        desc = f'{nom} · {serie} · ' + " · ".join((p["description"] if genre == "original" else []) + [BW.CERTIFICAT_ORIGINAL[lang] if genre == "original" else BW.DESCRIPTION_TIRAGE[lang]])
+        ecrire(chemin, page(lang, "produit", chemin, f"{nom} · {serie}", corps, lien_produit(autre, slug, prof), {"produit": slug}, "page-produit",
+                            image_og=BW.url_wix(p["image"][0], 1200), description=desc, canonique=lien_produit(lang, slug, 0)))
+    else:
+        ecrire(chemin, page(lang, "produit_libre", chemin, nom, corps, f"{prefixe(prof)}{PRODUIT_LIBRE[autre]}{'.html' if MODE == 'html' else ''}", {"produit_libre": True}, "page-produit"))
 
 
 def page_boutique(lang):
@@ -2038,19 +2194,7 @@ def page_boutique(lang):
     series_ed = "".join(f'''<li class="edition-serie edition-serie--boutique"><span class="edition-serie__bloc{" edition-serie__bloc--vide" if not x["image"] else ""}">{img_oeuvre(prof, x["image"], lang, "(max-width: 700px) 40vw, 14vw") if x["image"] else ""}</span>
   <span class="edition-serie__titre">{e(x["titre"][lang])}</span></li>''' for x in E["series"])
 
-    # v8.3 · textes des cartes construites en direct à partir de Wix Stores
-    textes_direct = {
-        "original": "Original" if not fr else "Œuvre originale",
-        "tirage": "Limited edition print" if not fr else "Tirage en édition limitée",
-        "lucite": "Lucite block" if not fr else "Bloc en lucite",
-        "des": "from " if not fr else "à partir de ",
-        "ajouter": "Add to basket" if not fr else "Ajouter au panier",
-        "vendu": "Sold" if not fr else "Vendu",
-        "epuise": "Sold out" if not fr else "Épuisé",
-        "format": "Size" if not fr else "Format",
-        "photos": "Photos of {t}" if not fr else "Photos de {t}",
-        "photo": "Photo {i} of {n}" if not fr else "Photo {i} sur {n}",
-    }
+    textes_direct = textes_boutique(lang, prof)
 
     def bouton_filtre(cle, libelle, n, actif=False):
         return f'<button type="button" class="filtre" aria-pressed="{"true" if actif else "false"}" data-filtre="{cle}">{e(libelle)} <small>{n}</small></button>'
@@ -2085,7 +2229,7 @@ def page_boutique(lang):
       {bouton_filtre("tout", "Everything" if not fr else "Tout", n_or + n_ti, True)}{bouton_filtre("original", "Originals" if not fr else "Originaux", n_or)}{bouton_filtre("tirage", "Prints" if not fr else "Tirages", n_ti)}
     </div>
   </div>
-  <ul class="produits" data-produits data-textes-boutique='{e(json.dumps(textes_direct, ensure_ascii=False))}'>{"".join(produit_wix(lang, x, "original") for x in BW.ORIGINAUX)}{"".join(produit_wix(lang, x, "tirage") for x in BW.TIRAGES)}</ul>
+  <ul class="produits" data-produits data-textes-boutique='{e(json.dumps(textes_direct, ensure_ascii=False))}'>{"".join(produit_wix(lang, x, "original", prof) for x in BW.ORIGINAUX)}{"".join(produit_wix(lang, x, "tirage", prof) for x in BW.TIRAGES)}</ul>
 </section>
 
 <section class="comptoir comptoir--editions" id="editions" tabindex="-1" data-strate="{e(E["titre"][lang])}">
@@ -2097,20 +2241,7 @@ def page_boutique(lang):
   <ul class="editions-accueil__series editions-boutique">{series_ed}</ul>
 </section>
 
-<section class="livraison" data-strate="{e("Delivery" if not fr else "Livraison")}">
-  {figure_photo(prof, "espace/facade-de-nuit", "The Espace Créa-Tea-Vité at night" if not fr else "L'Espace Créa-Tea-Vité de nuit", "", "fossile livraison__img", "(max-width: 800px) 80vw, 30vw")}
-  <div class="livraison__texte">
-    {surtitre("Delivery and pick-up" if not fr else "Livraison et retrait", 4)}
-    <h2 class="titre-section">{lettres("From La Clusaz to the world" if not fr else "De La Clusaz au monde entier")}</h2>
-    <p data-apparait>{e(E["tirages"][lang])}</p>
-    <p data-apparait>{e(B["livraison"][lang])}</p>
-    <p data-apparait>{e(B["retrait"][lang])}</p>
-    <dl class="livraison__comptes">
-      <div class="livraison__compte livraison__compte--espace"><dt>{e("One payment account" if not fr else "Un seul compte de paiement")}</dt><dd>{e("Stripe · SAS Atelier Truffle · SIRET ")}{e(c["siret_espace"])}</dd></div>
-    </dl>
-    <p><a class="lien-fleche" href="{lien(lang, "cgv", prof)}">{e("Terms of sale" if not fr else "Conditions générales de vente")} →</a></p>
-  </div>
-</section>'''
+{section_livraison(lang, prof, 4)}'''
     ecrire(chemin, page(lang, "boutique", chemin, t["nav"]["boutique"], corps, href_autre(lang, "boutique", prof), {"boutique": True}, "page-boutique"))
 
 
@@ -2608,6 +2739,9 @@ def index_recherche(lang, prof=0):
                 items.append({"t": titre(o, lang), "d": faits_courts(o, lang), "u": lien_salle(lang, sid, prof) + "?oeuvre=" + oid, "g": "oeuvre"})
     for x in C.PRESSE:
         items.append({"t": x["titre"], "d": x["media"] + " · " + (L(lang, x["date"]) or ""), "u": lien(lang, "presse", prof), "g": "presse"})
+    # v8.4 · œuvres de la boutique : leur page dédiée
+    for slug_, (p_, genre_) in PRODUITS_PAR_SLUG.items():
+        items.append({"t": p_["nom"], "d": textes_boutique(lang, prof)[genre_] + " · " + t["nav"]["boutique"], "u": lien_produit(lang, slug_, prof), "g": "oeuvre"})
     return items
 
 
@@ -2680,6 +2814,7 @@ def pages_publiques():
     cles = [k for k in C.PAGES if k not in ("horaires", "inscription_pip", "inscription_encaustics")]
     out = [(k, None) for k in cles]
     out += [("salle", sid) for sid in ORDRE]
+    out += [("produit", slug_) for slug_ in PRODUITS_PAR_SLUG]  # v8.4 · pages produit
     return out
 
 
@@ -2765,11 +2900,19 @@ def redirections():
         r.append({"source": ancien, "destination": dest("fr", cible), "permanent": False})
     exacts = [(a, c) for a, c in SEO.ANCIEN_SITE.items() if a not in SEO.MOTIFS]
     motifs = [(a, SEO.ANCIEN_SITE[a]) for a in SEO.MOTIFS]
-    for ancien, cible in exacts + motifs:
+    def anciennes(paires):
+        for ancien, cible in paires:
+            for lg, pre in (("en", ""), ("fr", "/fr")):
+                d = dest(lg, cible)
+                if pre + ancien != d:  # ex. /press existe déjà sous le même nom
+                    r.append({"source": pre + ancien, "destination": d, "permanent": False})
+    anciennes(exacts)
+    # v8.4 · pages produit de l'ancien site (/product-page/<slug>, mêmes slugs dans Wix Stores) vers leur nouvelle page ;
+    # les autres produits suivent le motif général, vers la boutique
+    for slug_ in PRODUITS_PAR_SLUG:
         for lg, pre in (("en", ""), ("fr", "/fr")):
-            d = dest(lg, cible)
-            if pre + ancien != d:  # ex. /press existe déjà sous le même nom
-                r.append({"source": pre + ancien, "destination": d, "permanent": False})
+            r.append({"source": f"{pre}/product-page/{slug_}", "destination": lien_produit(lg, slug_, 0), "permanent": False})
+    anciennes(motifs)
     return r
 
 # ================================================================ tout
@@ -2787,6 +2930,9 @@ for lang in LANGS:
     page_retraite(lang, "pip")
     page_retraite(lang, "encaustics")
     page_boutique(lang)
+    for _slug in PRODUITS_PAR_SLUG:
+        page_produit(lang, _slug)
+    page_produit(lang)
     page_cours_prives(lang)
     page_studio(lang)
     page_contact(lang)

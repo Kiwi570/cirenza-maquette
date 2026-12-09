@@ -1,5 +1,16 @@
 # Historique
 
+## v8.4 · 9 décembre 2026 · une page dédiée par œuvre de la boutique
+
+Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.
+
+- Une page par produit Wix Stores : `/available-works/<slug>`, `/fr/oeuvres-disponibles/<slug>`. L'image et le titre des cartes de la boutique y mènent.
+- Grande image et vignettes de toutes les photos, prix, formats, panier, description, « Enquire about this work », livraison et CGV.
+- Page relue en direct dans Wix Stores (prix, formats, stock, photos) ; original vendu, produit retiré, panne de Wix gérés.
+- Page « libre » (`/available-work?slug=…`) pour un produit ajouté dans Wix après la dernière génération.
+- Titre, description, adresse canonique, données structurées `Product`, plan du site, recherche ; redirections `/product-page/<slug>`.
+- Vérifié en navigateur : vraies données Wix (EN, FR, ordinateur, mobile), données simulées, panne, navigation.
+
 ## v8.3 · 9 décembre 2026 · boutique lue en direct dans Wix Stores
 
 Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.

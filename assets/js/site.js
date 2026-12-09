@@ -2469,7 +2469,10 @@
       if (r.status !== 401) return r;
       wixJeton = null; // jeton expiré : un nouveau, une seule fois
       return wixDemanderJeton().then(appel);
-    }).then(function (r) { if (!r.ok) throw new Error('wix : ' + chemin + ' ' + r.status); return r.json(); });
+    }).then(function (r) {
+      if (!r.ok) { var er = new Error('wix : ' + chemin + ' ' + r.status); er.statut = r.status; throw er; }
+      return r.json();
+    });
   }
   // image de la médiathèque Wix, redimensionnée par son CDN
   function wixImage(id, l, carre) {
@@ -2510,27 +2513,30 @@
   }
   function carteVide() {
     var li = document.createElement('li');
-    li.innerHTML = '<div class="produit__visuel produit__visuel--wix"><img loading="lazy" decoding="async" sizes="(max-width: 700px) 86vw, 26vw" alt=""></div>' +
-      '<div class="produit__texte"><p class="produit__serie"></p><h3 class="produit__titre"></h3><div class="produit__detail"></div>' +
+    li.innerHTML = '<div class="produit__visuel produit__visuel--wix"><a class="produit__lien"><img loading="lazy" decoding="async" sizes="(max-width: 700px) 86vw, 26vw" alt=""></a></div>' +
+      '<div class="produit__texte"><p class="produit__serie"></p><h3 class="produit__titre"><a></a></h3><div class="produit__detail"></div>' +
       '<p class="produit__prix"></p><button class="produit__ajouter" type="button" data-ajouter="{}"><span></span></button></div>';
     return li;
   }
-  function remplirCarte(li, x, g, T) {
+  // fiche = true : la page dédiée du produit (même structure qu'une carte, image plus grande, vignettes sous l'image)
+  function remplirCarte(li, x, g, T, fiche) {
     var p = x.p, fr = D.langue === 'fr', nom = p.name || '';
     var texte = $('.produit__texte', li), bouton = $('[data-ajouter]', li), img = $('.produit__visuel img', li);
     var anc = {};
     try { anc = JSON.parse(bouton.getAttribute('data-ajouter')) || {}; } catch (e) { }
-    li.className = 'produit produit--' + g.genre;
+    li.className = 'produit produit--' + g.genre + (fiche ? ' produit--fiche' : '');
     li.setAttribute('data-genre', g.genre);
     li.setAttribute('data-wix-id', p.id);
     // photos : la première en grand, toutes en vignettes
     var images = (((p.media || {}).itemsInfo || {}).items || []).filter(function (m) { return m.image && m.image.id && m.mediaType !== 'VIDEO'; })
       .map(function (m) { return { id: m.image.id, fichier: m.image.filename || '', w: m.image.width || 800, h: m.image.height || 800, alt: m.image.altText || m.altText || nom }; });
+    var base = fiche ? 1200 : 800;
     function montrer(im) {
-      img.src = wixImage(im.id, 800);
-      img.srcset = [400, 800, 1200].map(function (l) { return wixImage(im.id, l) + ' ' + l + 'w'; }).join(', ');
-      if (im.w >= im.h) { img.width = 800; img.height = Math.round(800 * im.h / im.w); }
-      else { img.width = Math.round(800 * im.w / im.h); img.height = 800; }
+      // srcset d'abord : sinon le navigateur associe un instant la nouvelle image à l'ancien jeu de tailles
+      img.srcset = (fiche ? [800, 1200, 1600] : [400, 800, 1200]).map(function (l) { return wixImage(im.id, l) + ' ' + l + 'w'; }).join(', ');
+      img.src = wixImage(im.id, base);
+      if (im.w >= im.h) { img.width = base; img.height = Math.round(base * im.h / im.w); }
+      else { img.width = Math.round(base * im.w / im.h); img.height = base; }
       img.alt = im.alt;
     }
     var image0 = images[0], memeImage = false;
@@ -2554,7 +2560,7 @@
         b.setAttribute('aria-label', (T.photo || '{i}/{n}').replace('{i}', i + 1).replace('{n}', images.length));
         b.setAttribute('aria-pressed', String(i === 0));
         var t = document.createElement('img');
-        t.src = wixImage(im.id, 96, true); t.alt = ''; t.width = 44; t.height = 44; t.loading = 'lazy'; t.decoding = 'async';
+        t.src = wixImage(im.id, fiche ? 160 : 96, true); t.alt = ''; t.width = fiche ? 72 : 44; t.height = fiche ? 72 : 44; t.loading = 'lazy'; t.decoding = 'async';
         b.appendChild(t);
         b.addEventListener('click', function () {
           montrer(im);
@@ -2562,13 +2568,14 @@
         });
         vg.appendChild(b);
       });
-      texte.insertBefore(vg, texte.firstChild);
+      if (fiche && $('.produit__galerie', li)) $('.produit__galerie', li).appendChild(vg);
+      else texte.insertBefore(vg, texte.firstChild);
     }
     // série, titre, description
     var serie = $('.produit__serie', li);
     serie.textContent = g.serie != null ? g.serie : (T[g.genre] || '');
     serie.hidden = !serie.textContent;
-    $('.produit__titre', li).textContent = nom;
+    ($('.produit__titre a', li) || $('.produit__titre', li)).textContent = nom;
     var wixP = paragraphes(p.plainDescription), det = $('.produit__detail', li), source = null;
     try { source = JSON.parse(li.getAttribute('data-source') || 'null'); } catch (e) { }
     if (!(source && memeTexte(source, wixP))) {
@@ -2642,6 +2649,85 @@
     li.classList.toggle('est-vendu', vendu);
     $('.produit__prix', li).textContent = vendu ? (vs.length > 1 ? T.epuise : T.vendu) || '' : prixAff;
   }
+  /* ------------------------------------------------------------ v8.4 · page dédiée d'un produit
+     La page écrite par le générateur (data-wix-id) est relue en direct dans Wix Stores, comme les cartes. La page « libre »
+     (sans identifiant) se remplit entièrement en direct d'après ?slug=… : elle sert aux produits que Lisa ajoute dans Wix
+     après la dernière génération du site. Produit retiré ou masqué : la page le dit, le bouton est inactif. */
+  function ficheProduit() {
+    var el = $('[data-fiche-produit]');
+    if (!el) return;
+    var T = {};
+    try { T = JSON.parse(el.getAttribute('data-textes-boutique') || '{}'); } catch (e) { }
+    var etat = $('[data-fiche-etat]');
+    var id = el.getAttribute('data-wix-id'), libre = !id, slug = libre ? (params.get('slug') || '').trim() : '';
+    function dire(txt) { if (etat) { etat.textContent = txt || ''; etat.hidden = !txt; } }
+    function indisponible() {
+      dire(T.indisponible);
+      if (libre) { el.hidden = true; return; }
+      el.classList.add('est-retire');
+      var b = $('[data-ajouter]', el), sel = $('[data-variante]', el), px = $('.produit__prix', el);
+      if (b) { b.disabled = true; b.hidden = true; }
+      if (sel) { sel.disabled = true; if (sel.closest('.produit__variante')) sel.closest('.produit__variante').hidden = true; }
+      if (px) px.hidden = true;
+      majSchema(null, 'Discontinued');
+    }
+    // données structurées (schema.org) : prix et disponibilité du moment
+    function majSchema(prix, dispo) {
+      var sc = $('script[type="application/ld+json"]');
+      if (!sc) return;
+      try {
+        var j = JSON.parse(sc.textContent), pr = (j['@graph'] || []).filter(function (n) { return n['@type'] === 'Product'; })[0];
+        if (!pr || !pr.offers) return;
+        var o = pr.offers;
+        if (prix && prix.length) {
+          var mn = Math.min.apply(null, prix), mx = Math.max.apply(null, prix);
+          if (prix.length > 1) { o['@type'] = 'AggregateOffer'; o.lowPrice = mn; o.highPrice = mx; o.offerCount = prix.length; delete o.price; }
+          else { o['@type'] = 'Offer'; o.price = mn; delete o.lowPrice; delete o.highPrice; delete o.offerCount; }
+        }
+        o.availability = 'https://schema.org/' + (dispo === true ? 'InStock' : dispo || 'SoldOut');
+        sc.textContent = JSON.stringify(j).replace(/<\//g, '<\\/');
+      } catch (e) { }
+    }
+    if (!(D.wix && D.wix.client) || !window.fetch || !window.DOMParser || !window.Promise) { if (libre) dire(T.panne); return; }
+    if (libre && (!slug || slug.length > 200)) { indisponible(); return; }
+    if (libre) $$('a[hreflang], link[rel="alternate"][hreflang]').forEach(function (a) { // le changement de langue garde le produit
+      var h = a.getAttribute('href') || '';
+      if (h && h.indexOf('?') < 0) a.setAttribute('href', h + '?slug=' + encodeURIComponent(slug));
+    });
+    var F = '?fields=VARIANT_OPTION_CHOICE_NAMES&fields=CURRENCY&fields=PLAIN_DESCRIPTION&fields=MEDIA_ITEMS_INFO&fields=ALL_CATEGORIES_INFO';
+    Promise.all([
+      wixLireApi('/stores/v3/products/' + (libre ? 'slug/' + encodeURIComponent(slug) : encodeURIComponent(id)) + F),
+      wixLireApi('/categories/v1/categories/query', {
+        treeReference: { appNamespace: '@wix/stores', treeKey: null }, query: { cursorPaging: { limit: 100 } }
+      }).catch(function () { return null; })
+    ]).then(function (r) {
+      var p = r[0] && r[0].product;
+      if (!p || p.visible === false) { indisponible(); return; }
+      var cats = {};
+      ((r[1] && r[1].categories) || []).forEach(function (c) { cats[c.id] = { slug: c.slug || '', name: c.name || '' }; });
+      var variantes = (p.variantsInfo && p.variantsInfo.variants) || null;
+      remplirCarte(el, { p: p, variantes: variantes }, genreWix(p, cats, libre ? null : el), T, true);
+      var dem = $('[data-demande]', el);
+      if (dem) dem.href = dem.href.split('?')[0] + '?subject=' + encodeURIComponent((T.demande || '') + p.name);
+      if (libre) {
+        document.title = p.name + ' · Lisa Cirenza';
+        var sec = el.closest('[data-strate]');
+        if (sec) sec.setAttribute('data-strate', p.name);
+        el.hidden = false;
+      }
+      dire('');
+      var vis = (variantes || []).filter(function (v) { return v.visible !== false && v.price && v.price.actualPrice; });
+      majSchema(vis.map(function (v) { return Number(v.price.actualPrice.amount); }), !el.classList.contains('est-vendu'));
+      el.setAttribute('data-direct', 'ok');
+      document.dispatchEvent(new CustomEvent('lc:boutique', { detail: { racine: el } }));
+      toutRemesurer();
+    }).catch(function (err) {
+      if (err && err.statut === 404) indisponible();
+      else if (libre) dire(T.panne); // page du générateur : elle reste telle quelle
+      el.setAttribute('data-direct', err && err.statut === 404 ? 'retire' : 'secours');
+      console.warn(err);
+    });
+  }
   function boutiqueDirecte() {
     var ul = $('[data-produits]');
     if (!ul || !(D.wix && D.wix.client) || !window.fetch || !window.DOMParser || !window.Promise) return;
@@ -2675,7 +2761,10 @@
         var li = parId[x.p.id], plusieurs = x.p.variantSummary && x.p.variantSummary.variantCount > 1;
         if (plusieurs && !x.variantes) { if (li) vus[x.p.id] = li; return; } // formats illisibles : la carte du générateur reste
         var neuve = !li;
-        if (neuve) li = carteVide();
+        if (neuve) {
+          li = carteVide();
+          if (T.fiche && x.p.slug) $$('a', li).forEach(function (a) { a.href = T.fiche + encodeURIComponent(x.p.slug); });
+        }
         try { remplirCarte(li, x, genreWix(x.p, cats, neuve ? null : li), T); vus[x.p.id] = li; }
         catch (e) { console.warn(e); if (!neuve) vus[x.p.id] = li; }
       });
@@ -2741,6 +2830,7 @@
     ancres();
     statutEspace();
     editeurHoraires();
+    ficheProduit();
     suggestionLangue();
     variantes();
     boutiqueDirecte();
