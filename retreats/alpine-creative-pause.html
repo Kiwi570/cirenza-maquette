@@ -25,12 +25,12 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="preload" as="font" type="font/woff2" href="/assets/polices/lora.woff2" crossorigin><style>@font-face{font-family:"LC Lora";src:url("/assets/polices/lora.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}@font-face{font-family:"LC Lora";src:url("/assets/polices/lora-italique.woff2") format("woff2");font-style:italic;font-weight:400 700;font-display:swap}@font-face{font-family:"LC Fraunces";src:url("/assets/polices/fraunces.woff") format("woff");font-style:normal;font-weight:300 800;font-display:swap}@font-face{font-family:"LC Fraunces";src:url("/assets/polices/fraunces-italique.woff") format("woff");font-style:italic;font-weight:300 800;font-display:swap}@font-face{font-family:"LC Plex Mono";src:url("/assets/polices/plex-mono-regular.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}@font-face{font-family:"LC Plex Mono";src:url("/assets/polices/plex-mono-medium.woff") format("woff");font-style:normal;font-weight:500;font-display:swap}</style>
-<link rel="stylesheet" href="/assets/css/site.css?v=8.4">
+<link rel="stylesheet" href="/assets/css/site.css?v=8.5">
 <script>(function(d){d.classList.remove("no-js");d.classList.add("js");try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("mouvement-reduit")}catch(x){}})(document.documentElement);</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Event","name":"Alpine Creative Pause","startDate":"2027-09-06","endDate":"2027-09-11","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","description":"Intimate Group: Strictly limited to 8-10 participants, so everyone gets a bespoke experience. Prices range from 2450 Euros- 3295 Euros, depending on options indicated on the booking form.","image":"https://cirenza-maquette.vercel.app/assets/img/photos/retraites-atelier-cire-en-groupe-800.webp","location":{"@type":"Place","name":"Espace Créa-Tea-Vité","address":{"@type":"PostalAddress","streetAddress":"27 Passage du Mont Blanc","postalCode":"74220","addressLocality":"La Clusaz","addressRegion":"Haute-Savoie","addressCountry":"FR"}},"organizer":{"@id":"https://cirenza-maquette.vercel.app/#espace"},"performer":{"@id":"https://cirenza-maquette.vercel.app/#lisa"},"offers":{"@type":"AggregateOffer","lowPrice":2450,"highPrice":3295,"priceCurrency":"EUR","availability":"https://schema.org/LimitedAvailability","url":"https://cirenza-maquette.vercel.app/retreats/alpine-creative-pause"},"url":"https://cirenza-maquette.vercel.app/retreats/alpine-creative-pause"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cirenza-maquette.vercel.app/"},{"@type":"ListItem","position":2,"name":"Retreats","item":"https://cirenza-maquette.vercel.app/retreats"},{"@type":"ListItem","position":3,"name":"Alpine Creative Pause","item":"https://cirenza-maquette.vercel.app/retreats/alpine-creative-pause"}]}]}</script>
 <script>window.LC_PAGE={"retraite": "encaustics"};</script>
-<script defer src="/assets/js/donnees-en.js?v=8.4"></script>
-<script defer src="/assets/js/site.js?v=8.4"></script>
+<script defer src="/assets/js/donnees-en.js?v=8.5"></script>
+<script defer src="/assets/js/site.js?v=8.5"></script>
 </head>
 <body class="page-retraite page-retraite--encaustics univers-espace">
 <a class="evitement" href="#contenu">Skip to content</a>
@@ -57,9 +57,7 @@
   <div class="panier__voile" data-panier-fermer></div>
   <div class="panier__tiroir">
     <div class="panier__tete"><h2 id="panier-titre">Your basket</h2><button class="panier__fermer" type="button" data-panier-fermer aria-label="Close">×</button></div>
-    <p class="panier__explication">One basket, one payment, to Espace Créa-Tea-Vité (SAS Atelier Truffle).</p>
     <section class="panier__comptoir panier__comptoir--atelier" data-comptoir="atelier">
-      <h3><span>Lisa Cirenza · Espace Créa-Tea-Vité</span><small>SAS Atelier Truffle, VAT-registered · Stripe</small></h3>
       <ul class="panier__liste" data-liste="atelier"></ul>
       <p class="panier__vide">Nothing here yet.</p>
       <p class="panier__total"><span>Total</span><strong data-total="atelier">—</strong></p>
@@ -69,7 +67,7 @@
     </section>
   </div>
 </div>
-<div class="panier-texte" hidden data-textes-panier='{&quot;retirer&quot;: &quot;Remove&quot;, &quot;sur_demande&quot;: &quot;Price on request&quot;, &quot;a_completer&quot;: &quot;Price to be completed&quot;, &quot;demande&quot;: &quot;Send the request&quot;, &quot;payer&quot;: &quot;Order with obligation to pay&quot;, &quot;cgv&quot;: &quot;Please accept the terms of sale.&quot;, &quot;recu_paye&quot;: &quot;Test order for {n}: on the live site, Stripe takes the payment and you receive the confirmation email.&quot;, &quot;recu_demande&quot;: &quot;Request ready for {n}: Lisa will reply with price and availability.&quot;, &quot;plus_a_completer&quot;: &quot; + items at a price to be completed&quot;, &quot;ajoute&quot;: &quot;Added to the {n} basket&quot;, &quot;fr&quot;: false}'></div>
+<div class="panier-texte" hidden data-textes-panier='{&quot;retirer&quot;: &quot;Remove&quot;, &quot;sur_demande&quot;: &quot;Price on request&quot;, &quot;demande&quot;: &quot;Send the request&quot;, &quot;payer&quot;: &quot;Order with obligation to pay&quot;, &quot;cgv&quot;: &quot;Please accept the terms of sale.&quot;, &quot;recu_paye&quot;: &quot;Test order: no payment has been taken.&quot;, &quot;recu_demande&quot;: &quot;For these works, please write to atelier@cirenza.com.&quot;, &quot;ajoute&quot;: &quot;Added to your basket&quot;, &quot;fr&quot;: false}'></div>
 <div class="altimetre" aria-hidden="true"><span class="altimetre__haut">La Clusaz · 1,040 m</span><span class="altimetre__piste"><i class="altimetre__curseur"></i></span><span class="altimetre__strate"></span></div>
 <main id="contenu" tabindex="-1">
 
@@ -149,7 +147,7 @@
 </section><section class="temoignages" data-strate="What people say">
   <figure class="fossile temoignages__img" data-revele><span class="fossile__cadre"><img class="" src="/assets/img/photos/paysages-oiseau-et-montagnes-800.webp" srcset="/assets/img/photos/paysages-oiseau-et-montagnes-800.webp 800w, /assets/img/photos/paysages-oiseau-et-montagnes-1600.webp 1600w" sizes="100vw" width="800" height="600" loading="lazy" decoding="async" alt="A bird above the mountains"></span></figure>
   <p class="surtitre"><span>What people say</span></p><ul class="temoignages__liste"><li data-incline><blockquote><p>“…the combo of great instruction and location are hard to beat! (IMHO, you need to charge more because this retreat feels like a bargain considering everything was 5 STARS.)”</p><footer>Laurie M.</footer></blockquote></li><li data-incline><blockquote><p>“Great Location — access to mountains and lake. Very thoughtful host — every detail considered. Lisa is such a generous artist, not only with her expertise, local knowledge, but the food was amazing. Why not see for yourself?”</p><footer>Nancy Torbitt-Stewart</footer></blockquote></li><li data-incline><blockquote><p>“Take the chance because whatever you do/achieve is personal, and it&#x27;s not about judgement.”</p><footer>Loraine Long</footer></blockquote></li><li data-incline><blockquote><p>“I was nervous before coming. I hadn’t really done art since middle school. Lisa put me at ease immediately, and we had so much fun. It was revelatory, inspiring and so fun!”</p><footer>Margaret Miller</footer></blockquote></li></ul>
-  <p class="note">Testimonials as published on the current site, in their original language.</p>
+  
 </section>
 <section class="inclus inclus--prix" data-strate="Prices and rooms">
   <div><h2 class="titre-section"><span data-lettres>What is included</span></h2><ul class="liste-traits liste-traits--oui"><li>Lodging, breakfast, lunch, coffee and juice breaks</li><li>Intro apéro</li><li>3 dinners (including some wine)</li><li>Mountain &amp; dinner excursions</li><li>Scheduled airport / TGV transfers on arrival and departure days</li><li>Art supplies for the workshops</li><li>Assistance with pre- and post-trip planning, hiking, cycle hire, golf, taxis, medical emergencies, dinner reservations and non-group excursion advice during your stay in La Clusaz</li></ul></div><div><h2 class="titre-section"><span data-lettres>Not included</span></h2><ul class="liste-traits liste-traits--non"><li>2 dinners, airfare, wine (and other alcohol) beyond the initial servings</li><li>Fees for additional activities like boating and cycle hire, train fares, passport / visa fees</li><li>Travel insurance</li><li>Additional nights&#x27; lodging</li><li>Airport transfers outside of scheduled times</li><li>Concierge services beyond La Clusaz and beyond the dates of the retreat (hotels, taxis…)</li></ul></div>
@@ -170,16 +168,12 @@
   <div class="pied__maisons">
     <section class="pied__maison pied__maison--atelier">
       <h2>Lisa Cirenza · Fine Art</h2>
-      <p class="pied__forme">Sold by Espace Créa-Tea-Vité (SAS Atelier Truffle) · SIRET 989 397 146 00014</p>
-      <p>Works, editions and commissions are sold by Espace Créa-Tea-Vité (SAS Atelier Truffle).</p>
       <ul class="pied__plan"><li><a href="/works">Portfolio</a></li><li><a href="/artist">Bio</a></li><li><a href="/cv">CV</a></li><li><a href="/press">Press</a></li><li><a href="/available-works#atelier">Commissions and Available Works</a></li></ul>
       <p><a class="courriel" href="mailto:art@cirenza.com">art@cirenza.com</a></p>
       <p class="pied__reseaux"><a href="https://www.instagram.com/art.lc/" target="_blank" rel="noopener">Instagram art.lc</a> · <a href="https://fr.linkedin.com/in/lisa-cirenza-3baa4913/fr" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://www.facebook.com/LisaCirenzaFineArt/" target="_blank" rel="noopener">Facebook</a></p>
     </section>
     <section class="pied__maison pied__maison--espace">
       <h2>Espace Créa-Tea-Vité</h2>
-      <p class="pied__forme">SAS Atelier Truffle, VAT-registered · SIRET 989 397 146 00014</p>
-      <p>Retreats, studio sessions, courses, events, tea room and boutique are run by Espace Créa-Tea-Vité (SAS Atelier Truffle).</p>
       <ul class="pied__plan"><li><a href="/espace">L&#x27;Espace</a></li><li><a href="/boutique-tea-room">Boutique &amp; Tea Room</a></li><li><a href="/co-creating-sessions">Co-Creating Sessions</a></li><li><a href="/bespoke-courses">Bespoke Courses &amp; Workshops</a></li><li><a href="/gather">Gather at the Espace</a></li><li><a href="/retreats">Retreats</a></li><li><a href="/exhibitions-events">Exhibitions &amp; Events</a></li></ul>
       <p><a class="courriel" href="mailto:atelier@cirenza.com">atelier@cirenza.com</a></p>
       <p class="pied__reseaux"><a href="https://www.instagram.com/espacecreateavite/" target="_blank" rel="noopener">Instagram espacecreateavite</a></p>

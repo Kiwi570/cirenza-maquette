@@ -1,5 +1,21 @@
 # Historique
 
+## v8.5 · 9 décembre 2026 · nettoyage avant la bascule
+
+Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.
+
+- Retiré partout : le bloc « Un seul compte de paiement · Stripe · SAS Atelier Truffle · SIRET » (boutique et pages d'œuvre).
+- Panier : plus de ligne « Un seul panier, un seul paiement… », plus de « SAS Atelier Truffle · Stripe », plus de « Prix à compléter ».
+- Pied de page : plus de forme juridique ni de SIRET (ils restent dans les mentions légales, reliées sur chaque page).
+- Boutique : surtitres et introduction sans vendeur ni mode de paiement.
+- Portfolio : plus de note sur Artwork Archive, plus de cadre « Visuel à demander », plus de note « à valider avec l'artiste ».
+- Fiche d'une œuvre : une ligne seulement quand la donnée existe (plus de « à compléter », « telles qu'indiquées sur le site », « à vérifier », « image à confirmer »).
+- Retirées aussi : les notes « sur le site final… » (sessions de co-création), « déjà en ligne sur cirenza.com » (vidéos), « tels que publiés sur le site actuel » (témoignages).
+- Bandeau cookies : un vrai lien vers la politique de cookies, à la place de « texte de Lisa à venir ».
+- Gardés : les six pages légales mot pour mot, la ligne « Organisé et facturé par… » des inscriptions, les cases des formulaires.
+- Encore simulé : le paiement. Après « Commander », le panier affiche « Commande test : aucun paiement n'a été prélevé. » tant que le panier Wix n'est pas branché.
+- Vérifié en navigateur : 77 pages balayées (texte affiché après JavaScript), panier, fiches, bandeau cookies, mobile.
+
 ## v8.4 · 9 décembre 2026 · une page dédiée par œuvre de la boutique
 
 Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.

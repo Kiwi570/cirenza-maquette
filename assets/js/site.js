@@ -1188,11 +1188,12 @@
       ti.textContent = o.titreAff;
       ti.classList.toggle('est-vide', !o.titre);
       var etat = o.statut === 'vendu' ? T.vendu : (o.statut === 'en-cours' ? T.en_cours : T.prix_demande);
-      var faits = [[T.fiche_dims, o.dims ? o.dims + ' (' + T.dims_note + ')' : T.a_completer]];
+      /* v8.5 · une ligne seulement quand la donnée existe : ni « à compléter », ni mention de source */
+      var faits = [];
+      if (o.dims) faits.push([T.fiche_dims, o.dims]);
       if (o.technique) faits.push([T.fiche_technique, o.technique]);
       if (o.edition) faits.push([T.fiche_edition, o.edition]);
-      if (!o.technique && !o.edition) faits.push([T.fiche_technique, T.a_completer]);
-      faits.push([T.fiche_annee, o.annee || T.a_completer]);
+      if (o.annee) faits.push([T.fiche_annee, o.annee]);
       $('.fiche__faits', this.el).innerHTML = faits.map(function () { return '<div><dt></dt><dd></dd></div>'; }).join('');
       $$('.fiche__faits div', this.el).forEach(function (dv, i) { dv.children[0].textContent = faits[i][0]; dv.children[1].textContent = faits[i][1]; });
       $('.fiche__notes', this.el).textContent = (o.notes || []).join(' · ');
@@ -1211,7 +1212,7 @@
       $('[data-action="mur"]', this.el).disabled = !(o.h && o.l);
       this.compteur.textContent = (this.index + 1) + ' ' + T.sur + ' ' + this.liste.length;
       this.el.style.setProperty('--fond-fiche', o.fond);
-      this.aide(!o.loupe ? T.loupe_indispo : '');
+      this.aide('');
       var nav = this.liste.length > 1;
       $$('.fiche__nav', this.el).forEach(function (b) { b.hidden = !nav; });
     },
@@ -1819,8 +1820,6 @@
     try { TX = JSON.parse(txtEl.getAttribute('data-textes-panier')); } catch (e) { }
     /* v7.2 · un seul compartiment (la SAS encaisse tout) ; le code accepte encore plusieurs comptoirs */
     var COMPTOIRS = $$('[data-comptoir]', tiroir).map(function (x) { return x.getAttribute('data-comptoir'); });
-    var noms = {};
-    COMPTOIRS.forEach(function (c) { var t = $('.panier__comptoir--' + c + ' h3 span', tiroir); noms[c] = t ? t.textContent : c; });
     function comptoirDe(d) { return COMPTOIRS.indexOf(d.comptoir) > -1 ? d.comptoir : COMPTOIRS[0]; }
     var PN = lirePaniers();
     var dernierFocus = null;
@@ -1830,14 +1829,13 @@
       COMPTOIRS.forEach(function (c) {
         var ul = $('[data-liste="' + c + '"]', tiroir), sec = ul.closest('.panier__comptoir');
         ul.textContent = '';
-        var total = 0, inconnus = 0, payables = 0;
+        var total = 0, payables = 0;
         PN[c].forEach(function (it, i) {
           var li = document.createElement('li'); li.className = 'panier__ligne';
           var img = document.createElement('img'); img.src = M(it.image); img.alt = ''; img.width = 52; img.height = 52; img.loading = 'lazy';
           var d = document.createElement('div'); d.textContent = it.titre;
           var sm = document.createElement('small');
           if (it.prix) { total += it.prix; payables++; sm.textContent = prix(it.prix); }
-          else if (it.genre === 'edition') { inconnus++; payables++; sm.textContent = TX.a_completer; }
           else sm.textContent = TX.sur_demande;
           d.appendChild(sm);
           var b = document.createElement('button'); b.type = 'button'; b.className = 'panier__retirer'; b.textContent = TX.retirer;
@@ -1846,7 +1844,7 @@
           li.appendChild(img); li.appendChild(d); li.appendChild(b); ul.appendChild(li);
         });
         sec.classList.toggle('a-articles', PN[c].length > 0);
-        $('[data-total="' + c + '"]', tiroir).textContent = !PN[c].length ? '—' : (payables ? (total ? prix(total) + (inconnus ? TX.plus_a_completer : '') : TX.a_completer) : TX.sur_demande);
+        $('[data-total="' + c + '"]', tiroir).textContent = !PN[c].length ? '—' : (payables ? prix(total) : TX.sur_demande);
         var pay = $('[data-payer="' + c + '"]', tiroir);
         pay.disabled = !PN[c].length;
         $('span', pay).textContent = payables ? TX.payer : TX.demande;
@@ -1924,7 +1922,7 @@
         envol(visuel, cible, visuel ? (visuel.currentSrc || visuel.src) : M(d.image), function () {
           rendre();
           if (cible) { cible.classList.add('rebond'); setTimeout(function () { cible.classList.remove('rebond'); }, 380); }
-          annoncer(TX.ajoute.replace('{n}', noms[d.comptoir]));
+          annoncer(TX.ajoute);
         });
       })();
     });
@@ -1944,7 +1942,7 @@
         if (cgv) { cgv.removeAttribute('aria-invalid'); if (cgvErr) cgvErr.textContent = ''; cgv.checked = false; }
         b.disabled = true;
         var recu = $('[data-recu="' + c + '"]', tiroir);
-        recu.textContent = (b.getAttribute('data-mode') === 'demande' ? TX.recu_demande : TX.recu_paye).replace('{n}', noms[c]);
+        recu.textContent = b.getAttribute('data-mode') === 'demande' ? TX.recu_demande : TX.recu_paye;
         PN[c] = []; ecrirePaniers(PN);
         rendre();
         recu.hidden = false; recu.focus();
@@ -2170,8 +2168,8 @@
   function cookies() {
     var fr = D.langue === 'fr';
     var X = fr
-      ? { titre: 'Cookies', texte: 'Ce site ne pose aucun cookie et ne mesure pas votre visite. Les vidéos (Vimeo, Wix Video) et lecteurs audio peuvent poser leurs propres cookies quand vous les lancez : nous ne les chargeons qu’avec votre accord.', ok: 'Accepter', non: 'Refuser', lien: 'Politique cookies (texte de Lisa à venir)' }
-      : { titre: 'Cookies', texte: 'This site sets no cookies and does not track your visit. Videos (Vimeo, Wix Video) and audio players may set their own cookies when you play them: we only load them with your consent.', ok: 'Accept', non: 'Refuse', lien: 'Cookie policy (Lisa’s text to come)' };
+      ? { titre: 'Cookies', texte: 'Ce site ne pose aucun cookie et ne mesure pas votre visite. Les vidéos (Vimeo, Wix Video) et lecteurs audio peuvent poser leurs propres cookies quand vous les lancez : nous ne les chargeons qu’avec votre accord.', ok: 'Accepter', non: 'Refuser', lien: 'Politique de cookies' }
+      : { titre: 'Cookies', texte: 'This site sets no cookies and does not track your visit. Videos (Vimeo, Wix Video) and audio players may set their own cookies when you play them: we only load them with your consent.', ok: 'Accept', non: 'Refuse', lien: 'Cookie policy' };
     var b = document.createElement('div');
     b.className = 'cookies';
     b.setAttribute('role', 'dialog');
@@ -2180,7 +2178,10 @@
     b.innerHTML = '<h2 id="cookies-titre"></h2><p class="cookies__texte"></p><p class="cookies__lien"></p><div class="cookies__boutons"><button type="button" class="cookies__bouton" data-choix="refuse"></button><button type="button" class="cookies__bouton" data-choix="accepte"></button></div>';
     $('#cookies-titre', b).textContent = X.titre;
     $('.cookies__texte', b).textContent = X.texte;
-    $('.cookies__lien', b).textContent = X.lien;
+    var lienCookies = document.createElement('a');
+    lienCookies.href = RACINE + (D.pageCookies || (fr ? 'fr/cookies' : 'cookies'));
+    lienCookies.textContent = X.lien;
+    $('.cookies__lien', b).appendChild(lienCookies);
     $('[data-choix="refuse"]', b).textContent = X.non;
     $('[data-choix="accepte"]', b).textContent = X.ok;
     document.body.appendChild(b);
