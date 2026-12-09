@@ -21,9 +21,13 @@ PAGES = {
         "description": {"en": "Cookies and browser storage on cirenza.com: what is stored, for how long, and how to change your choice.",
                         "fr": "Cookies et stockage du navigateur sur cirenza.com : ce qui est enregistré, pour combien de temps, et comment changer votre choix."}},
     "conditions_site": {
-        "titre": {"en": "Website terms · Lisa Cirenza", "fr": "Conditions d'utilisation du site · Lisa Cirenza"},
+        "titre": {"en": "Website terms of use · Lisa Cirenza", "fr": "Conditions d'utilisation du site · Lisa Cirenza"},
         "description": {"en": "Terms of use of cirenza.com, the website of Lisa Cirenza Fine Art and Espace Créa-Tea-Vité.",
                         "fr": "Conditions d'utilisation de cirenza.com, le site de Lisa Cirenza Fine Art et de l'Espace Créa-Tea-Vité."}},
+    "cgv": {
+        "titre": {"en": "Terms of sale · Espace Créa-Tea-Vité (SAS Atelier Truffle)", "fr": "Conditions générales de vente · Espace Créa-Tea-Vité (SAS Atelier Truffle)"},
+        "description": {"en": "Terms of sale for original works, prints, lucite blocks, workshops and retreats sold on cirenza.com by SAS Atelier Truffle, with the withdrawal form.",
+                        "fr": "Conditions générales de vente des œuvres originales, tirages, blocs en lucite, ateliers et retraites vendus sur cirenza.com par la SAS Atelier Truffle, avec le formulaire de rétractation."}},
     "oeuvres": {
         "titre": {"en": "Portfolio: A Record of Time and the Archive · Lisa Cirenza",
                   "fr": "Portfolio : Strates du temps et l'Archive · Lisa Cirenza"},
@@ -76,8 +80,8 @@ PAGES = {
     "boutique": {
         "titre": {"en": "Commissions and Available Works · Lisa Cirenza Fine Art",
                   "fr": "Commandes et œuvres disponibles · Lisa Cirenza Fine Art"},
-        "description": {"en": "Available works by Lisa Cirenza: original encaustics, archival prints printed and shipped by creativehub, and collectors' editions in acrylic.",
-                        "fr": "Les œuvres disponibles de Lisa Cirenza : encaustiques originales, tirages d'art imprimés et expédiés par creativehub, et éditions de collection en acrylique."}},
+        "description": {"en": "Available works by Lisa Cirenza: original encaustics, limited edition giclée prints on Hahnemühle Photo Rag, and lucite blocks.",
+                        "fr": "Les œuvres disponibles de Lisa Cirenza : encaustiques originales, tirages giclée en édition limitée sur Hahnemühle Photo Rag, et blocs en lucite."}},
     "salon_the": {
         "titre": {"en": "Boutique & Tea Room · Espace Créa-Tea-Vité, La Clusaz",
                   "fr": "Boutique et salon de thé · Espace Créa-Tea-Vité, La Clusaz"},
@@ -157,11 +161,15 @@ ANCIENNES_MAQUETTE = {
     "/retreats/molten-magic": "encaustics", "/retreats/alpine-pause": "encaustics", "/retreats/alpine-encaustics": "encaustics",
     "/retreats/creative-pause": "retraites", "/works/light-water-rock-and-time": ("salle", "record-of-time"),
     "/private-courses": "cours_prives", "/private-events": "evenements", "/shop": "boutique", "/classes": "cosessions",
+    # v8 · anciennes adresses des pages légales de la maquette
+    "/retreats/payment-and-cancellation": "conditions", "/privacy-policy": "confidentialite", "/cookie-policy": "politique_cookies", "/website-terms": "conditions_site",
 }
 ANCIENNES_MAQUETTE_FR = {
     "/fr/retraites/molten-magic": "encaustics", "/fr/retraites/alpine-pause": "encaustics", "/fr/retraites/alpine-encaustics": "encaustics",
     "/fr/retraites/creative-pause": "retraites", "/fr/oeuvres/lumiere-eau-roche-et-temps": ("salle", "record-of-time"),
     "/fr/cours-prives": "cours_prives", "/fr/evenements-prives": "evenements", "/fr/boutique": "boutique", "/fr/cours": "cosessions",
+    "/fr/retraites/paiement-et-annulation": "conditions", "/fr/mentions-legales": "mentions", "/fr/confidentialite": "confidentialite",
+    "/fr/politique-cookies": "politique_cookies", "/fr/conditions-d-utilisation": "conditions_site",
 }
 A_DECIDER = [
     "Le blog : 35 articles (2015 – 2019) toujours dans Wix Blog avec leurs dates ; à afficher sur /blog/<adresse> (même contenu, sans migration), puis rediriger /single-post/<adresse> article par article.",

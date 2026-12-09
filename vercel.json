@@ -48,6 +48,26 @@
       "permanent": false
     },
     {
+      "source": "/retreats/payment-and-cancellation",
+      "destination": "/retreat-terms",
+      "permanent": false
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy",
+      "permanent": false
+    },
+    {
+      "source": "/cookie-policy",
+      "destination": "/cookies",
+      "permanent": false
+    },
+    {
+      "source": "/website-terms",
+      "destination": "/terms-of-use",
+      "permanent": false
+    },
+    {
       "source": "/fr/retraites/molten-magic",
       "destination": "/fr/retraites/pause-creative-alpine",
       "permanent": false
@@ -90,6 +110,31 @@
     {
       "source": "/fr/cours",
       "destination": "/fr/sessions-de-co-creation",
+      "permanent": false
+    },
+    {
+      "source": "/fr/retraites/paiement-et-annulation",
+      "destination": "/fr/retreat-terms",
+      "permanent": false
+    },
+    {
+      "source": "/fr/mentions-legales",
+      "destination": "/fr/legal-notice",
+      "permanent": false
+    },
+    {
+      "source": "/fr/confidentialite",
+      "destination": "/fr/privacy",
+      "permanent": false
+    },
+    {
+      "source": "/fr/politique-cookies",
+      "destination": "/fr/cookies",
+      "permanent": false
+    },
+    {
+      "source": "/fr/conditions-d-utilisation",
+      "destination": "/fr/terms-of-use",
       "permanent": false
     },
     {
@@ -559,12 +604,12 @@
     },
     {
       "source": "/copy-of-website-terms-and-privacy-policy",
-      "destination": "/retreats/payment-and-cancellation",
+      "destination": "/retreat-terms",
       "permanent": false
     },
     {
       "source": "/fr/copy-of-website-terms-and-privacy-policy",
-      "destination": "/fr/retraites/paiement-et-annulation",
+      "destination": "/fr/retreat-terms",
       "permanent": false
     },
     {
@@ -649,12 +694,12 @@
     },
     {
       "source": "/website-terms-and-privacy-policy",
-      "destination": "/website-terms",
+      "destination": "/terms-of-use",
       "permanent": false
     },
     {
       "source": "/fr/website-terms-and-privacy-policy",
-      "destination": "/fr/conditions-d-utilisation",
+      "destination": "/fr/terms-of-use",
       "permanent": false
     },
     {

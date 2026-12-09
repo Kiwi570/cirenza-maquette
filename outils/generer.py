@@ -20,12 +20,14 @@ import contenu as C  # noqa: E402
 import horaires as HOR  # noqa: E402
 import seo as SEO  # noqa: E402
 import retraites as R  # noqa: E402
+import carte_experiences as CE  # noqa: E402
+import boutique_wix as BW  # noqa: E402
 
 SITE = Path(sys.argv[1]).resolve()
 MODE = sys.argv[sys.argv.index("--liens") + 1] if "--liens" in sys.argv else "propres"
 APERCU = "--apercu" in sys.argv
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "7.2"
+VERSION = "8.0"
 AUJ = DT.date.today()
 # Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
 HEURES = HOR.charger(SITE)
@@ -165,7 +167,11 @@ OEUVRES["cuban-chess"]["dims_txt_special"] = "A3"
 
 
 def titre(o, lang):
-    return o["titre"] or C.T[lang]["titre_a_completer"]
+    # v8 · sans titre dans Artwork Archive : le nom de la série, jamais « Title to be completed »
+    if o["titre"]:
+        return o["titre"]
+    sid = o["series"][0] if o.get("series") else None
+    return SERIES[sid]["titre"][lang] if sid in SERIES else ""
 
 
 def dims_txt(o, lang):
@@ -189,7 +195,7 @@ def technique_txt(o, lang):
 
 def faits_courts(o, lang):
     t = C.T[lang]
-    morceaux = [dims_txt(o, lang) or (t["fiche_dims"] + " " + t["a_completer"]), technique_txt(o, lang) or (t["fiche_technique"] + " " + t["a_completer"])]
+    morceaux = [x for x in (dims_txt(o, lang), technique_txt(o, lang)) if x]
     return " · ".join(morceaux)
 
 
@@ -491,11 +497,11 @@ def pied(lang, prof, autre_href):
       <p><a href="tel:{c["tel_brut"]}">{e(c["tel"])}</a> · <a href="https://wa.me/{c["tel_brut"].lstrip("+")}"{ext}>WhatsApp</a> · <a href="{lien(lang, "contact", prof)}">{e(t["nav"]["contact"])}</a></p>
     </section>
   </div>
-  <p class="pied__bas"><span>{e(t["pied_droits"])}</span><span class="pied__legal">{" · ".join(f'<a href="{lien(lang, k, prof)}">{e(t["nav"][k])}</a>' for k in LEGAL)}</span><a href="{lien(lang, "recherche", prof)}">{e(t["nav"]["recherche"])}</a>{selecteur_devise(lang)}<button class="pied__cookies" type="button" data-cookies-ouvrir>{e("Cookie settings" if lang == "en" else "Réglages des cookies")}</button><span>{e(t["traduction"])}</span><span>{e(t["pied_maquette"])}</span><a href="{autre_href}" hreflang="{autre}" lang="{autre}">{e(t["langue_autre"])}</a></p>
+  <p class="pied__bas"><span>{e(t["pied_droits"])}</span><span class="pied__legal">{" · ".join(f'<a href="{lien(lang, k, prof)}">{e(t["nav"][k])}</a>' for k in LEGAL)}</span><a href="{lien(lang, "recherche", prof)}">{e(t["nav"]["recherche"])}</a>{selecteur_devise(lang)}<button class="pied__cookies" type="button" data-cookies-ouvrir>{e("Cookie settings" if lang == "en" else "Réglages des cookies")}</button><span>{e(t["traduction"])}</span><a href="{autre_href}" hreflang="{autre}" lang="{autre}">{e(t["langue_autre"])}</a></p>
 </footer>'''
 
 
-LEGAL = ("mentions", "confidentialite", "politique_cookies", "conditions_site")
+LEGAL = ("mentions", "confidentialite", "politique_cookies", "conditions_site", "cgv", "conditions")
 
 
 def selecteur_devise(lang):
@@ -519,13 +525,16 @@ def consentement_video(lang, hote):
 
 
 def polices():
+    # v8 · Lora (Brand Kit de Lisa) pour les titres et le texte ; Fraunces seulement pour son nom
     regles = [
+        ("LC Lora", "lora.woff2", "normal", "400 700"),
+        ("LC Lora", "lora-italique.woff2", "italic", "400 700"),
         ("LC Fraunces", "fraunces.woff", "normal", "300 800"),
         ("LC Fraunces", "fraunces-italique.woff", "italic", "300 800"),
         ("LC Plex Mono", "plex-mono-regular.woff", "normal", "400"),
         ("LC Plex Mono", "plex-mono-medium.woff", "normal", "500"),
     ]
-    return "<style>" + "".join(f'@font-face{{font-family:"{f}";src:url("{prefixe(0) if MODE == "propres" else "__P__"}assets/polices/{n}") format("woff");font-style:{s};font-weight:{w};font-display:swap}}' for f, n, s, w in regles) + "</style>"
+    return "<style>" + "".join(f'@font-face{{font-family:"{f}";src:url("{prefixe(0) if MODE == "propres" else "__P__"}assets/polices/{n}") format("{"woff2" if n.endswith(".woff2") else "woff"}");font-style:{s};font-weight:{w};font-display:swap}}' for f, n, s, w in regles) + "</style>"
 
 
 # ================================================================ v5 · SEO et GEO : adresses absolues, données structurées (schema.org)
@@ -711,7 +720,7 @@ def page(lang, cle, chemin, titre_page, corps, autre_chemin, donnees_page=None, 
     if preload:
         pre = f'<link rel="preload" as="image" href="{preload[0]}" imagesrcset="{preload[1]}" imagesizes="{preload[2]}" fetchpriority="high">'
     pol = polices().replace("__P__", prefixe(prof))
-    pol = f'<link rel="preload" as="font" type="font/woff" href="{prefixe(0) if MODE == "propres" else prefixe(prof)}assets/polices/fraunces.woff" crossorigin>' + pol
+    pol = f'<link rel="preload" as="font" type="font/woff2" href="{prefixe(0) if MODE == "propres" else prefixe(prof)}assets/polices/lora.woff2" crossorigin>' + pol
     return f'''<!doctype html>
 <html lang="{lang}" class="no-js" data-racine="{prefixe(prof)}" data-page="{cle}" data-mode-liens="{MODE}">
 <head>
@@ -869,7 +878,7 @@ def page_accueil(lang):
     </div>
     <figure class="ouverture__oeuvre" data-apparait>
       {bouton_oeuvre(prof, hero, lang, LEAD, sizes_hero, "ouverture__toile", "eager", True)}
-      <figcaption class="cartel cartel--clair"><span class="cartel__titre">{e(lead["titre"][lang])}</span><span class="cartel__faits">{e(("Recent work · " if not fr else "Œuvre récente · ") + (OEUVRES[hero]["titre"] or ("title from Artwork Archive to come" if not fr else "titre à venir d'Artwork Archive")))}</span></figcaption>
+      <figcaption class="cartel cartel--clair"><span class="cartel__titre">{e(lead["titre"][lang])}</span><span class="cartel__faits">{e(("Recent work" if not fr else "Œuvre récente") + ((" · " + OEUVRES[hero]["titre"]) if OEUVRES[hero]["titre"] else ""))}</span></figcaption>
     </figure>
   </div>
   <button class="ouverture__passer" type="button" hidden>{"Skip" if not fr else "Passer"}</button>
@@ -934,10 +943,9 @@ def page_accueil(lang):
     <h2 class="titre-section">{lettres("Small blocks, held in acrylic" if not fr else "De petits blocs, pris dans l'acrylique")}</h2>
     <p data-apparait>{e(E["texte"][lang])}</p>
     <p class="note" data-apparait>{e(E["datation"][lang])}</p>
-    <p data-apparait>{bouton(t["nav"]["editions"], lien(lang, "boutique", prof, "#editions"), "bouton bouton--atelier")}{bouton("Prints · creativehub" if not fr else "Tirages · creativehub", lien(lang, "boutique", prof, "#atelier"), "bouton bouton--ligne")}</p>
+    <p data-apparait>{bouton(t["nav"]["editions"], lien(lang, "boutique", prof, "#editions"), "bouton bouton--atelier")}{bouton("Prints" if not fr else "Tirages", lien(lang, "boutique", prof, "#atelier") + "?filtre=tirage", "bouton bouton--ligne")}</p>
   </div>
   <ul class="editions-accueil__series">{editions}</ul>
-  <p class="note editions-accueil__note">{e(E["a_venir"][lang])}</p>
 </section>
 
 <section class="presse-accueil" data-strate="{e(t["nav"]["presse"])}">
@@ -1045,7 +1053,7 @@ def lettre_info(lang, prof):
       <input type="hidden" name="liste" value="{"en-collectionneurs-retraites" if lang == "en" else "fr-espace"}">
       <button class="bouton aimant" type="submit"><span>{e("Subscribe" if lang == "en" else "S'inscrire")}</span></button>
       <p class="lettre__liste">{e(C.LISTES_LETTRE[lang])}</p>
-      <p class="lettre__merci" hidden tabindex="-1">{e("Thanks! (Mock-up: no email is sent; on the live site, Mailchimp.)" if lang == "en" else "Merci ! (Maquette : aucune adresse n'est envoyée ; sur le site en ligne, Mailchimp.)")}</p>
+      <p class="lettre__merci" hidden tabindex="-1">{e("Thanks!" if lang == "en" else "Merci !")}</p>
     </form>
   </div>
 </section>'''
@@ -1184,7 +1192,6 @@ def page_artiste(lang):
     <h2 class="titre-section">{lettres(P["matieres"][lang].rstrip("."))}</h2>
     <p data-apparait>{e(C.MEMBRANE[lang])}</p>
     {videos_procede(lang)}
-    <p class="note" data-apparait hidden>{e("Short videos of the process, in English with French captions: to come." if not fr else "Courtes vidéos du procédé, en anglais sous-titrées en français : à venir.")}</p>
   </div>
   <ul class="matieres__photos">
     <li>{figure_photo(prof, "atelier/chalumeau-encaustique", "The blowtorch flame fusing wax" if not fr else "La flamme du chalumeau qui fusionne la cire", "Heat" if not fr else "La chaleur", "fossile", "(max-width: 800px) 46vw, 20vw")}</li>
@@ -1200,8 +1207,6 @@ def page_artiste(lang):
     <p data-apparait>{e(C.BIO_COURTE[lang])}</p>
   </div>
   <div class="dossier__liens">
-    <p class="note">{e(C.PDF_A_VENIR["presse"][lang])}</p>
-    <p class="note">{e(C.PDF_A_VENIR["cv"][lang])}</p>
     <p class="note">{e("High-resolution images: on request." if not fr else "Images en haute définition : sur demande.")}</p>
     <p>{bouton(t["nav"]["parcours"], lien(lang, "parcours", prof))}{bouton(t["nav"]["presse"], lien(lang, "presse", prof), "bouton bouton--ligne")}{bouton(t["nav"]["contact"], lien(lang, "contact", prof), "bouton bouton--ligne")}</p>
   </div>
@@ -1248,7 +1253,6 @@ def page_parcours(lang):
   <ul class="frise__legende" aria-label="{e("Legend" if not fr else "Légende")}"><li class="fossile-txt">{e(legende[0])}</li><li class="fossile-txt fossile-txt--solo">{e(legende[1])}</li><li class="fossile-txt fossile-txt--foire">{e(legende[2])}</li><li class="fossile-txt fossile-txt--residence">{e(legende[3])}</li><li class="fossile-txt fossile-txt--talk">{e(legende[4])}</li></ul>
   <p class="frise__avenir">{e(CVd["a_venir"][lang])}</p>
   <ol class="frise__couches" data-frise>{"".join(couches)}</ol>
-  <p class="note">{e(C.PDF_A_VENIR["cv"][lang])}</p>
 </section>'''
     corps = avec_carnet(corps, lang, prof, "parcours")
     ecrire(chemin, page(lang, "parcours", chemin, t["nav"]["parcours"], corps, href_autre(lang, "parcours", prof), {}, "page-parcours"))
@@ -1264,7 +1268,7 @@ def page_presse(lang):
     WF, M = C.WAX_FUSION, C.M2616
     traduit = (lambda cle: "" if lang == "fr" else f'<p class="voix__trad" lang="en">{e(M[cle]["en"])}</p>')
     corps = f'''
-{bandeau(lang, prof, None, "Reviews, features, films" if lang == "en" else "Critiques, articles, films", t["nav"]["presse"], ["The Financial Times, the BBC and Maisons et Jardins; in 2026, a feature in Wax Fusion and a portrait in M2616.", C.PDF_A_VENIR["presse"]["en"] + "."] if lang == "en" else ["Le Financial Times, la BBC et Maisons et Jardins ; en 2026, un dossier dans Wax Fusion et un portrait dans M2616.", C.PDF_A_VENIR["presse"]["fr"] + "."], figure_photo(prof, "presse/wax-fusion-fall-2026-article", "Opening page of Beyond the Surface by Lisa Cirenza in Wax Fusion, Fall 2026" if lang == "en" else "Première page de Beyond the Surface, de Lisa Cirenza, dans Wax Fusion, automne 2026", "Wax Fusion · " + ("Fall 2026, p. 18" if lang == "en" else "automne 2026, p. 18"), "fossile", "(max-width: 900px) 70vw, 32vw"), t["nav"]["presse"])}
+{bandeau(lang, prof, None, "Reviews, features, films" if lang == "en" else "Critiques, articles, films", t["nav"]["presse"], ["The Financial Times, the BBC and Maisons et Jardins; in 2026, a feature in Wax Fusion and a portrait in M2616."] if lang == "en" else ["Le Financial Times, la BBC et Maisons et Jardins ; en 2026, un dossier dans Wax Fusion et un portrait dans M2616."], figure_photo(prof, "presse/wax-fusion-fall-2026-article", "Opening page of Beyond the Surface by Lisa Cirenza in Wax Fusion, Fall 2026" if lang == "en" else "Première page de Beyond the Surface, de Lisa Cirenza, dans Wax Fusion, automne 2026", "Wax Fusion · " + ("Fall 2026, p. 18" if lang == "en" else "automne 2026, p. 18"), "fossile", "(max-width: 900px) 70vw, 32vw"), t["nav"]["presse"])}
 <section class="podcast" id="podcast" tabindex="-1" data-strate="Podcast">
   <div class="podcast__texte">
     {surtitre("Podcast · " + ("November 2026" if lang == "en" else "novembre 2026"))}
@@ -1293,7 +1297,6 @@ def page_presse(lang):
     {"" if lang == "fr" else f'<p class="voix__trad">{e(M["portrait"]["en"])}</p>'}
     <blockquote class="voix__c voix__c--fr" lang="fr" data-apparait><p>«&nbsp;{e(M["sanctuaire"]["fr"])}&nbsp;»</p>{traduit("sanctuaire")}</blockquote>
     <blockquote class="voix__c voix__c--fr" lang="fr" data-apparait><p>«&nbsp;{e(M["village"]["fr"])}&nbsp;»</p>{traduit("village")}</blockquote>
-    <p class="note">{e("Magazine name, page and link to be confirmed on publication. Quotes from the text sent by the artist." if lang == "en" else "Nom du magazine, page et lien à confirmer à la parution. Citations tirées du texte transmis par l'artiste.")}</p>
   </div>
   {figure_photo(prof, "espace/enseigne-rue-village", "The Créa-Tea-Vité sign in the village street" if lang == "en" else "L'enseigne Créa-Tea-Vité dans la rue du village", "", "fossile m2616__img", "(max-width: 800px) 80vw, 30vw", ' data-parallaxe="-0.05"')}
 </section>
@@ -1532,56 +1535,85 @@ def page_cours(lang):
     ecrire(chemin, page(lang, "cours", chemin, t["nav"]["cours"], corps, href_autre(lang, "cours", prof), {}, "page-cours"))
 
 
-# ================================================================ cours privés sur mesure (hôtels, conciergeries, organisateurs)
+# ================================================================ cours sur mesure : la carte des expériences créatives de Lisa (outils/carte_experiences.py)
 def page_cours_prives(lang):
-    t = C.T[lang]
     fr = lang == "fr"
     chemin = fichier(lang, "cours_prives")
     prof = prof_de(chemin)
     K = C.COURS_PRIVES
-    ex = f'<span class="exemple">{"example" if not fr else "exemple"}</span>'
     contact = lien(lang, "contact", prof)
 
+    def prix(lignes):
+        return "".join(f'<li>{e(x)}</li>' for x in lignes)
+
     def experience(x, n):
-        if "ref" in x:
-            a, b, ph = C.COURS["ateliers"][x["ref"]]
-            titre_x, texte_x = a, b
-        elif "ref_equipe" in x:
-            titre_x, texte_x = C.COURS["equipes"][x["ref_equipe"]]
-            ph = x["photo"]
-        else:
-            titre_x, texte_x, ph = x["titre"], x["texte"], x["photo"]
-        demande = f'{contact}?objet=cours_prives&amp;seance={quote(titre_x["en"])}'
-        return (f'<li class="experience" style="--i:{n}">{figure_photo(prof, ph, "", "", "fossile experience__img", "(max-width: 800px) 86vw, 24vw")}'
-                f'<p class="experience__n">{n + 1:02d}</p><h4 class="experience__titre">{e(titre_x[lang])}</h4><p>{e(texte_x[lang])}</p>'
-                f'<dl class="experience__faits"><div><dt>{"Length" if not fr else "Durée"}</dt><dd>{e(x["duree"][lang])}</dd></div>'
-                f'<div><dt>{"Group" if not fr else "Groupe"}</dt><dd>{e(x["groupe"][lang])}</dd></div>'
-                f'<div><dt>{"Price" if not fr else "Tarif"}</dt><dd>{e(x["prix"][lang])}</dd></div></dl>{ex}'
+        demande = f'{contact}?objet=cours_prives&amp;seance={quote(x["titre"]["en"])}'
+        return (f'<li class="experience" style="--i:{n}">{figure_photo(prof, x["photo"], "", "", "fossile experience__img", "(max-width: 800px) 86vw, 24vw")}'
+                f'<p class="experience__n">{n + 1:02d}</p><h3 class="experience__titre">{e(x["titre"][lang])}</h3>'
+                f'<p class="experience__format">{e(x["format"][lang])}</p><p>{e(x["texte"][lang])}</p>'
+                f'<ul class="experience__prix">{prix(x["prix"][lang])}</ul>'
                 f'<a class="lien-fleche" href="{demande}">{"Request this session" if not fr else "Demander cette séance"} →</a></li>')
 
     n = 0
-    cats = ""
-    for i, cat in enumerate(C.OFFRE_COURS_PRIVES):
+    groupes = ""
+    for i, g in enumerate(CE.GROUPES):
         items = ""
-        for x in cat["experiences"]:
+        for x in g["experiences"]:
             items += experience(x, n)
             n += 1
-        cats += (f'<section class="offre" id="{cat["cle"]}" data-strate="{e(cat["titre"][lang])}">'
-                 f'<div class="offre__tete">{surtitre(cat["titre"][lang], i + 1)}<h2 class="titre-section">{lettres(cat["titre"][lang])}</h2><p data-apparait>{e(cat["intro"][lang])}</p></div>'
-                 f'<ul class="offre__liste">{items}</ul></section>')
-    etapes = "".join(f'<li><p class="etape-cp__n">{i + 1}</p><h3>{e(a[lang])}</h3><p>{e(b[lang])}</p></li>' for i, (a, b) in enumerate(C.ETAPES_COURS_PRIVES))
-    sommaire = " · ".join(f'<a href="#{cat["cle"]}">{e(cat["titre"][lang])}</a>' for cat in C.OFFRE_COURS_PRIVES)
+        groupes += (f'<section class="offre" id="{g["cle"]}" data-strate="{e(g["titre"][lang])}">'
+                    f'<div class="offre__tete">{surtitre(g["titre"][lang], i + 1)}<h2 class="titre-section">{lettres(g["titre"][lang])}</h2></div>'
+                    f'<ul class="offre__liste">{items}</ul></section>')
+
+    def encart(X, cle, n_sec):
+        tem = ""
+        if X.get("temoignage"):
+            q, qui = X["temoignage"][lang]
+            tem = f'<blockquote class="encart-cp__temoignage"><p>{e(q)}</p><footer>{e(qui)}</footer></blockquote>'
+        lignes = X["prix"][lang] if isinstance(X["prix"][lang], list) else [X["prix"][lang]]
+        return f'''<section class="encart-cp" id="{cle}" data-strate="{e(X["titre"][lang])}">
+  {figure_photo(prof, X["photo"], "", "", "fossile encart-cp__img", "(max-width: 800px) 86vw, 40vw")}
+  <div class="encart-cp__texte">{surtitre(X["surtitre"][lang], n_sec)}<h2 class="titre-section">{lettres(X["titre"][lang])}</h2>
+    <h3 class="experience__titre">{e(X["nom"][lang])}</h3><p class="experience__format">{e(X["format"][lang])}</p><p>{e(X["texte"][lang])}</p>
+    <ul class="experience__prix">{prix(lignes)}</ul>{tem}
+    <a class="lien-fleche" href="{contact}?objet=cours_prives&amp;seance={quote(X["nom"]["en"])}">{"Ask about dates" if not fr else "Demander des dates"} →</a></div>
+</section>'''
+
+    ng = len(CE.GROUPES)
+    sommaire = " · ".join([f'<a href="#{g["cle"]}">{e(g["titre"][lang])}</a>' for g in CE.GROUPES]
+                          + [f'<a href="#atelier-ouvert">{e(CE.ATELIER_OUVERT["titre"][lang])}</a>', f'<a href="#plein-air">{e(CE.PLEIN_AIR["titre"][lang])}</a>',
+                             f'<a href="#bon-a-savoir">{e(CE.BON_A_SAVOIR["titre"][lang])}</a>', f'<a href="#parlons-en">{e(CE.CONTACT["titre"][lang])}</a>'])
+    temoignages = "".join(f'<blockquote><p>{e(q)}</p><footer>{e(qui)}</footer></blockquote>' for q, qui in CE.TEMOIGNAGES[lang])
+    savoir = "".join(f'<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>' for a, b in CE.BON_A_SAVOIR["items"][lang])
+    Ct = CE.CONTACT
+    details = f'<p>{e(Ct["details"][lang])}</p>' if Ct["details"][lang] else ""
     corps = f'''
-{bandeau(lang, prof, None, "Hotels · concierges · event planners" if not fr else "Hôtels · conciergeries · organisateurs d'événements", K["titre"][lang], [K["pour"][lang], C.COURS["citation"][lang]], figure_photo(prof, "cours/in-the-studio", "Guests painting in the studio" if not fr else "Des participants peignent à l'atelier", "", "fossile", "(max-width: 900px) 80vw, 36vw"), K["titre"][lang], "bandeau--cours-prives")}
-<p class="offre__sommaire">{sommaire} · <a href="#comment">{"How it works" if not fr else "Comment ça marche"}</a></p>
-<p class="offre__avertissement">{ex} {e("Lengths, group sizes and prices on this page are examples, until Lisa sends her summary of categories, experiences and rates." if not fr else "Durées, tailles de groupe et prix de cette page sont des exemples, en attendant la synthèse de Lisa (catégories, expériences, tarifs).")}</p>
-{cats}
-<section class="comment-cp" id="comment" data-strate="{e("How it works" if not fr else "Comment ça marche")}">
-  <div class="comment-cp__tete">{surtitre("For hotels and concierges" if not fr else "Pour les hôtels et conciergeries", len(C.OFFRE_COURS_PRIVES) + 1)}<h2 class="titre-section">{lettres("How it works" if not fr else "Comment ça marche")}</h2></div>
-  <ol class="comment-cp__etapes">{etapes}</ol>
-  <p class="comment-cp__partenaires">{e(C.PARTENAIRES_COURS_PRIVES[lang])}</p>
-  <p class="note">{ex} {e("Steps, response time and what is included: examples to confirm with Lisa." if not fr else "Étapes, délai de réponse et prestations comprises : exemples à confirmer avec Lisa.")}</p>
-  <p>{bouton("Enquire for your guests" if not fr else "Demander pour vos clients", contact + "?objet=cours_prives")}<a class="bouton bouton--ligne aimant" href="https://wa.me/{C.COORD["tel_brut"].lstrip("+")}" target="_blank" rel="noopener"><span>WhatsApp</span></a><a class="bouton bouton--ligne aimant" href="mailto:{C.COORD["courriel_espace"]}"><span>{C.COORD["courriel_espace"]}</span></a></p>
+<section class="bandeau bandeau--cours-prives" data-strate="{e(K["titre"][lang])}">
+  <div class="bandeau__texte">
+    {surtitre(CE.SURTITRE[lang])}
+    <h1 class="bandeau__titre">{lettres(K["titre"][lang])}</h1>
+    <p class="accroche-cp" data-apparait><span>{e(CE.ACCROCHE[lang][0])}</span> <span>{e(CE.ACCROCHE[lang][1])}</span></p>
+    <div class="bandeau__intro" data-apparait>{"".join(f"<p>{e(x)}</p>" for x in CE.INTRO[lang])}</div>
+  </div>
+  <div class="bandeau__image">{figure_photo(prof, "cours/in-the-studio", "Guests painting in the studio" if not fr else "Des participants peignent à l'atelier", "", "fossile", "(max-width: 900px) 80vw, 36vw")}</div>
+</section>
+<p class="offre__sommaire">{sommaire}</p>
+<blockquote class="citation-cp" data-apparait><p>{e(CE.CITATION[lang])}</p></blockquote>
+{groupes}
+{encart(CE.ATELIER_OUVERT, "atelier-ouvert", ng + 1)}
+{encart(CE.PLEIN_AIR, "plein-air", ng + 2)}
+<section class="approche-cp" data-strate="{e(CE.APPROCHE["titre"][lang])}">
+  <div>{surtitre(CE.APPROCHE["titre"][lang], ng + 3)}<h2 class="titre-section">{lettres(CE.APPROCHE["titre"][lang])}</h2>{"".join(f'<p data-apparait>{e(x)}</p>' for x in CE.APPROCHE["texte"][lang])}</div>
+  <div>{surtitre(CE.ARTISTE["titre"][lang], ng + 4)}<h2 class="titre-section">{lettres(CE.ARTISTE["titre"][lang])}</h2>{"".join(f'<p data-apparait>{e(x)}</p>' for x in CE.ARTISTE["texte"][lang])}</div>
+</section>
+<section class="temoignages-cp" data-strate="{"Kind words" if not fr else "Ils en parlent"}">{temoignages}</section>
+<section class="savoir-cp" id="bon-a-savoir" data-strate="{e(CE.BON_A_SAVOIR["titre"][lang])}">
+  {surtitre(CE.BON_A_SAVOIR["titre"][lang], ng + 5)}<dl class="savoir-cp__liste">{savoir}</dl>
+</section>
+<section class="comment-cp" id="parlons-en" data-strate="{e(Ct["titre"][lang])}">
+  <div class="comment-cp__tete">{surtitre(Ct["titre"][lang], ng + 6)}<h2 class="titre-section">{lettres(Ct["titre"][lang])}</h2></div>
+  <p class="comment-cp__partenaires">{e(Ct["intro"][lang])}</p>{details}<p>{e(Ct["rarete"][lang])}</p>
+  <p>{bouton("Send me a few details" if not fr else "Envoyer ma demande", contact + "?objet=cours_prives")}<a class="bouton bouton--ligne aimant" href="https://wa.me/{C.COORD["tel_brut"].lstrip("+")}" target="_blank" rel="noopener"><span>WhatsApp</span></a><a class="bouton bouton--ligne aimant" href="mailto:{C.COORD["courriel_espace"]}"><span>{C.COORD["courriel_espace"]}</span></a></p>
 </section>'''
     corps = avec_carnet(corps, lang, prof, "cours")
     ecrire(chemin, page(lang, "cours_prives", chemin, K["titre"][lang], corps, href_autre(lang, "cours_prives", prof), {}, "page-cours page-cours-prives"))
@@ -1623,7 +1655,6 @@ def page_studio(lang):
     <li>{figure_photo(prof, "atelier/oeuvre-en-cours-pastels-sur-cire", "Pastels worked into wax on a painting in progress" if not fr else "Des pastels travaillés dans la cire, sur une œuvre en cours", "", "fossile", "(max-width: 800px) 46vw, 22vw")}</li>
   </ul>
   {videos_procede(lang)}
-  <p class="note">{e("More to come: Juneau Icefield expedition photographs, Cool Reflections in daylight, close-ups of wax surfaces, process shots and short videos in English with French captions." if not fr else "À venir : photos d'expédition du champ de glace de Juneau, Cool Reflections à la lumière du jour, gros plans de surfaces de cire, images du procédé et courtes vidéos en anglais sous-titrées en français.")}</p>
 </section>'''
     ecrire(chemin, page(lang, "studio", chemin, t["nav"]["studio"], corps, href_autre(lang, "studio", prof), {}, "page-studio"))
 
@@ -1761,7 +1792,8 @@ def grille_prix(lang, cle=None, prof=0):
     """v6 · sur les pages, la fourchette seule (demande de Lisa) ; le détail des logements est dans les formulaires d'inscription."""
     fr = lang == "fr"
     cles = (cle,) if cle else RETRAITES_ORDRE
-    inscr = "".join(bouton(("Register · " if not fr else "S'inscrire · ") + nom_retraite(RETRAITES[k], lang), lien(lang, INSCRIPTION[k], prof), "bouton" if i == 0 else "bouton bouton--ligne") for i, k in enumerate(cles))
+    # v8 · liens d'inscription privés (demande de Lisa) : pas de bouton public « S'inscrire »
+    inscr = "".join(bouton(("Discovery call · " if not fr else "Échange découverte · ") + nom_retraite(RETRAITES[k], lang), lien(lang, "contact", prof) + "?objet=retraite&amp;retraite=" + k, "bouton" if i == 0 else "bouton bouton--ligne") for i, k in enumerate(cles))
     return (f'<div class="prix" id="prix" tabindex="-1"><p class="prix__fourchette">{e(R.LOGEMENT[lang])}</p>'
             f'<p class="prix__reduc">{e(R.REDUCTIONS[lang])}</p><p class="prix__actions">{inscr}</p>'
             f'<p class="note"><a href="{lien(lang, "conditions", prof)}">{e("Payment schedule and cancellation policy" if not fr else "Échéancier de paiement et conditions d'annulation")}</a></p></div>')
@@ -1887,7 +1919,7 @@ def page_retraite(lang, cle):
     <div><dt>{"Dates" if not fr else "Dates"}</dt><dd>{e(L(lang, r["dates"]))}</dd></div>
     <div><dt>{"Place" if not fr else "Lieu"}</dt><dd>{e(L(lang, r["lieu"]))}</dd></div>
     <div><dt>{"Group" if not fr else "Groupe"}</dt><dd>{e(L(lang, r["groupe"]))}</dd></div>
-    <div><dt>{"Price" if not fr else "Tarif"}</dt><dd><strong>{e(L(lang, r["prix"]))}</strong> {e("depending on options indicated on the booking form" if not fr else "selon les options choisies sur le formulaire d'inscription")} · <a href="{lien(lang, INSCRIPTION[cle], prof)}">{e("registration form" if not fr else "formulaire d'inscription")}</a></dd></div>
+    <div><dt>{"Price" if not fr else "Tarif"}</dt><dd><strong>{e(L(lang, r["prix"]))}</strong> {e("depending on options indicated on the booking form" if not fr else "selon les options choisies sur le formulaire d'inscription")}</dd></div>
   </dl>
 </section>
 {milieu}
@@ -1901,7 +1933,7 @@ def page_retraite(lang, cle):
   <div class="reserver__fond" aria-hidden="true">{img_photo(prof, IMAGES_RETRAITE[cle]["reserver"][0], "", "100vw")}</div>
   <h2 class="titre-section">{lettres("Let’s see if we’re a good match" if not fr else "Voyons si nos élans créatifs s'accordent")}</h2>
   <p data-apparait>{e("Book a short, relaxed chat to talk about your needs, your room and whether this retreat is your next creative leap." if not fr else "Réservez un court échange, sans engagement, pour parler de vos envies, de votre chambre et voir si cette retraite est votre prochain élan créatif.")}</p>
-  <p>{bouton("Schedule a discovery call" if not fr else "Réserver un échange découverte", lien(lang, "contact", prof) + "?objet=retraite&amp;retraite=" + cle)}{bouton("Register" if not fr else "S'inscrire", lien(lang, INSCRIPTION[cle], prof), "bouton bouton--ligne")}<a class="bouton bouton--ligne aimant" href="https://wa.me/{C.COORD["tel_brut"].lstrip("+")}" target="_blank" rel="noopener"><span>WhatsApp</span></a><a class="bouton bouton--ligne aimant" href="mailto:{C.COORD["courriel_espace"]}"><span>{C.COORD["courriel_espace"]}</span></a></p>
+  <p>{bouton("Schedule a discovery call" if not fr else "Réserver un échange découverte", lien(lang, "contact", prof) + "?objet=retraite&amp;retraite=" + cle)}<a class="bouton bouton--ligne aimant" href="https://wa.me/{C.COORD["tel_brut"].lstrip("+")}" target="_blank" rel="noopener"><span>WhatsApp</span></a><a class="bouton bouton--ligne aimant" href="mailto:{C.COORD["courriel_espace"]}"><span>{C.COORD["courriel_espace"]}</span></a></p>
 </section>'''
     ecrire(chemin, page(lang, cle, chemin, nom_retraite(r, lang), corps, href_autre(lang, cle, prof), {"retraite": cle}, "page-retraite page-retraite--" + cle))
 
@@ -1925,106 +1957,56 @@ def page_retraites(lang):
     ecrire(chemin, page(lang, "retraites", chemin, t["nav"]["retraites"], corps, href_autre(lang, "retraites", prof), {}, "page-retraites"))
 
 
-# ================================================================ boutique (deux comptoirs, deux comptes de paiement)
-# Petites encaustiques récentes relevées dans l'index public d'Artwork Archive (prix publics) ; photos à venir.
-AA_RECENTES = [
-    {"id": "aa-where-the-mountains-breathe", "titre": "Where the Mountains Breathe", "annee": "2025", "technique": {"en": "Encaustic on paper, black archival mat and frame", "fr": "Encaustique sur papier, passe-partout et cadre noirs d'archive"}, "dims": "34 × 25.5 cm", "prix": 145},
-    {"id": "aa-light-across-the-thaw", "titre": "Light Across the Thaw", "annee": None, "technique": {"en": "Encaustics on board", "fr": "Encaustique sur panneau"}, "dims": "30 × 30 × 3.5 cm", "prix": 240},
-    {"id": "aa-blissful-light", "titre": "Blissful Light", "annee": "2024", "technique": {"en": "Encaustics on board", "fr": "Encaustique sur panneau"}, "dims": "20 × 19.5 cm", "prix": 200},
-    {"id": "aa-doucement-entrelaces", "titre": "Doucement Entrelacés", "annee": "2024", "technique": {"en": "Encaustic on paper, white archival mat and frame", "fr": "Encaustique sur papier, passe-partout et cadre blancs d'archive"}, "dims": "30 × 25.5 cm", "prix": 80},
-    {"id": "aa-the-silence-of-thawing-waters", "titre": "The Silence of Thawing Waters", "annee": None, "technique": {"en": "Encaustic and inks on paper, black archival mat and frame", "fr": "Encaustique et encres sur papier, passe-partout et cadre noirs d'archive"}, "dims": "25.5 × 34 cm", "prix": None},
-]
+# ================================================================ boutique (un seul vendeur : SAS Atelier Truffle, un seul compte Stripe)
+# v8 · produits de l'export Wix Stores de Lisa (outils/boutique_wix.py) ; sur le site final, ils viennent de Wix Stores.
+def libelle_variante(txt, lang):
+    # « 42cm x 59cm, 16.5inches x 23.4inches - White » devient « 42 × 59 cm (16.5 × 23.4 in) · White »
+    m = re.match(r"\s*([\d.]+)cm x ([\d.]+)cm, ([\d.]+)inches x ([\d.]+)inches(?: - (.+))?", txt)
+    if not m:
+        return txt
+    a, b_, c, d, reste = m.groups()
+    v = (lambda x: x.replace(".", ",")) if lang == "fr" else (lambda x: x)
+    return f"{a} × {b_} cm ({v(c)} × {v(d)} in)" + (f" · {reste}" if reste else "")
 
 
-# v5 · tirages imprimés et expédiés par creativehub (theprintspace) : formats, papiers et prix d'EXEMPLE.
-# La référence (SKU) est la clé de la connexion : la même dans Wix et dans creativehub (voir connecteurs/).
-CH_FORMATS = [("A4", {"en": "A4 · 21 × 29.7 cm", "fr": "A4 · 21 × 29,7 cm"}, 95),
-              ("A3", {"en": "A3 · 29.7 × 42 cm", "fr": "A3 · 29,7 × 42 cm"}, 145),
-              ("A2", {"en": "A2 · 42 × 59.4 cm", "fr": "A2 · 42 × 59,4 cm"}, 245)]
-CH_PAPIERS = [("HPR", "Hahnemühle Photo Rag 308 gsm", 0, "Photo Rag"), ("GE", "Hahnemühle German Etching 310 gsm", 10, "German Etching")]
-
-
-def sku_tirage(oid, fmt, pap):
-    return f"LC-{oid}-{fmt}-{pap}".upper()
-
-
-def variantes_tirage(lang, oid, tt):
-    opts = []
-    for f_code, f_lib, f_prix in CH_FORMATS:
-        for p_code, p_lib, p_sup, p_court in CH_PAPIERS:
-            px = f_prix + p_sup
-            opts.append({"sku": sku_tirage(oid, f_code, p_code), "lib": f"{f_lib[lang]} · {p_lib}", "court": f"{f_code} · {p_court}", "prix": px})
-    return opts
-
-
-def produit_oeuvre(lang, prof, oid, genre):
-    t = C.T[lang]
+def produit_wix(lang, p, genre):
+    # carte produit à partir des données Wix Stores (nom, description, prix, variantes, image)
     fr = lang == "fr"
-    o = OEUVRES[oid]
-    tt = titre(o, lang)
-    prix = o["prix"][0] if o.get("prix") else None
+    media, w, h = p["image"]
+    ss = ", ".join(f"{BW.url_wix(media, x)} {x}w" for x in (400, 800, 1200))
+    if w >= h:
+        w2, h2 = 800, round(800 * h / w)
+    else:
+        w2, h2 = round(800 * w / h), 800
+    img = (f'<img src="{BW.url_wix(media, 800)}" srcset="{ss}" sizes="(max-width: 700px) 86vw, 26vw" width="{w2}" height="{h2}" '
+           f'loading="lazy" decoding="async" alt="{e(p["nom"])}">')
     variantes = ""
     if genre == "tirage":
-        detail = (o["edition"] or {}).get(lang) or ""
-        opts = variantes_tirage(lang, oid, tt)
-        prix = prix or opts[0]["prix"]
+        opts = [{"sku": sku, "lib": libelle_variante(lib, lang), "prix": p["prix"] + sup} for lib, sku, sup in p["variantes"]]
+        texte = [BW.DESCRIPTION_TIRAGE[lang]]
         prix_aff = ("from " if not fr else "à partir de ") + prix_txt(min(x["prix"] for x in opts), lang)
-        bouton_txt = "Add to basket" if not fr else "Ajouter au panier"
-        options = "".join(f'<option value="{x["sku"]}" data-prix="{x["prix"]}" data-lib="{e(x["lib"])}">{e(x["court"])} · {e(prix_txt(x["prix"], lang))}</option>' for x in opts)
-        variantes = (f'<label class="produit__variante"><span class="vh">{"Size and paper" if not fr else "Format et papier"}</span>'
-                     f'<select data-variante data-titre="{e(tt)}" data-oid="{oid}">{options}</select></label>'
-                     f'<p class="produit__ch">{"Printed and shipped by creativehub" if not fr else "Imprimé et expédié par creativehub"} <span class="exemple">{"example prices" if not fr else "prix d'exemple"}</span></p>')
+        options = "".join(f'<option value="{x["sku"]}" data-prix="{x["prix"]}" data-lib="{e(x["lib"])}">{e(x["lib"])} · {e(prix_txt(x["prix"], lang))}</option>' for x in opts)
+        variantes = (f'<label class="produit__variante"><span class="vh">{"Size" if not fr else "Format"}</span>'
+                     f'<select data-variante data-titre="{e(p["nom"])}">{options}</select></label>')
+        v0 = opts[0]
+        donnees = {"id": v0["sku"], "sku": v0["sku"], "comptoir": "atelier", "genre": genre, "titre": f'{p["nom"]} · {v0["lib"]}', "prix": v0["prix"],
+                   "image": BW.url_wix(media, 200), "fournisseur": "creativehub"}
+        serie = "Limited edition print" if not fr else "Tirage en édition limitée"
     else:
-        detail = technique_txt(o, lang) or ""
-        prix_aff = prix_txt(prix, lang) if prix else (t["prix_demande"] if o.get("sur_demande") else t["prix_a_venir"])
-        bouton_txt = ("Add to basket" if not fr else "Ajouter au panier") if prix else ("Reserve" if not fr else "Réserver")
-    dims = dims_txt(o, lang)
-    donnees = {"id": oid, "comptoir": "atelier", "genre": genre, "titre": tt, "prix": prix, "image": f"img/oeuvres/{oid}-640.webp"}
-    if genre == "tirage":
-        v0 = variantes_tirage(lang, oid, tt)[0]
-        donnees.update({"id": v0["sku"], "sku": v0["sku"], "titre": f'{tt} · {v0["lib"]}', "prix": v0["prix"], "fournisseur": "creativehub"})
+        texte = p["description"] + [BW.CERTIFICAT_ORIGINAL[lang]]
+        prix_aff = prix_txt(p["prix"], lang)
+        donnees = {"id": p["id"], "comptoir": "atelier", "genre": genre, "titre": p["nom"], "prix": p["prix"], "image": BW.url_wix(media, 200)}
+        serie = "Original" if not fr else "Œuvre originale"
     donnees = json.dumps(donnees, ensure_ascii=False)
-    serie = SERIES[o["series"][0]]["titre"][lang] if o["series"][0] in SERIES else ""
     return f'''<li class="produit produit--{genre}" data-genre="{genre}">
-  <div class="produit__visuel">{bouton_oeuvre(prof, oid, lang, o["series"][0], "(max-width: 700px) 44vw, 18vw", "produit__toile")}</div>
+  <div class="produit__visuel produit__visuel--wix">{img}</div>
   <div class="produit__texte">
     <p class="produit__serie">{e(serie)}</p>
-    <h3 class="produit__titre{" cartel__titre--vide" if not o["titre"] else ""}">{e(tt)}</h3>
-    <p class="produit__detail">{e(detail)}{(" · " + e(dims)) if dims else ""}</p>
-    <p class="produit__prix{"" if prix else " produit__prix--a-venir"}">{e(prix_aff)}</p>
+    <h3 class="produit__titre">{e(p["nom"])}</h3>
+    <div class="produit__detail">{"".join(f"<p>{e(x)}</p>" for x in texte)}</div>
+    <p class="produit__prix">{e(prix_aff)}</p>
     {variantes}
-    <button class="produit__ajouter" type="button" data-ajouter='{e(donnees)}'><span>{e(bouton_txt)}</span></button>
-  </div>
-</li>'''
-
-
-def produit_aa(lang, x):
-    fr = lang == "fr"
-    detail = x["technique"][lang] + " · " + (x["dims"].replace(".", ",") if fr else x["dims"]) + (" · " + x["annee"] if x["annee"] else "")
-    prix_aff = prix_txt(x["prix"], lang) if x["prix"] else C.T[lang]["prix_a_venir"]
-    donnees = json.dumps({"id": x["id"], "comptoir": "atelier", "genre": "recent", "titre": x["titre"], "prix": x["prix"], "image": "img/textures/cire-relief.webp"}, ensure_ascii=False)
-    return f'''<li class="produit produit--recent produit--aa" data-genre="recent">
-  <div class="produit__visuel produit__visuel--attente"><span>{e("Photo to come from Artwork Archive" if not fr else "Photo à venir d'Artwork Archive")}</span></div>
-  <div class="produit__texte">
-    <p class="produit__serie">{e("Encaustic · Artwork Archive" if not fr else "Encaustique · Artwork Archive")}</p>
-    <h3 class="produit__titre">{e(x["titre"])}</h3>
-    <p class="produit__detail">{e(detail)}</p>
-    <p class="produit__prix">{e(prix_aff)}</p>
-    <button class="produit__ajouter" type="button" data-ajouter='{e(donnees)}'><span>{e(("Add to basket" if not fr else "Ajouter au panier") if x["prix"] else ("Reserve" if not fr else "Réserver"))}</span></button>
-  </div>
-</li>'''
-
-
-def produit_espace(lang, prof, cle, titre_p, texte, photo, prix, prix_aff, bouton_txt, lien_detail=None, genre="service"):
-    donnees = json.dumps({"id": cle, "comptoir": "espace", "genre": genre, "titre": titre_p, "prix": prix, "image": "img/photos/" + photo.replace("/", "-") + "-800.webp"}, ensure_ascii=False)
-    plus = f'<a class="lien-simple" href="{lien_detail}">{e("Details" if lang == "en" else "Détails")} →</a>' if lien_detail else ""
-    return f'''<li class="produit produit--espace" data-genre="{genre}">
-  <div class="produit__visuel produit__visuel--photo">{img_photo(prof, photo, "", "(max-width: 700px) 86vw, 26vw")}</div>
-  <div class="produit__texte">
-    <h3 class="produit__titre">{e(titre_p)}</h3>
-    <p class="produit__detail">{e(texte)}</p>
-    <p class="produit__prix">{e(prix_aff)}</p>
-    <p class="produit__actions"><button class="produit__ajouter" type="button" data-ajouter='{e(donnees)}'><span>{e(bouton_txt)}</span></button>{plus}</p>
+    <button class="produit__ajouter" type="button" data-ajouter='{e(donnees)}'><span>{e("Add to basket" if not fr else "Ajouter au panier")}</span></button>
   </div>
 </li>'''
 
@@ -2037,18 +2019,9 @@ def page_boutique(lang):
     fr = lang == "fr"
     chemin = fichier(lang, "boutique")
     prof = prof_de(chemin)
-    dispo = lambda oid: OEUVRES[oid]["statut"] not in ("vendu", "en-cours", "non-disponible", "en-pret")
-    recentes = [oid for oid in LISTES[LEAD] if dispo(oid) and not OEUVRES[oid]["edition"]]
-    tirages = list(dict.fromkeys(oid for sid in ORDRE + ["hors-serie"] for oid in LISTES.get(sid, []) if OEUVRES[oid]["edition"] and dispo(oid)))
-    archive = [oid for sid in ARCHIVE if sid != "commissions" for oid in LISTES[sid] if not OEUVRES[oid]["edition"] and dispo(oid) and OEUVRES[oid]["series"][0] == sid]
-    n_tout = len(AA_RECENTES) + len(recentes) + len(tirages) + len(archive)
+    n_or, n_ti = len(BW.ORIGINAUX), len(BW.TIRAGES)
     series_ed = "".join(f'''<li class="edition-serie edition-serie--boutique"><span class="edition-serie__bloc{" edition-serie__bloc--vide" if not x["image"] else ""}">{img_oeuvre(prof, x["image"], lang, "(max-width: 700px) 40vw, 14vw") if x["image"] else ""}</span>
-  <span class="edition-serie__titre">{e(x["titre"][lang])}</span><span class="note">{e("Blocks, years and prices to come" if not fr else "Blocs, années et prix à venir")}</span></li>''' for x in E["series"])
-    co = C.AGENDA[0]
-    prix_co = int(co["prix"])
-    espace_items = [produit_espace(lang, prof, "co-creating", co["titre"], L(lang, co["texte"]), "cours/atelier-libre-pastel", prix_co, prix_txt(prix_co, lang), "Add to basket" if not fr else "Ajouter au panier", lien(lang, "espace", prof))]
-    espace_items += [produit_espace(lang, prof, k, RETRAITES[k]["titre"] + " · " + L(lang, RETRAITES[k]["dates"]), L(lang, RETRAITES[k]["accroche"]), RETRAITES[k]["photo_carte"], None,
-                                    L(lang, RETRAITES[k]["prix"]) + (" per person" if not fr else " par personne"), "Request a place" if not fr else "Demander une place", lien(lang, k, prof), "retraite") for k in RETRAITES_ORDRE]
+  <span class="edition-serie__titre">{e(x["titre"][lang])}</span></li>''' for x in E["series"])
 
     def bouton_filtre(cle, libelle, n, actif=False):
         return f'<button type="button" class="filtre" aria-pressed="{"true" if actif else "false"}" data-filtre="{cle}">{e(libelle)} <small>{n}</small></button>'
@@ -2057,8 +2030,8 @@ def page_boutique(lang):
   <div class="bandeau__texte">
     {surtitre("Lisa Cirenza Fine Art · " + c["vendeur"][lang])}
     <h1 class="bandeau__titre">{lettres(t["nav"]["boutique"])}</h1>
-    <div class="bandeau__intro" data-apparait><p>{e("Commissions, original works with their prices, collectors' editions and prints, by Lisa Cirenza, sold by Espace Créa-Tea-Vité (SAS Atelier Truffle). One basket, one card payment." if not fr else "Commandes, œuvres originales avec leur prix, éditions de collection et tirages de Lisa Cirenza, vendus par l'Espace Créa-Tea-Vité (SAS Atelier Truffle). Un seul panier, un seul paiement par carte.")}</p></div>
-    <p class="comptoirs__onglets" data-apparait><a class="bouton aimant bouton--atelier" href="#commandes"><span>{e("Commissions" if not fr else "Commandes")}</span></a><a class="bouton bouton--ligne aimant" href="#atelier"><span>{e("Available works" if not fr else "Œuvres disponibles")}</span></a><a class="bouton bouton--ligne aimant" href="#editions"><span>{e(t["nav"]["editions"])}</span></a></p>
+    <div class="bandeau__intro" data-apparait><p>{e("Commissions, original works, limited edition prints and lucite blocks by Lisa Cirenza, sold by Espace Créa-Tea-Vité (SAS Atelier Truffle). One basket, one card payment." if not fr else "Commandes, œuvres originales, tirages en édition limitée et blocs en lucite de Lisa Cirenza, vendus par l'Espace Créa-Tea-Vité (SAS Atelier Truffle). Un seul panier, un seul paiement par carte.")}</p></div>
+    <p class="comptoirs__onglets" data-apparait><a class="bouton aimant bouton--atelier" href="#commandes"><span>{e("Commissions" if not fr else "Commandes")}</span></a><a class="bouton bouton--ligne aimant" href="#atelier"><span>{e("Originals and prints" if not fr else "Originaux et tirages")}</span></a><a class="bouton bouton--ligne aimant" href="#editions"><span>{e(t["nav"]["editions"])}</span></a></p>
   </div>
   <div class="bandeau__image bandeau__image--duo">
     <span class="duo duo--atelier">{bouton_oeuvre(prof, "recente-09", lang, LEAD, "(max-width: 900px) 44vw, 20vw")}</span>
@@ -2070,34 +2043,29 @@ def page_boutique(lang):
   <div class="commandes__texte">
     {surtitre(("Commissions · " if not fr else "Commandes · ") + t["univers"]["atelier_long"], 1)}
     <h2 class="titre-section">{lettres("Commissions" if not fr else "Commandes")}</h2>
-    <p class="a-venir" data-apparait>{e("Lisa's text to come: how commissions are priced, how she loves to work with a client, from the first conversation to the finished piece." if not fr else "Texte de Lisa à venir : le prix d'une commande, sa façon de travailler avec chaque client, de la première conversation à l'œuvre terminée.")}</p>
     <p data-apparait>{bouton("Discuss a commission" if not fr else "Parler d'une commande", lien(lang, "contact", prof) + "?objet=commande")}<a class="bouton bouton--ligne aimant" href="{lien_salle(lang, "commissions", prof)}"><span>{e("Past commissions in the Portfolio" if not fr else "Commandes passées dans le Portfolio")}</span></a></p>
   </div>
-  <div class="commandes__photos">{"".join(f'<span class="commandes__photo">{bouton_oeuvre(prof, oid, lang, "commissions", "(max-width: 700px) 44vw, 16vw")}</span>' for oid in ("b-family-commission", "ski-chalet-commission", "b-if-commission"))}
-    <p class="note">{e("Lisa's photos to come. Meanwhile: three commissions from the Portfolio." if not fr else "Photos de Lisa à venir. En attendant : trois commandes du Portfolio.")}</p></div>
+  <div class="commandes__photos">{"".join(f'<span class="commandes__photo">{bouton_oeuvre(prof, oid, lang, "commissions", "(max-width: 700px) 44vw, 16vw")}</span>' for oid in ("b-family-commission", "ski-chalet-commission", "b-if-commission"))}</div>
 </section>
 
-<section class="comptoir comptoir--atelier" id="atelier" tabindex="-1" data-strate="{e(B["atelier_titre"][lang])}">
+<section class="comptoir comptoir--atelier" id="atelier" tabindex="-1" data-strate="{e("Originals and prints" if not fr else "Originaux et tirages")}">
   <div class="comptoir__tete">
     {surtitre(t["univers"]["atelier_long"] + " · " + c["vendeur"][lang], 2)}
-    <h2 class="titre-section">{lettres(B["atelier_titre"][lang])}</h2>
-    <p data-apparait>{e("Recent work and small encaustics with their prices from Artwork Archive; prints printed on demand by creativehub; earlier originals from the Archive." if not fr else "Œuvres récentes et petites encaustiques avec leurs prix d'Artwork Archive ; tirages imprimés à la demande par creativehub ; originaux plus anciens de l'Archive.")}</p>
-    <div class="filtres" role="group" aria-label="{e("Filter the atelier counter" if not fr else "Filtrer le comptoir de l'atelier")}" data-filtres>
-      {bouton_filtre("tout", "Everything" if not fr else "Tout", n_tout, True)}{bouton_filtre("recent", SERIES[LEAD]["titre"][lang], len(AA_RECENTES) + len(recentes))}{bouton_filtre("tirage", "Prints · creativehub" if not fr else "Tirages · creativehub", len(tirages))}{bouton_filtre("archive", t["nav"]["archive"], len(archive))}
+    <h2 class="titre-section">{lettres("Originals and prints" if not fr else "Originaux et tirages")}</h2>
+    <div class="filtres" role="group" aria-label="{e("Filter the works" if not fr else "Filtrer les œuvres")}" data-filtres>
+      {bouton_filtre("tout", "Everything" if not fr else "Tout", n_or + n_ti, True)}{bouton_filtre("original", "Originals" if not fr else "Originaux", n_or)}{bouton_filtre("tirage", "Prints" if not fr else "Tirages", n_ti)}
     </div>
   </div>
-  <ul class="produits" data-produits>{"".join(produit_aa(lang, x) for x in AA_RECENTES)}{"".join(produit_oeuvre(lang, prof, oid, "recent") for oid in recentes)}{"".join(produit_oeuvre(lang, prof, oid, "tirage") for oid in tirages)}{"".join(produit_oeuvre(lang, prof, oid, "archive") for oid in archive)}</ul>
-  <p class="note comptoir__note">{e("Every available work shows its price from Artwork Archive. Prices shown here come from Lisa's public profile (11 November 2026); \"price to come\" marks works whose price is not public yet. Prints: choose the size and paper; each choice has its own reference, printed and shipped by creativehub (example prices until creativehub access is set up)." if not fr else "Chaque œuvre disponible affiche son prix d'Artwork Archive. Les prix affichés ici viennent du profil public de Lisa (11 novembre 2026) ; « prix à venir » signale les œuvres dont le prix n'est pas encore public. Tirages : choisissez le format et le papier ; chaque choix a sa référence, imprimée et expédiée par creativehub (prix d'exemple en attendant l'accès à creativehub).")}</p>
+  <ul class="produits" data-produits>{"".join(produit_wix(lang, x, "original") for x in BW.ORIGINAUX)}{"".join(produit_wix(lang, x, "tirage") for x in BW.TIRAGES)}</ul>
 </section>
 
 <section class="comptoir comptoir--editions" id="editions" tabindex="-1" data-strate="{e(E["titre"][lang])}">
   <div class="comptoir__tete">
-    {surtitre(t["univers"]["atelier_long"] + " · " + ("archive line" if not fr else "ligne d'archive"), 3)}
+    {surtitre(t["univers"]["atelier_long"] + " · " + ("gifts" if not fr else "cadeaux"), 3)}
     <h2 class="titre-section">{lettres(E["titre"][lang])}</h2>
-    <div><p data-apparait>{e(E["texte"][lang])}</p><p class="note" data-apparait>{e(E["datation"][lang])} {e(E["note"][lang])}</p></div>
+    <div><p data-apparait>{e(E["texte"][lang])}</p><p class="note" data-apparait>{e(E["datation"][lang])}</p></div>
   </div>
   <ul class="editions-accueil__series editions-boutique">{series_ed}</ul>
-  <p class="note comptoir__note">{e(E["a_venir"][lang])}</p>
 </section>
 
 <section class="livraison" data-strate="{e("Delivery" if not fr else "Livraison")}">
@@ -2109,9 +2077,9 @@ def page_boutique(lang):
     <p data-apparait>{e(B["livraison"][lang])}</p>
     <p data-apparait>{e(B["retrait"][lang])}</p>
     <dl class="livraison__comptes">
-      <div class="livraison__compte livraison__compte--espace"><dt>{e("One payment account" if not fr else "Un seul compte de paiement")}</dt><dd>{e("Stripe · SAS Atelier Truffle · SIRET " if not fr else "Stripe · SAS Atelier Truffle · SIRET ")}{e(c["siret_espace"])}</dd></div>
+      <div class="livraison__compte livraison__compte--espace"><dt>{e("One payment account" if not fr else "Un seul compte de paiement")}</dt><dd>{e("Stripe · SAS Atelier Truffle · SIRET ")}{e(c["siret_espace"])}</dd></div>
     </dl>
-    <p class="note">{e(B["simulation"][lang])} {e("On the live site, works, prices and sales are entered once in Artwork Archive." if not fr else "Sur le site en ligne, œuvres, prix et ventes se saisissent une seule fois dans Artwork Archive.")}</p>
+    <p><a class="lien-fleche" href="{lien(lang, "cgv", prof)}">{e("Terms of sale" if not fr else "Conditions générales de vente")} →</a></p>
   </div>
 </section>'''
     ecrire(chemin, page(lang, "boutique", chemin, t["nav"]["boutique"], corps, href_autre(lang, "boutique", prof), {"boutique": True}, "page-boutique"))
@@ -2126,7 +2094,8 @@ def panier_html(lang, prof):
       <ul class="panier__liste" data-liste="{cle}"></ul>
       <p class="panier__vide">{e("Nothing here yet." if not fr else "Rien pour l'instant.")}</p>
       <p class="panier__total"><span>{e("Total")}</span><strong data-total="{cle}">—</strong></p>
-      <button class="bouton panier__payer" type="button" data-payer="{cle}"><span>{e("Pay with Stripe" if not fr else "Payer avec Stripe")}</span></button>
+      <div class="panier__cgv champ--case"><label><input type="checkbox" data-cgv> <span>{e("I have read and accept the " if not fr else "J'ai lu et j'accepte les ")}<a href="{lien(lang, "cgv", prof)}">{e("terms of sale" if not fr else "conditions générales de vente")}</a></span></label><p class="champ__erreur" aria-live="polite"></p></div>
+      <button class="bouton panier__payer" type="button" data-payer="{cle}"><span>{e("Order with obligation to pay" if not fr else "Commander avec obligation de paiement")}</span></button>
       <p class="panier__recu" data-recu="{cle}" hidden tabindex="-1"></p>
     </section>'''
     return f'''<div class="panier" id="panier" hidden role="dialog" aria-modal="true" aria-labelledby="panier-titre">
@@ -2135,10 +2104,9 @@ def panier_html(lang, prof):
     <div class="panier__tete"><h2 id="panier-titre">{e("Your basket" if not fr else "Votre panier")}</h2><button class="panier__fermer" type="button" data-panier-fermer aria-label="{e(t["fermer"])}">×</button></div>
     <p class="panier__explication">{e("One basket, one payment, to Espace Créa-Tea-Vité (SAS Atelier Truffle)." if not fr else "Un seul panier, un seul paiement, à l'Espace Créa-Tea-Vité (SAS Atelier Truffle).")}</p>
     {compartiment("atelier", "Lisa Cirenza · Espace Créa-Tea-Vité", C.COORD["forme_espace"][lang], "Stripe")}
-    <p class="note panier__note">{e(C.BOUTIQUE["simulation"][lang])}</p>
   </div>
 </div>
-<div class="panier-texte" hidden data-textes-panier='{e(json.dumps({"retirer": "Remove" if not fr else "Retirer", "sur_demande": t["prix_demande"], "a_completer": "Price to be completed" if not fr else "Prix à compléter", "demande": "Send the request" if not fr else "Envoyer la demande", "payer": "Pay with Stripe" if not fr else "Payer avec Stripe", "recu_paye": "Payment simulated for {n}. On the live site, Stripe would charge this account.", "recu_demande": "Request ready for {n}: Lisa will reply with price and availability.", "plus_a_completer": " + items at a price to be completed", "ajoute": "Added to the {n} basket", "fr": fr} if not fr else {"retirer": "Retirer", "sur_demande": t["prix_demande"], "a_completer": "Prix à compléter", "demande": "Envoyer la demande", "payer": "Payer avec Stripe", "recu_paye": "Paiement simulé pour {n}. Sur le site en ligne, Stripe encaisserait sur ce compte.", "recu_demande": "Demande prête pour {n} : Lisa répondra avec le prix et la disponibilité.", "plus_a_completer": " + articles au prix à compléter", "ajoute": "Ajouté au panier {n}", "fr": fr}, ensure_ascii=False))}'></div>'''
+<div class="panier-texte" hidden data-textes-panier='{e(json.dumps({"retirer": "Remove" if not fr else "Retirer", "sur_demande": t["prix_demande"], "a_completer": "Price to be completed" if not fr else "Prix à compléter", "demande": "Send the request" if not fr else "Envoyer la demande", "payer": "Order with obligation to pay", "cgv": "Please accept the terms of sale.", "recu_paye": "Test order for {n}: on the live site, Stripe takes the payment and you receive the confirmation email.", "recu_demande": "Request ready for {n}: Lisa will reply with price and availability.", "plus_a_completer": " + items at a price to be completed", "ajoute": "Added to the {n} basket", "fr": fr} if not fr else {"retirer": "Retirer", "sur_demande": t["prix_demande"], "a_completer": "Prix à compléter", "demande": "Envoyer la demande", "payer": "Commander avec obligation de paiement", "cgv": "Merci d'accepter les conditions générales de vente.", "recu_paye": "Commande test pour {n} : sur le site en ligne, Stripe encaisse le paiement et vous recevez le courriel de confirmation.", "recu_demande": "Demande prête pour {n} : Lisa répondra avec le prix et la disponibilité.", "plus_a_completer": " + articles au prix à compléter", "ajoute": "Ajouté au panier {n}", "fr": fr}, ensure_ascii=False))}'></div>'''
 
 
 # ================================================================ contact
@@ -2159,12 +2127,14 @@ def page_contact(lang):
 
     def ent(nom, label, typ="text", attrs=""):
         return f'<div class="champ"><label for="f-{nom}">{e(label)} <small>({"optional" if not fr else "facultatif"})</small></label><input id="f-{nom}" name="{nom}" type="{typ}"{attrs}></div>'
-    seances = [("", "—")] + [(a["en"], a[lang]) for a, b, ph in C.COURS["ateliers"]] + [(a["en"], a[lang]) for a, b in C.COURS["equipes"]] + [("To define together", "To define together" if not fr else "À définir ensemble")]
+    seances = ([("", "—")] + [(x["titre"]["en"], x["titre"][lang]) for g in CE.GROUPES for x in g["experiences"]]
+               + [(X["nom"]["en"], X["nom"][lang]) for X in (CE.ATELIER_OUVERT, CE.PLEIN_AIR)] + [("To define together", "To define together" if not fr else "À définir ensemble")])
     bloc_retraite = (f'<div class="formulaire__deux">{ent("personnes", "Number of people" if not fr else "Nombre de personnes", "number", " min=\"1\" max=\"10\" inputmode=\"numeric\"")}</div>'
                      f'{sel("appel", "Best time for a discovery call (French time)" if not fr else "Moment préféré pour l'échange découverte (heure française)", [("", "—"), ("Morning", "Morning" if not fr else "Matin"), ("Afternoon", "Afternoon" if not fr else "Après-midi"), ("Evening", "Evening" if not fr else "Soir")])}')
     bloc_cours = (f'<div class="formulaire__deux">{sel("organisation", "You are" if not fr else "Vous êtes", [("Individual", "An individual" if not fr else "Un particulier"), ("Family", "A family" if not fr else "Une famille"), ("Group", "A group" if not fr else "Un groupe"), ("Team", "A team" if not fr else "Une équipe"), ("Event planner", "An event planner" if not fr else "Un organisateur d'événements")])}{ent("etablissement", "Company or organisation" if not fr else "Société ou organisme", "text", " autocomplete=\"organization\"")}</div>'
                   f'<div class="formulaire__deux">{ent("date_souhaitee", "Preferred date" if not fr else "Date souhaitée", "date")}{ent("groupe", "Group size" if not fr else "Taille du groupe", "number", " min=\"1\" max=\"40\" inputmode=\"numeric\"")}</div>'
-                  f'<div class="formulaire__deux">{sel("seance", "Session" if not fr else "Séance", seances)}{ent("budget", "Budget per person or per group" if not fr else "Budget par personne ou par groupe")}</div>')
+                  f'<div class="formulaire__deux">{sel("seance", "Session" if not fr else "Séance", seances)}{ent("budget", "Budget per person or per group" if not fr else "Budget par personne ou par groupe")}</div>'
+                  f'{cases_atelier(lang, prof)}')
     bloc_evenement = (f'<div class="formulaire__deux">{sel("type_evenement", "Type of event" if not fr else "Type d'événement", [("Private hire", "Private hire of the Espace" if not fr else "Privatisation de l'Espace"), ("Aperitif in the gallery", "Aperitif in the gallery" if not fr else "Apéritif dans la galerie"), ("Team workshop", "Team workshop" if not fr else "Atelier d'équipe"), ("Other", "Other" if not fr else "Autre")])}{ent("date_evenement", "Preferred date" if not fr else "Date souhaitée", "date")}</div>'
                       f'{ent("invites", "Number of guests" if not fr else "Nombre d'invités", "number", " min=\"1\" max=\"80\" inputmode=\"numeric\"")}')
     opts = "".join(f'<option value="{oid}">{e(titre(OEUVRES[oid], lang))}{"" if OEUVRES[oid]["titre"] else " (" + oid + ")"}</option>' for sid in ORDRE for oid in LISTES[sid]) + f'<option value="where-do-i-begin">Where Do I Begin?</option>'
@@ -2193,7 +2163,6 @@ def page_contact(lang):
       {champ("message", "Message", "textarea")}
       <div class="champ champ--case"><label><input type="checkbox" name="accord" required> <span>{e("I agree that Lisa Cirenza may use these details to reply to me." if lang == "en" else "J'accepte que Lisa Cirenza utilise ces informations pour me répondre.")}</span></label><p class="champ__erreur" aria-live="polite"></p></div>
       <p class="formulaire__erreurs" hidden role="alert">{e("Please check the highlighted fields." if lang == "en" else "Vérifiez les champs signalés.")}</p>
-      <p class="note">{e("Mock-up: this form sends nothing. It prepares an email for you to send." if lang == "en" else "Maquette : ce formulaire n'envoie rien. Il prépare un courriel que vous envoyez vous-même.")}</p>
       <button class="bouton aimant" type="submit"><span>{e("Prepare my message" if lang == "en" else "Préparer mon message")}</span></button>
     </form>
     <div class="formulaire__merci" hidden tabindex="-1"><h2>{e("Your message is ready" if lang == "en" else "Votre message est prêt")}</h2><p>{e("Nothing has been sent. Open your email app to send it:" if lang == "en" else "Rien n'a été envoyé. Ouvrez votre messagerie pour l'envoyer :")}</p><p><a class="bouton aimant" data-mailto href="mailto:{c["courriel"]}"><span>{e("Open my email" if lang == "en" else "Ouvrir ma messagerie")}</span></a></p></div>
@@ -2355,8 +2324,8 @@ def videos_procede(lang):
             f'<p class="note">{e("The three videos already online on cirenza.com (Processes page), hosted by Wix. They load only when you play them." if not fr else "Les trois vidéos déjà en ligne sur cirenza.com (page Processes), hébergées par Wix. Elles ne se chargent que si vous les lancez.")}</p></div>')
 
 
-ENTITE_ESPACE = {"en": "Espace Créa-Tea-Vité · SAS Atelier Truffle · SIRET 989 397 146 00014 · VAT-registered (VAT number to come) · 27 Passage du Mont Blanc, 74220 La Clusaz, France · atelier@cirenza.com",
-                 "fr": "Espace Créa-Tea-Vité · SAS Atelier Truffle · SIRET 989 397 146 00014 · assujettie à la TVA (numéro de TVA à venir) · 27 Passage du Mont Blanc, 74220 La Clusaz, France · atelier@cirenza.com"}
+ENTITE_ESPACE = {"en": "Espace Créa-Tea-Vité · SAS Atelier Truffle · SIRET 989 397 146 00014 · VAT FR83 989 397 146 · 27 Passage du Mont Blanc, 74220 La Clusaz, France · atelier@cirenza.com",
+                 "fr": "Espace Créa-Tea-Vité · SAS Atelier Truffle · SIRET 989 397 146 00014 · TVA FR83 989 397 146 · 27 Passage du Mont Blanc, 74220 La Clusaz, France · atelier@cirenza.com"}
 
 
 def bloc_entite(lang):
@@ -2386,7 +2355,6 @@ def page_salon_the(lang):
     <li>{e("Creative Corner: Hands-on workshops and open studio time." if not fr else "Coin créatif : ateliers pratiques et temps d'atelier libre.")}</li>
     <li>{e("Boutique: Curated art materials and unique local gifts." if not fr else "Boutique : matériel d'art choisi et cadeaux locaux uniques.")}</li>
   </ul>
-  <p class="note"><span class="exemple">{"to come" if not fr else "à venir"}</span> {e("The detailed list of what is in the boutique (brands of materials, kits, local makers and gifts): Lisa's list to come." if not fr else "La liste détaillée de la boutique (marques de matériel, kits, créateurs du pays et cadeaux) : liste de Lisa à venir.")}</p></div>
 </section>
 <section class="carte-boissons" id="carte" tabindex="-1" data-strate="{e("Menu" if not fr else "La carte")}">
   <div class="carte-boissons__image">{figure_photo(prof, "espace/salon-canape", "The lounge of the Espace, sofa and paintings" if not fr else "Le salon de l'Espace, canapé et tableaux", "", "fossile", "(max-width: 800px) 80vw, 30vw")}</div>
@@ -2397,7 +2365,6 @@ def page_salon_the(lang):
   <div class="infos__texte">{surtitre(t["horaires"], 3)}<dl class="horaires horaires--grand" data-horaires-liste>{"".join(f"<div><dt>{e(j)}</dt><dd>{e(h)}</dd></div>" for j, h in t["horaires_lignes"])}</dl>{statut(lang, "statut--grand")}
   <address>{e(C.COORD["espace"])}<br>{e(C.COORD["rue"])}<br>{e(C.COORD["ville"])}, France</address>
   <p class="acces">{e("Map:" if not fr else "Plan :")} <a href="https://www.google.com/maps/search/?api=1&amp;query={adresse}" target="_blank" rel="noopener">Google Maps</a> · <a href="https://maps.apple.com/?q={adresse}" target="_blank" rel="noopener">Apple Plans</a> · <a href="https://www.openstreetmap.org/search?query={adresse}" target="_blank" rel="noopener">OpenStreetMap</a></p>
-  <p class="note"><span class="exemple">{"to come" if not fr else "à venir"}</span> {e("Parking: where to park in the village, and how far it is on foot. Lisa's details to come." if not fr else "Stationnement : où se garer dans le village, et à combien de minutes à pied. Précisions de Lisa à venir.")}</p>
   <p><a href="mailto:{C.COORD["courriel_espace"]}">{C.COORD["courriel_espace"]}</a> · <a href="tel:{C.COORD["tel_brut"]}">{e(C.COORD["tel"])}</a></p></div>
 </section>'''
     ecrire(chemin, page(lang, "salon_the", chemin, t["nav"]["salon_the"], corps, href_autre(lang, "salon_the", prof), {}, "page-salon-the"))
@@ -2472,51 +2439,6 @@ def page_expositions(lang):
 
 
 # ---------------------------------------------------------------- échéancier et conditions d'annulation (texte de Lisa, coordonnées de la SAS)
-CONDITIONS = {
-    "en": [
-        ("", "Think of this as the recipe card for the practical side: short, clear and no hidden ingredients. If anything is unclear, just write to me. I’d much rather answer a question than have you wonder."),
-        ("1. Securing your place", "A deposit of €200 secures your place on the retreat. It is deducted from your first payment."),
-        ("2. Payment schedule", "50% of the retreat fee is due six months before the retreat begins. The remaining 50% is due three months before the retreat begins. We’ll send you each payment request by email in good time. Any early-bird, returner or other reduction is taken off your final payment."),
-        ("3. Right of withdrawal", "In accordance with Article L221-28 of the French Consumer Code, the 14-day right of withdrawal does not apply to accommodation and leisure services provided on a specific date or for a specific period. Your booking is therefore final once your deposit is paid."),
-        ("4. If you cancel", "Our retreats are small and planned around each group, so most of our costs (lodging, materials and excursions) are committed well in advance. Please let us know in writing (by email) if you need to cancel. The following cancellation fees apply: More than six months before the retreat: the €200 deposit is retained. Between six and three months before the retreat: 50% of the retreat fee is retained. Less than three months before the retreat: 100% of the retreat fee is retained. If you cancel, you won’t be asked for any payment that isn’t yet due."),
-        ("5. Transferring your place", "You may transfer your place to another person who meets the conditions of the retreat, provided you let us know in writing at least seven days before the retreat begins. If we find a replacement from our waiting list, the same applies. In either case, we’ll refund everything you’ve paid, less the actual costs of the transfer, up to a maximum of 5% of the amount paid. You and the person taking your place remain jointly responsible for any balance due and for these costs."),
-        ("6. Exceptional circumstances", "If exceptional and unavoidable circumstances at or near the retreat location (for example a natural disaster or a public health emergency) significantly affect the retreat or your travel to it, you may cancel without any cancellation fee and receive a full refund."),
-        ("7. If we cancel", "If we have to cancel the retreat for any reason, you’ll receive a full refund of everything you’ve paid, within 14 days."),
-        ("8. Travel insurance", "We strongly recommend comprehensive travel insurance that covers cancellation. Past guests who had to cancel were very glad to have been fully insured."),
-        ("Questions?", "Write to me at Atelier@cirenza.com"),
-        ("", "Pack your curiosity and a sense of humour; I’ll handle the small print."),
-    ],
-    "fr": [
-        ("", "Voyez ceci comme la fiche recette du côté pratique : courte, claire, sans ingrédient caché. Si quelque chose n'est pas clair, écrivez-moi. Je préfère de loin répondre à une question que vous laisser dans le doute."),
-        ("1. Réserver votre place", "Un acompte de 200 € réserve votre place. Il est déduit de votre premier paiement."),
-        ("2. Échéancier", "50 % du prix de la retraite sont dus six mois avant son début. Les 50 % restants sont dus trois mois avant son début. Nous vous envoyons chaque demande de paiement par courriel, en temps utile. Toute remise (inscription anticipée, participant déjà venu ou autre) est déduite de votre dernier paiement."),
-        ("3. Droit de rétractation", "Conformément à l'article L221-28 du Code de la consommation, le délai de rétractation de 14 jours ne s'applique pas aux prestations d'hébergement et de loisirs fournies à une date ou pour une période déterminée. Votre réservation est donc ferme dès le paiement de l'acompte."),
-        ("4. Si vous annulez", "Nos retraites sont petites et organisées autour de chaque groupe : la plupart de nos frais (logement, matériel, excursions) sont engagés longtemps à l'avance. Prévenez-nous par écrit (par courriel) si vous devez annuler. Les frais d'annulation sont les suivants : plus de six mois avant la retraite, l'acompte de 200 € est conservé ; entre six et trois mois avant, 50 % du prix de la retraite sont conservés ; moins de trois mois avant, 100 % du prix sont conservés. En cas d'annulation, aucun paiement non encore exigible ne vous sera demandé."),
-        ("5. Céder votre place", "Vous pouvez céder votre place à une personne qui remplit les conditions de la retraite, à condition de nous prévenir par écrit au moins sept jours avant son début. Il en va de même si nous trouvons un remplaçant sur notre liste d'attente. Dans les deux cas, nous vous remboursons tout ce que vous avez payé, moins les frais réels de la cession, dans la limite de 5 % du montant payé. Vous et la personne qui prend votre place restez solidairement responsables du solde dû et de ces frais."),
-        ("6. Circonstances exceptionnelles", "Si des circonstances exceptionnelles et inévitables sur le lieu de la retraite ou à proximité (par exemple une catastrophe naturelle ou une urgence de santé publique) affectent de façon importante la retraite ou votre voyage, vous pouvez annuler sans frais et être intégralement remboursé."),
-        ("7. Si nous annulons", "Si nous devons annuler la retraite, pour quelque raison que ce soit, vous êtes intégralement remboursé de tout ce que vous avez payé, sous 14 jours."),
-        ("8. Assurance voyage", "Nous recommandons vivement une assurance voyage complète couvrant l'annulation. Les participants qui ont dû annuler par le passé ont été bien contents d'être entièrement assurés."),
-        ("Des questions ?", "Écrivez-moi à atelier@cirenza.com"),
-        ("", "Emportez votre curiosité et votre sens de l'humour ; je m'occupe des petites lignes."),
-    ],
-}
-
-
-def page_conditions(lang):
-    t = C.T[lang]
-    fr = lang == "fr"
-    chemin = fichier(lang, "conditions")
-    prof = prof_de(chemin)
-    blocs = "".join((f'<h2>{e(h)}</h2>' if h else "") + f'<p>{e(x)}</p>' for h, x in CONDITIONS[lang])
-    corps = f'''
-<section class="texte-long" data-strate="{e(t["nav"]["conditions"])}">
-  {surtitre(("2027 retreats: " if not fr else "Retraites 2027 : ") + " · ".join(nom_retraite(RETRAITES[k], lang) for k in RETRAITES_ORDRE))}
-  <h1 class="bandeau__titre">{lettres("Retreat Payment Schedule and Cancellation Policy" if not fr else "Échéancier de paiement et conditions d'annulation des retraites")}</h1>
-  <div class="texte-long__corps">{blocs}<p class="note">{e("Last updated: November 2026" if not fr else "Dernière mise à jour : novembre 2026")}</p>
-  {'' if not fr else '<p class="note">Traduction de la version anglaise, qui fait foi ; à relire par Lisa.</p>'}</div>
-  {bloc_entite(lang)}
-</section>'''
-    ecrire(chemin, page(lang, "conditions", chemin, t["nav"]["conditions"], corps, href_autre(lang, "conditions", prof), {}, "page-conditions"))
 
 
 # ---------------------------------------------------------------- formulaires d'inscription : mêmes adresses, mêmes champs, mêmes formulaires Wix
@@ -2558,6 +2480,20 @@ ACTIVITES = {
 }
 
 
+def texte_case(txt, prof, lang):
+    """Échappe un texte de case à cocher de Lisa et relie atelier@cirenza.com et cirenza.com."""
+    h = e(txt)
+    h = h.replace("atelier@cirenza.com", '\x00')
+    h = re.sub(r"\bcirenza\.com\b", f'<a href="{lien(lang, "accueil", prof)}">cirenza.com</a>', h)
+    return h.replace('\x00', '<a href="mailto:atelier@cirenza.com">atelier@cirenza.com</a>')
+
+
+def cases_atelier(lang, prof):
+    """Cases 5.3 (photos) et 5.4 (lettre d'information) : facultatives, décochées, chacune sur sa ligne."""
+    return (f'<div class="champ champ--case"><label><input type="checkbox" name="photos"> <span>{texte_case(C.CASES["photos"][lang], prof, lang)}</span></label></div>'
+            f'<div class="champ champ--case"><label><input type="checkbox" name="lettre" data-mailchimp> <span>{e(C.CASES["lettre"][lang])}</span></label></div>')
+
+
 def page_inscription(lang, cle):
     t = C.T[lang]
     fr = lang == "fr"
@@ -2565,8 +2501,8 @@ def page_inscription(lang, cle):
     chemin = fichier(lang, page_cle)
     prof = prof_de(chemin)
     r = RETRAITES[cle]
-    # demande de Lisa : chambres de couple et partenaire non participant sur le formulaire de septembre seulement
-    logements = LOGEMENTS[lang][:3] if cle == "pip" else LOGEMENTS[lang]
+    # v8, demande de Lisa : les options couple (5 500 € et 4 795 €) aussi sur le formulaire de juin ; libellé repris de septembre
+    logements = LOGEMENTS[lang]
     titre_f = ("Painting in Paradise Registration" if cle == "pip" else "Alpine Creative Pause Registration") if not fr else f"Inscription · {nom_retraite(r, lang)}"
     sous = ("Register to Paint in Paradise" if cle == "pip" else "Alpine Creative Pause") if not fr else nom_retraite(r, lang)
 
@@ -2598,21 +2534,20 @@ def page_inscription(lang, cle):
       <p class="note">{e("If none of these options suit your needs please feel free to discuss, and we'll do our best to find suitable accommodations" if not fr else "Si aucune de ces options ne vous convient, parlons-en : nous ferons de notre mieux pour trouver un hébergement adapté")}</p><p class="champ__erreur" aria-live="polite"></p>
     </fieldset>
     <div class="champ"><label for="i-allergies">{e("Any Allergies, Medical Constraints, Food Restrictions? (NB, the village is located at 1100 meters/3500', and we may be going up to 1600meters/5400' for an activity.)" if not fr else "Allergies, contraintes médicales, régime alimentaire ? (NB : le village est à 1 100 mètres d'altitude, et nous pourrons monter jusqu'à 1 600 mètres pour une activité.)")}</label><textarea id="i-allergies" name="allergies" rows="4"></textarea></div>
-    <div class="champ champ--case"><label><input type="checkbox" name="consentement_sante" data-sante> <span>[{e("Consent wording for health information: to come from Lisa" if not fr else "Texte de consentement pour les informations de santé : à venir de Lisa")}]</span></label><p class="note">{e("Required if you write anything in the box above: allergies and medical information are health data." if not fr else "Obligatoire si vous remplissez la case ci-dessus : allergies et informations médicales sont des données de santé.")}</p><p class="champ__erreur" aria-live="polite"></p></div>
+    <div class="champ champ--case"><label><input type="checkbox" name="consentement_sante" data-sante> <span>{texte_case(C.CASES["sante"][lang], prof, lang)}</span></label><p class="note">{e(C.CASES["sante_aide"][lang])}</p><p class="champ__erreur" aria-live="polite"></p></div>
     <fieldset class="champ"><legend>{e("Self assessed creative level:" if not fr else "Votre niveau créatif, selon vous :")}</legend>{niveaux}</fieldset>
     <fieldset class="champ"><legend>{e("Optional Interests/Activities" if not fr else "Activités facultatives")}</legend>
       <p class="note">{e("If there is a critical mass, I will do my best to arrange group alternatives to open guided studio times. (Costs not included) Please pick your TOP 3" if not fr else "S'il y a assez d'intéressés, je ferai de mon mieux pour organiser ces activités en groupe, en alternative aux temps d'atelier encadré. (Frais non compris) Choisissez vos 3 préférées")}</p>{activites}</fieldset>
     <div class="inscription__acompte"><p class="surtitre"><span>{e("Deposit" if not fr else "Acompte")}</span></p><p><strong>{e("Save my space with this deposit" if not fr else "Je réserve ma place avec cet acompte")}</strong> <span class="inscription__montant">{e(prix_txt(200, lang))}</span></p></div>
-    <div class="champ champ--case"><label><input type="checkbox" name="conditions" required> <span>{e("I have read and agree with the terms and conditions." if not fr else "J'ai lu et j'accepte les conditions.")}</span></label>
+    <div class="champ champ--case"><label><input type="checkbox" name="conditions" required> <span>{e(C.CASES["conditions_retraite"][lang][0])}<a href="{lien(lang, "conditions", prof)}">{e(C.CASES["conditions_retraite"][lang][1])}</a>{e(C.CASES["conditions_retraite"][lang][2])}</span></label>
       <p class="note">{e("Please do take the time to read the payment schedule and cancellation policy," if not fr else "Prenez le temps de lire l'échéancier de paiement et les conditions d'annulation,")} <a href="{lien(lang, "conditions", prof)}">{e("by clicking this link." if not fr else "en suivant ce lien.")}</a> {e("And don't hesitate to ask me questions." if not fr else "Et n'hésitez pas à me poser vos questions.")}</p><p class="champ__erreur" aria-live="polite"></p></div>
+    {cases_atelier(lang, prof)}
     <p class="formulaire__erreurs" hidden role="alert">{e("Please check the highlighted fields." if not fr else "Vérifiez les champs signalés.")}</p>
-    <p class="note">{e("Mock-up: nothing is sent or charged. On the final site, this form sends your answers to the same Wix form as today, then takes the €200 deposit." if not fr else "Maquette : rien n'est envoyé ni débité. Sur le site final, ce formulaire envoie vos réponses au même formulaire Wix qu'aujourd'hui, puis encaisse l'acompte de 200 €.")}</p>
     <button class="bouton aimant" type="submit"><span>{e("Submit" if not fr else "Envoyer")}</span></button>
   </form>
   <div class="formulaire__merci inscription__merci" hidden tabindex="-1">
     <h2>{e("Thank you, your place is on its way!" if not fr else "Merci, votre place est en route !")}</h2>
     <p>{e("We have received your registration. You'll receive a confirmation email with your deposit receipt and the next steps." if not fr else "Nous avons bien reçu votre inscription. Vous allez recevoir un courriel de confirmation avec le reçu de votre acompte et les prochaines étapes.")}</p>
-    <p class="note">{e("Confirmation wording to be confirmed by Lisa." if not fr else "Formulation à confirmer par Lisa.")}</p>
   </div>
 </section>'''
     ecrire(chemin, page(lang, page_cle, chemin, titre_f, corps, href_autre(lang, page_cle, prof), {}, "page-inscription"))
@@ -2642,71 +2577,45 @@ def index_recherche(lang, prof=0):
     return items
 
 
-# ---------------------------------------------------------------- v7 · pages légales (textes de Lisa à venir)
-# Sur le site final, chaque texte vit dans une collection Wix CMS « Pages légales » (champ texte riche, EN et FR) :
-# Lisa le modifie dans son tableau de bord, le site l'affiche tel quel.
-def ligne_fait(cle, val, a_venir=False):
-    cls = ' class="a-venir"' if a_venir else ""
-    return f'<div{cls}><dt>{e(cle)}</dt><dd>{e(val)}</dd></div>'
+# ---------------------------------------------------------------- v8 · pages légales : textes de Lisa mot pour mot
+# Source : ses PDF du 6 décembre 2026, convertis sans reformulation (outils/legal/<cle>-<lang>.html). Les crochets sont
+# retirés selon ses règles ; {{DATE}} devient la date de mise en ligne. Sur le site final : collection Wix CMS « Pages légales ».
+MOIS = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        "fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]}
+TITRES_LEGAUX = {
+    "mentions": {"en": "Legal notice", "fr": "Mentions légales"},
+    "confidentialite": {"en": "Privacy policy", "fr": "Politique de confidentialité"},
+    "politique_cookies": {"en": "Cookie policy", "fr": "Politique de cookies"},
+    "conditions_site": {"en": "Website terms of use", "fr": "Conditions d'utilisation du site"},
+    "cgv": {"en": "Terms of sale", "fr": "Conditions générales de vente"},
+}
 
 
-def faits_legaux(lang, cle):
-    fr = lang == "fr"
-    c = C.COORD
-    A = "to come" if not fr else "à venir"
-    if cle == "mentions":
-        lignes = [ligne_fait("Seller" if not fr else "Vendeur", ("Everything sold on the site (works, prints, classes, retreats, boutique): " if not fr else "Tout ce qui est vendu sur le site (œuvres, tirages, cours, retraites, boutique) : ") + "Espace Créa-Tea-Vité, SAS Atelier Truffle"),
-                  ligne_fait(c["espace"], f'{c["forme_espace"][lang]} · SIRET {c["siret_espace"]} · {c["rue"]}, {c["ville"]}, {c["pays"][lang]} · {c["courriel_espace"]} · {c["tel"]}'),
-                  ligne_fait("VAT number (SAS)" if not fr else "Numéro de TVA (SAS)", A, True),
-                  ligne_fait("Consumer mediator" if not fr else "Médiateur de la consommation", A, True),
-                  ligne_fait("Atout France registration (retreats)" if not fr else "Immatriculation Atout France (retraites)", A, True),
-                  ligne_fait("Website host" if not fr else "Hébergeur du site", "Chosen at launch. This mock-up: Vercel Inc.; its copy on Wix: Wix.com Ltd." if not fr else "Choisi au lancement. Cette maquette : Vercel Inc. ; sa copie chez Wix : Wix.com Ltd.")]
-    elif cle == "confidentialite":
-        P = [("Wix", "Registration forms (including any health information you choose to give), contact messages, bookings, orders and customer details: Wix is the back office of the site.",
-              "Formulaires d'inscription (y compris les informations de santé que vous choisissez de donner), messages, réservations, commandes et coordonnées : Wix est le back-office du site."),
-             ("Stripe", "Card payments, through the Wix checkout: card details, name, email and billing address. Card details never pass through our pages.",
-              "Paiements par carte, via le paiement Wix : carte, nom, courriel et adresse de facturation. La carte ne passe jamais par nos pages."),
-             ("Mailchimp", "Email address and newsletter language, only if you subscribe.", "Courriel et langue de la lettre, seulement si vous vous inscrivez."),
-             ("Boxtal", "Name, delivery address, phone and email, to ship an original work.", "Nom, adresse de livraison, téléphone et courriel, pour expédier une œuvre originale."),
-             ("creativehub", "Name, delivery address and email for a print order, which creativehub prints and ships.", "Nom, adresse de livraison et courriel d'une commande de tirage, que creativehub imprime et expédie."),
-             ("Vimeo", "Only if you play a Vimeo video after accepting cookies: IP address, device data and Vimeo's cookies.", "Seulement si vous lancez une vidéo Vimeo après avoir accepté les cookies : adresse IP, appareil et cookies de Vimeo."),
-             ("Website host" if not fr else "Hébergeur", "IP address and technical logs of each visit.", "Adresse IP et journaux techniques de chaque visite."),
-             ("Artwork Archive", "Nothing from visitors. Works and prices go from Artwork Archive to the site, never back.", "Rien venant des visiteurs. Les œuvres et les prix vont d'Artwork Archive vers le site, jamais l'inverse.")]
-        lignes = [ligne_fait(n, fr_ if fr else en) for n, en, fr_ in P]
-    elif cle == "politique_cookies":
-        S = [("Cookies set by the site" if not fr else "Cookies posés par le site", "None. No analytics, no advertising, no tracking pixel. Fonts are hosted on the site itself." if not fr else "Aucun. Pas de mesure d'audience, pas de publicité, pas de pixel. Les polices sont hébergées sur le site."),
-             ("lc-cookies-v1", "Browser storage, not a cookie: your cookie choice and its date. Kept 6 months, then asked again." if not fr else "Stockage du navigateur, pas un cookie : votre choix et sa date. Gardé 6 mois, puis redemandé."),
-             ("lc-paniers-v3", "Browser storage: your baskets, until you empty them." if not fr else "Stockage du navigateur : vos paniers, jusqu'à ce que vous les vidiez."),
-             ("lc-devise", "Browser storage: the currency you chose for prices, until you change it." if not fr else "Stockage du navigateur : la devise choisie pour les prix, jusqu'à ce que vous la changiez."),
-             ("lc-langue-vue", "Browser storage: the language suggestion has been shown once." if not fr else "Stockage du navigateur : la suggestion de langue a déjà été montrée."),
-             ("Images (Wix)" if not fr else "Images (Wix)", "Images and video posters come from Wix's image service (static.wixstatic.com), which sets no cookies." if not fr else "Les images et les affiches des vidéos viennent du service d'images de Wix (static.wixstatic.com), qui ne pose aucun cookie."),
-             ("Vimeo", "Optional, only after you accept: Vimeo's player sets its own cookies (for example __cf_bm, even in “do not track” mode)." if not fr else "Facultatif, seulement après votre accord : le lecteur Vimeo pose ses propres cookies (par exemple __cf_bm, même en mode « ne pas suivre »)."),
-             ("Wix video" if not fr else "Vidéos Wix", "Optional, only after you accept: the process videos, hosted by Wix." if not fr else "Facultatif, seulement après votre accord : les vidéos du procédé, hébergées par Wix."),
-             ("Checkout (live site)" if not fr else "Paiement (site final)", "The Wix checkout pages and Stripe set their own cookies during payment, for the basket session and fraud prevention." if not fr else "Les pages de paiement Wix et Stripe posent leurs propres cookies pendant le paiement, pour la session du panier et la lutte contre la fraude.")]
-        lignes = [ligne_fait(n, v) for n, v in S]
-    else:
-        return ""
-    titre_faits = ("Facts for Lisa's text, from our check of the site (20 November 2026)" if not fr else "Faits pour le texte de Lisa, d'après notre vérification du site (20 novembre 2026)")
-    bouton_c = f'<p><button class="bouton" type="button" data-cookies-ouvrir><span>{e("Cookie settings" if not fr else "Réglages des cookies")}</span></button></p>' if cle == "politique_cookies" else ""
-    return f'<section class="legal__faits"><h2>{e(titre_faits)}</h2><dl class="legal__liste">{"".join(lignes)}</dl>{bouton_c}</section>'
+def date_longue(d, lang):
+    return f"{d.day} {MOIS[lang][d.month - 1]} {d.year}"
 
 
 def page_legale(lang, cle):
     t = C.T[lang]
-    fr = lang == "fr"
     chemin = fichier(lang, cle)
     prof = prof_de(chemin)
+    texte = (ICI / "legal" / f"{cle}-{lang}.html").read_text(encoding="utf-8").replace("{{DATE}}", date_longue(AUJ, lang))
+    m = re.match(r'\s*<p class="titre-document">(.*?)</p>\s*', texte)
+    if m:  # page des stages : le titre du document est dans le texte de Lisa
+        titre_doc = H.unescape(m.group(1))
+        texte = texte[m.end():]
+    else:
+        titre_doc = TITRES_LEGAUX[cle][lang]
+    bouton_c = f'<p><button class="bouton" type="button" data-cookies-ouvrir><span>{e("Cookie settings" if lang == "en" else "Réglages des cookies")}</span></button></p>' if cle == "politique_cookies" else ""
     corps = f'''
-<section class="texte-long legal" data-strate="{e(t["nav"][cle])}">
-  {surtitre("Lisa Cirenza Fine Art · " + C.COORD["espace"])}
-  <h1 class="bandeau__titre">{lettres(t["nav"][cle])}</h1>
-  <div class="texte-long__corps">
-    <p class="a-venir">{e("Lisa's text to come, in English and French, published as written." if not fr else "Texte de Lisa à venir, en anglais et en français, publié tel quel.")}</p>
-    <p class="note">{e("On the live site, this text is edited by Lisa in her Wix dashboard (CMS, “Legal pages” collection); the site shows it as written." if not fr else "Sur le site final, Lisa modifie ce texte dans son tableau de bord Wix (CMS, collection « Pages légales ») ; le site l'affiche tel quel.")}</p>
-    {faits_legaux(lang, cle)}
-  </div>
+<section class="texte-long legal" data-strate="{e(titre_doc)}">
+  {surtitre("Espace Créa-Tea-Vité · SAS Atelier Truffle")}
+  <h1 class="bandeau__titre">{lettres(titre_doc)}</h1>
+  <div class="texte-long__corps legal__texte">
+{texte}
+  {bouton_c}</div>
 </section>'''
-    ecrire(chemin, page(lang, cle, chemin, t["nav"][cle], corps, href_autre(lang, cle, prof), {}, "page-legale"))
+    ecrire(chemin, page(lang, cle, chemin, titre_doc, corps, href_autre(lang, cle, prof), {}, "page-legale"))
 
 
 def page_recherche(lang):
@@ -2733,7 +2642,8 @@ def page_recherche(lang):
 # ================================================================ v5 · plan du site, robots, llms.txt (GEO), redirections de l'ancien site
 def pages_publiques():
     """(cle, salle) de chaque page publique, dans les deux langues."""
-    cles = [k for k in C.PAGES if k not in ("horaires",)]
+    # v8 · formulaires d'inscription hors du plan du site (liens privés, demande de Lisa)
+    cles = [k for k in C.PAGES if k not in ("horaires", "inscription_pip", "inscription_encaustics")]
     out = [(k, None) for k in cles]
     out += [("salle", sid) for sid in ORDRE]
     return out
@@ -2766,7 +2676,7 @@ def ecrire_llms():
                 ("espace", "Espace Créa-Tea-Vité: gallery, tea room and studio"), ("salon_the", "Boutique & Tea Room: visit in person, tea menu, hours, map"),
                 ("cosessions", "Co-Creating Sessions: open studio with guidance, €30"), ("cours_prives", "Bespoke courses and workshops for individuals, families, groups, teams and event planners"),
                 ("evenements", "Gather at the Espace: private venue hire"), ("expositions", "Exhibitions & Events: La Gravité de la Grâce, December 2026 – April 2027"),
-                ("retraites", "Painting retreats 2027"), ("conditions", "Retreat payment schedule and cancellation policy"), ("boutique", "Commissions and Available Works: commissions, originals with prices, prints, collectors' editions"),
+                ("retraites", "Painting retreats 2027"), ("conditions", "Retreat payment schedule and cancellation policy"), ("boutique", "Commissions and Available Works: commissions, originals, limited edition prints, lucite blocks"), ("cgv", "Terms of sale"),
                 ("contact", "Contact")]
     pages_fr = [("accueil", "Accueil"), ("oeuvres", "Œuvres"), ("artiste", "L'artiste"), ("espace", "L'Espace Créa-Tea-Vité"), ("retraites", "Retraites 2027"), ("contact", "Contact")]
     c = C.COORD
@@ -2850,7 +2760,6 @@ for lang in LANGS:
     page_salon_the(lang)
     page_cosessions(lang)
     page_expositions(lang)
-    page_conditions(lang)
     for _r in RETRAITES_ORDRE:
         page_inscription(lang, _r)
     page_recherche(lang)

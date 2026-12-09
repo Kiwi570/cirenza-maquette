@@ -37,8 +37,9 @@ Lisa Cirenza is a painter based in the French Alps. As a National Science Founda
 - [Gather at the Espace](https://cirenza-maquette.vercel.app/gather): Gather at the Espace: private venue hire
 - [Exhibitions & Events](https://cirenza-maquette.vercel.app/exhibitions-events): Exhibitions & Events: La Gravité de la Grâce, December 2026 – April 2027
 - [Retreats](https://cirenza-maquette.vercel.app/retreats): Painting retreats 2027
-- [Payment & cancellation](https://cirenza-maquette.vercel.app/retreats/payment-and-cancellation): Retreat payment schedule and cancellation policy
-- [Commissions and Available Works](https://cirenza-maquette.vercel.app/available-works): Commissions and Available Works: commissions, originals with prices, prints, collectors' editions
+- [Retreat payment and cancellation](https://cirenza-maquette.vercel.app/retreat-terms): Retreat payment schedule and cancellation policy
+- [Commissions and Available Works](https://cirenza-maquette.vercel.app/available-works): Commissions and Available Works: commissions, originals, limited edition prints, lucite blocks
+- [Terms of sale](https://cirenza-maquette.vercel.app/terms-of-sale): Terms of sale
 - [Contact](https://cirenza-maquette.vercel.app/contact): Contact
 
 ## Français

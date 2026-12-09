@@ -1,4 +1,4 @@
-# Lisa Cirenza · maquette v7 (direction « Strates », série « A Record of Time »)
+# Lisa Cirenza · maquette v8 (direction « Strates », série « A Record of Time »)
 
 Site statique (HTML, CSS, JavaScript), sans étape de construction, prêt pour Vercel.
 Adresse de la maquette : https://cirenza-maquette.vercel.app
@@ -7,7 +7,7 @@ Adresse de la maquette : https://cirenza-maquette.vercel.app
 - 53 pages : accueil, œuvres (A Record of Time en tête, puis l'Archive), l'artiste, notes d'atelier, parcours, presse, l'Espace Créa-Tea-Vité, cours privés sur mesure, cours (hors navigation), événements privés, retraites (A Creative Pause, Painting in Paradise, Alpine Encaustics), boutique, contact, éditeur des horaires (outil de la maquette, hors menu), 404.
 - Site final : **Wix Headless**. Notre code reste la vitrine (GitHub, hébergement comme la maquette, branches de prévisualisation et retour en arrière inchangés) ; Wix sert de coulisses (Wix Stores, paiements, collections CMS que Lisa modifie).
 - `vercel.json` : adresses propres (`cleanUrls`), noindex (`X-Robots-Tag`), en-têtes de sécurité de base, redirection des anciennes adresses (Molten Magic et Alpine Pause vers Alpine Encaustics, l'ancienne salle récente vers A Record of Time). Jamais de `X-Frame-Options` : la maquette s'affiche dans le module Wix « Intégrer un site ».
-- Polices hébergées avec le site (`assets/polices`) : Fraunces et IBM Plex Mono, licence SIL OFL.
+- Polices hébergées avec le site (`assets/polices`) : Lora (titres et texte), Fraunces (le nom de Lisa seulement) et IBM Plex Mono, licence SIL OFL.
 - Formulaires, paniers et paiements simulés : rien n'est envoyé ni débité.
 
 ## Une maison, deux côtés (réunion de cadrage)
@@ -31,7 +31,8 @@ Un seul site, deux univers clairement séparés, une couleur chacun :
 - **Wix** reste l'outil d'administration : textes, pages, retraites, cours, agenda (Wix CMS), boutique (Wix Stores), réservations (Wix Bookings). Lisa modifie les contenus elle-même ; la mise en page reste dans le code (dépôt GitHub au nom de Lisa).
 - **Artwork Archive** reste la base maîtresse des œuvres (voir plus bas).
 - **Domaine** : reste chez GoDaddy, pointé vers l'hébergement du site.
-- **Deux comptes Stripe** : à vérifier dans la documentation Wix avant de choisir le montage, car un site Wix encaisse en principe sur un seul compte par moyen de paiement. Deux pistes : Wix Stores sur le compte de l'atelier et paiements Stripe directs (Checkout ou liens de paiement) pour l'Espace ; ou deux projets Wix headless, un par entité, derrière le même site.
+- **Un seul compte Stripe** (depuis la v7.2) : celui de la SAS Atelier Truffle, qui vend aussi les œuvres.
+- **Montage retenu (v8)** : le catalogue Wix Stores de Lisa est l'ancien (V1), donc la migration « Moving your site to a custom frontend » est impossible. Proposition : Wix Headless « géré par nous » sur son propre site (même abonnement, même Stripe), pages hébergées hors de Wix, paiement sur la page sécurisée de Wix. Détail : `REPONSES-LISA-3.md`, point 1.3.
 - **SumUp** : terminaux de l'Espace, sans lien avec le site.
 
 ## Base des œuvres : Artwork Archive
@@ -48,6 +49,15 @@ Les prix ne s'affichent que si `AFFICHER_PRIX = True` dans `outils/generer.py` (
 - appliqué au site : « The Grunge and the Glow of Havana » est vendue (titre exact d'Artwork Archive, retirée de la boutique) ; « Bank » est de 2016 (prix connu, non affiché) ;
 - absentes du site et à importer avec l'export : Where the Mountains Breathe (2025, encaustique sur papier, 34 × 25,5 cm, 145 €), Light Across the Thaw (encaustique sur panneau, 30 × 30 cm, 240 €), Blissful Light (2024, 200 €), Doucement Entrelacés (2024, 80 €), The Silence of Thawing Waters, Talking to the Wild (2023), The Blues (2021), Lost in the trees, and missing the Forest (2019), Cycles, Heat Waves, Chasing the Ephemeral (240 €), UH-Huh (125 €), A moment in Havanna (150 €) ;
 - certaines de ces œuvres sont sans doute parmi les 11 œuvres récentes sans titre de la maquette, mais sans les images rien ne permet de les rapprocher : aucun titre n'a été attribué au hasard.
+
+## v8 · lettre de Lisa du 6 décembre 2026
+
+Voir `REPONSES-LISA-3.md` (réponses point par point, en français, à envoyer à Lisa) et `CHANGELOG.md`.
+- **Pages légales et CGV** mot pour mot depuis ses PDF : `outils/legal/*.html` (un fichier par page et par langue, `{{DATE}}` devient la date de mise en ligne). Adresses : /legal-notice, /privacy, /cookies, /terms-of-use, /terms-of-sale, /retreat-terms (et /fr/…).
+- **Séances sur mesure** : `outils/carte_experiences.py` (carte de Lisa en français, sa page /privateclasses en anglais).
+- **Boutique** : `outils/boutique_wix.py` (cinq tirages et trois originaux de son Wix Stores, images servies par Wix), case CGV obligatoire et bouton « Order with obligation to pay ».
+- **Formulaires** : cases 5.1 à 5.4 (`CASES` dans `outils/contenu.py`).
+- **Polices et couleurs** : Lora, Fraunces pour son nom, bleu profond `#172B48` pour le pied de page.
 
 ## v7 · deuxième liste de Lisa (20 novembre 2026)
 
@@ -83,13 +93,11 @@ Voir `REPONSES-LISA.md` (réponses point par point, à envoyer à Lisa) et `CHAN
 |---|---|---|
 | Horaires | Fermeture de Noël et horaires des vacances | `assets/data/horaires.json` (`"exemple": true`) |
 | Retraites | Places réservées (moitié pour juin et septembre, réunion) | `outils/retraites.py`, `PLACES` |
-| Cours privés | Durées, groupes, tarifs, déroulé, tarifs partenaires | `outils/contenu.py`, `OFFRE_COURS_PRIVES`, `ETAPES_COURS_PRIVES` |
-| Tirages | Formats, papiers, prix et références | `outils/generer.py`, `CH_FORMATS`, `CH_PAPIERS` (les vrais viennent de creativehub) |
 | Presse | Podcast : émission, titre, lien | `outils/contenu.py`, `PRESSE` |
 
 ## Revenir en arrière
 
-Chaque version publiée est gardée dans une branche du dépôt : `archive/v2`, `archive/v3`, `archive/v4`. Vercel garde aussi chaque déploiement.
+Chaque version publiée est gardée dans une branche du dépôt (`archive/v2` à `archive/v7.2`). Vercel garde aussi chaque déploiement.
 - Le plus rapide : Vercel, onglet Deployments, choisir le déploiement voulu, puis « Promote to Production ».
 - Ou dans GitHub : remettre `main` sur la branche d'archive voulue.
 
