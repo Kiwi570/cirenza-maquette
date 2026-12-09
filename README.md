@@ -1,4 +1,4 @@
-# Lisa Cirenza · maquette v8.5 (direction « Strates », série « A Record of Time »)
+# Lisa Cirenza · maquette v8.6 (direction « Strates », série « A Record of Time »)
 
 Site statique (HTML, CSS, JavaScript), sans étape de construction, prêt pour Vercel.
 Adresse de la maquette : https://cirenza-maquette.vercel.app

@@ -2168,14 +2168,14 @@
   function cookies() {
     var fr = D.langue === 'fr';
     var X = fr
-      ? { titre: 'Cookies', texte: 'Ce site ne pose aucun cookie et ne mesure pas votre visite. Les vidéos (Vimeo, Wix Video) et lecteurs audio peuvent poser leurs propres cookies quand vous les lancez : nous ne les chargeons qu’avec votre accord.', ok: 'Accepter', non: 'Refuser', lien: 'Politique de cookies' }
-      : { titre: 'Cookies', texte: 'This site sets no cookies and does not track your visit. Videos (Vimeo, Wix Video) and audio players may set their own cookies when you play them: we only load them with your consent.', ok: 'Accept', non: 'Refuse', lien: 'Cookie policy' };
+      ? { titre: 'Cookies', texte: 'Ce site ne pose aucun cookie et ne mesure pas votre visite. Les vidéos (Vimeo, Wix Video) et lecteurs audio peuvent poser leurs propres cookies quand vous les lancez : nous ne les chargeons qu’avec votre accord.', ok: 'Accepter', non: 'Refuser', lien: 'Politique de cookies', details: 'Détails', enregistrer: 'Enregistrer mon choix' }
+      : { titre: 'Cookies', texte: 'This site sets no cookies and does not track your visit. Videos (Vimeo, Wix Video) and audio players may set their own cookies when you play them: we only load them with your consent.', ok: 'Accept', non: 'Refuse', lien: 'Cookie policy', details: 'Details', enregistrer: 'Save my choice' };
     var b = document.createElement('div');
     b.className = 'cookies';
     b.setAttribute('role', 'dialog');
     b.setAttribute('aria-labelledby', 'cookies-titre');
     b.hidden = true;
-    b.innerHTML = '<h2 id="cookies-titre"></h2><p class="cookies__texte"></p><p class="cookies__lien"></p><div class="cookies__boutons"><button type="button" class="cookies__bouton" data-choix="refuse"></button><button type="button" class="cookies__bouton" data-choix="accepte"></button></div>';
+    b.innerHTML = '<h2 id="cookies-titre"></h2><p class="cookies__texte"></p><p class="cookies__lien"></p><div class="cookies__detail" id="cookies-detail" hidden></div><div class="cookies__boutons"><button type="button" class="cookies__bouton" data-choix="refuse"></button><button type="button" class="cookies__bouton" data-choix="accepte"></button></div>';
     $('#cookies-titre', b).textContent = X.titre;
     $('.cookies__texte', b).textContent = X.texte;
     var lienCookies = document.createElement('a');
@@ -2184,17 +2184,64 @@
     $('.cookies__lien', b).appendChild(lienCookies);
     $('[data-choix="refuse"]', b).textContent = X.non;
     $('[data-choix="accepte"]', b).textContent = X.ok;
-    document.body.appendChild(b);
-    function ouvrir() { b.hidden = false; html.classList.add('a-cookies'); }
-    function fermer() { b.hidden = true; html.classList.remove('a-cookies'); }
-    $$('[data-choix]', b).forEach(function (bt) {
-      bt.addEventListener('click', function () {
-        CONSENT.ecrire(bt.getAttribute('data-choix'));
-        fermer();
-        if (CONSENT.apres) CONSENT.apres();
-        var a = CONSENT.attente.splice(0);
-        if (CONSENT.medias()) a.forEach(function (f) { f(); });
+    /* v8.6 · vue détaillée (lettre de Lisa, 4.1) : les catégories de sa politique de cookies, mot pour mot,
+       et le choix par catégorie. Une seule catégorie est facultative : la cocher revient à accepter. */
+    var detail = $('.cookies__detail', b), tab = D.cookies, facultatives = [];
+    if (tab && tab.lignes && tab.lignes.length) {
+      var voir = document.createElement('button');
+      voir.type = 'button';
+      voir.className = 'cookies__voir';
+      voir.textContent = X.details;
+      voir.setAttribute('aria-expanded', 'false');
+      voir.setAttribute('aria-controls', 'cookies-detail');
+      $('.cookies__lien', b).appendChild(voir);
+      var liste = document.createElement('ul');
+      tab.lignes.forEach(function (l) {
+        var li = document.createElement('li'), lab = document.createElement('label'), c = document.createElement('input'), nom = document.createElement('span');
+        c.type = 'checkbox';
+        if (/^(yes|oui)$/i.test(l[3])) facultatives.push(c);
+        else { c.checked = true; c.disabled = true; }
+        nom.textContent = l[0];
+        lab.appendChild(c); lab.appendChild(nom); li.appendChild(lab);
+        [1, 2, 3].forEach(function (k) {
+          var p = document.createElement('p'), cle = document.createElement('span');
+          cle.textContent = tab.entetes[k];
+          p.appendChild(cle); p.appendChild(document.createTextNode(' ' + l[k]));
+          li.appendChild(p);
+        });
+        liste.appendChild(li);
       });
+      detail.appendChild(liste);
+      var enr = document.createElement('button');
+      enr.type = 'button';
+      enr.className = 'cookies__enregistrer';
+      enr.textContent = X.enregistrer;
+      enr.addEventListener('click', function () {
+        choisir(facultatives.length && facultatives.every(function (c) { return c.checked; }) ? 'accepte' : 'refuse');
+      });
+      detail.appendChild(enr);
+      voir.addEventListener('click', function () {
+        detail.hidden = !detail.hidden;
+        voir.setAttribute('aria-expanded', String(!detail.hidden));
+      });
+    }
+    document.body.appendChild(b);
+    function ouvrir() {
+      // jamais de case précochée : elle ne reprend qu'un accord déjà donné
+      var deja = CONSENT.lire() === 'accepte';
+      facultatives.forEach(function (c) { c.checked = deja; });
+      b.hidden = false; html.classList.add('a-cookies');
+    }
+    function fermer() { b.hidden = true; html.classList.remove('a-cookies'); }
+    function choisir(v) {
+      CONSENT.ecrire(v);
+      fermer();
+      if (CONSENT.apres) CONSENT.apres();
+      var a = CONSENT.attente.splice(0);
+      if (CONSENT.medias()) a.forEach(function (f) { f(); });
+    }
+    $$('[data-choix]', b).forEach(function (bt) {
+      bt.addEventListener('click', function () { choisir(bt.getAttribute('data-choix')); });
     });
     $$('[data-cookies-ouvrir]').forEach(function (bt) { bt.addEventListener('click', ouvrir); });
     if (!CONSENT.lire() && params.get('ouverture') !== 'non') ouvrir();
