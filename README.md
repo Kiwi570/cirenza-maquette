@@ -1,4 +1,4 @@
-# Lisa Cirenza · maquette v8.2 (direction « Strates », série « A Record of Time »)
+# Lisa Cirenza · maquette v8.3 (direction « Strates », série « A Record of Time »)
 
 Site statique (HTML, CSS, JavaScript), sans étape de construction, prêt pour Vercel.
 Adresse de la maquette : https://cirenza-maquette.vercel.app
@@ -8,7 +8,7 @@ Adresse de la maquette : https://cirenza-maquette.vercel.app
 - Site final : **Wix Headless**. Notre code reste la vitrine (GitHub, hébergement comme la maquette, branches de prévisualisation et retour en arrière inchangés) ; Wix sert de coulisses (Wix Stores, paiements, collections CMS que Lisa modifie).
 - `vercel.json` : adresses propres (`cleanUrls`), noindex (`X-Robots-Tag`), en-têtes de sécurité de base, redirection des anciennes adresses (Molten Magic et Alpine Pause vers Alpine Encaustics, l'ancienne salle récente vers A Record of Time). Jamais de `X-Frame-Options` : la maquette s'affiche dans le module Wix « Intégrer un site ».
 - Polices hébergées avec le site (`assets/polices`) : Lora (titres et texte), Fraunces (le nom de Lisa seulement) et IBM Plex Mono, licence SIL OFL.
-- Formulaires envoyés au site Wix Headless de test (Wix Forms). Panier et paiements encore simulés : rien n'est débité.
+- Formulaires envoyés au site Wix Headless de test (Wix Forms). Boutique lue en direct dans son Wix Stores (prix, formats, stock, photos). Panier et paiements encore simulés : rien n'est débité.
 
 ## Une maison, deux côtés (réunion de cadrage)
 
@@ -49,6 +49,19 @@ Les prix ne s'affichent que si `AFFICHER_PRIX = True` dans `outils/generer.py` (
 - appliqué au site : « The Grunge and the Glow of Havana » est vendue (titre exact d'Artwork Archive, retirée de la boutique) ; « Bank » est de 2016 (prix connu, non affiché) ;
 - absentes du site et à importer avec l'export : Where the Mountains Breathe (2025, encaustique sur papier, 34 × 25,5 cm, 145 €), Light Across the Thaw (encaustique sur panneau, 30 × 30 cm, 240 €), Blissful Light (2024, 200 €), Doucement Entrelacés (2024, 80 €), The Silence of Thawing Waters, Talking to the Wild (2023), The Blues (2021), Lost in the trees, and missing the Forest (2019), Cycles, Heat Waves, Chasing the Ephemeral (240 €), UH-Huh (125 €), A moment in Havanna (150 €) ;
 - certaines de ces œuvres sont sans doute parmi les 11 œuvres récentes sans titre de la maquette, mais sans les images rien ne permet de les rapprocher : aucun titre n'a été attribué au hasard.
+
+## v8.3 · boutique lue en direct dans Wix Stores (9 décembre 2026)
+
+Étape 1 sur 3 (étape 2 : vrai panier Wix et paiement Stripe ; étape 3 : le reste du site relié à Wix). Site Wix Headless de TEST uniquement ; cirenza.com n'est pas touché.
+
+- La page « Available Works » / « Œuvres disponibles » lit le catalogue Wix Stores depuis le navigateur du visiteur (identifiant public, jeton visiteur anonyme, aucun cookie, rien de stocké) : nom, prix, formats et prix de chaque format, stock, toutes les photos. Code : `boutiqueDirecte()` dans `assets/js/site.js`.
+- **Ce que Lisa change dans Wix apparaît sans nous** : un prix, un format, une photo ajoutée, un produit masqué (il disparaît), un nouveau produit (il apparaît, rangé selon sa catégorie : Original Paintings → Originaux, Limited Edition Prints → Tirages, une catégorie « lucite » → Bloc en lucite).
+- **Stock** : un original vendu (stock à 0) reste affiché avec une pastille rouge « Sold » / « Vendu » et un bouton inactif ; un format de tirage épuisé est grisé dans la liste ; un tirage entièrement épuisé affiche « Sold out » / « Épuisé ».
+- **Photos** : la première en grand, les autres en vignettes sous l'image (les mises en situation des tirages, par exemple).
+- **Traductions** : chaque carte garde son identifiant Wix (`data-wix-id`) et le texte anglais que nous avons traduit (`data-source`). Tant que ce texte n'a pas changé dans Wix, la page française garde notre traduction. Si Lisa le modifie, la page française montre son nouveau texte tel quel, jamais une traduction de notre cru, jusqu'à la mise à jour de la traduction (`outils/boutique_wix.py`).
+- **Secours** : si Wix ne répond pas, les cartes écrites par le générateur restent affichées telles quelles.
+- Le bouton « Add to basket » garde l'identifiant du produit et de la variante Wix, prêts pour le vrai panier (étape 2).
+- Vérifié en navigateur : vraies réponses Wix (pages EN et FR, 8 appels), réponses simulées (original vendu, prix changé, format épuisé, tirage épuisé, produit retiré, texte modifié, deux nouveaux produits, devise GBP, vignettes, filtres, ajout au panier), panne de Wix.
 
 ## v8.2 · texture de la cire à gratter (mail de Lisa du 9 décembre 2026)
 
