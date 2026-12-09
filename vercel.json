@@ -733,6 +733,86 @@
       "permanent": false
     },
     {
+      "source": "/product-page/blissful-light",
+      "destination": "/available-works/blissful-light",
+      "permanent": false
+    },
+    {
+      "source": "/fr/product-page/blissful-light",
+      "destination": "/fr/oeuvres-disponibles/blissful-light",
+      "permanent": false
+    },
+    {
+      "source": "/product-page/among-bark-and-bloom",
+      "destination": "/available-works/among-bark-and-bloom",
+      "permanent": false
+    },
+    {
+      "source": "/fr/product-page/among-bark-and-bloom",
+      "destination": "/fr/oeuvres-disponibles/among-bark-and-bloom",
+      "permanent": false
+    },
+    {
+      "source": "/product-page/surface-currents",
+      "destination": "/available-works/surface-currents",
+      "permanent": false
+    },
+    {
+      "source": "/fr/product-page/surface-currents",
+      "destination": "/fr/oeuvres-disponibles/surface-currents",
+      "permanent": false
+    },
+    {
+      "source": "/product-page/stand-tall-and-follow-the-light-with-alum",
+      "destination": "/available-works/stand-tall-and-follow-the-light-with-alum",
+      "permanent": false
+    },
+    {
+      "source": "/fr/product-page/stand-tall-and-follow-the-light-with-alum",
+      "destination": "/fr/oeuvres-disponibles/stand-tall-and-follow-the-light-with-alum",
+      "permanent": false
+    },
+    {
+      "source": "/product-page/wheredoibegin",
+      "destination": "/available-works/wheredoibegin",
+      "permanent": false
+    },
+    {
+      "source": "/fr/product-page/wheredoibegin",
+      "destination": "/fr/oeuvres-disponibles/wheredoibegin",
+      "permanent": false
+    },
+    {
+      "source": "/product-page/nerida",
+      "destination": "/available-works/nerida",
+      "permanent": false
+    },
+    {
+      "source": "/fr/product-page/nerida",
+      "destination": "/fr/oeuvres-disponibles/nerida",
+      "permanent": false
+    },
+    {
+      "source": "/product-page/glub-glub-glub",
+      "destination": "/available-works/glub-glub-glub",
+      "permanent": false
+    },
+    {
+      "source": "/fr/product-page/glub-glub-glub",
+      "destination": "/fr/oeuvres-disponibles/glub-glub-glub",
+      "permanent": false
+    },
+    {
+      "source": "/product-page/chasing-the-ephemeral",
+      "destination": "/available-works/chasing-the-ephemeral",
+      "permanent": false
+    },
+    {
+      "source": "/fr/product-page/chasing-the-ephemeral",
+      "destination": "/fr/oeuvres-disponibles/chasing-the-ephemeral",
+      "permanent": false
+    },
+    {
       "source": "/product-page/:slug*",
       "destination": "/available-works",
       "permanent": false

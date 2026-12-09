@@ -1,4 +1,4 @@
-# Lisa Cirenza · maquette v8.3 (direction « Strates », série « A Record of Time »)
+# Lisa Cirenza · maquette v8.4 (direction « Strates », série « A Record of Time »)
 
 Site statique (HTML, CSS, JavaScript), sans étape de construction, prêt pour Vercel.
 Adresse de la maquette : https://cirenza-maquette.vercel.app
@@ -8,7 +8,7 @@ Adresse de la maquette : https://cirenza-maquette.vercel.app
 - Site final : **Wix Headless**. Notre code reste la vitrine (GitHub, hébergement comme la maquette, branches de prévisualisation et retour en arrière inchangés) ; Wix sert de coulisses (Wix Stores, paiements, collections CMS que Lisa modifie).
 - `vercel.json` : adresses propres (`cleanUrls`), noindex (`X-Robots-Tag`), en-têtes de sécurité de base, redirection des anciennes adresses (Molten Magic et Alpine Pause vers Alpine Encaustics, l'ancienne salle récente vers A Record of Time). Jamais de `X-Frame-Options` : la maquette s'affiche dans le module Wix « Intégrer un site ».
 - Polices hébergées avec le site (`assets/polices`) : Lora (titres et texte), Fraunces (le nom de Lisa seulement) et IBM Plex Mono, licence SIL OFL.
-- Formulaires envoyés au site Wix Headless de test (Wix Forms). Boutique lue en direct dans son Wix Stores (prix, formats, stock, photos). Panier et paiements encore simulés : rien n'est débité.
+- Formulaires envoyés au site Wix Headless de test (Wix Forms). Boutique lue en direct dans son Wix Stores (prix, formats, stock, photos), une page dédiée par œuvre. Panier et paiements encore simulés : rien n'est débité.
 
 ## Une maison, deux côtés (réunion de cadrage)
 
@@ -49,6 +49,18 @@ Les prix ne s'affichent que si `AFFICHER_PRIX = True` dans `outils/generer.py` (
 - appliqué au site : « The Grunge and the Glow of Havana » est vendue (titre exact d'Artwork Archive, retirée de la boutique) ; « Bank » est de 2016 (prix connu, non affiché) ;
 - absentes du site et à importer avec l'export : Where the Mountains Breathe (2025, encaustique sur papier, 34 × 25,5 cm, 145 €), Light Across the Thaw (encaustique sur panneau, 30 × 30 cm, 240 €), Blissful Light (2024, 200 €), Doucement Entrelacés (2024, 80 €), The Silence of Thawing Waters, Talking to the Wild (2023), The Blues (2021), Lost in the trees, and missing the Forest (2019), Cycles, Heat Waves, Chasing the Ephemeral (240 €), UH-Huh (125 €), A moment in Havanna (150 €) ;
 - certaines de ces œuvres sont sans doute parmi les 11 œuvres récentes sans titre de la maquette, mais sans les images rien ne permet de les rapprocher : aucun titre n'a été attribué au hasard.
+
+## v8.4 · une page dédiée par œuvre de la boutique (9 décembre 2026)
+
+Site Wix Headless de TEST uniquement ; cirenza.com n'est pas touché (son plan du site public a seulement été lu pour les adresses).
+
+- **Une page par produit Wix Stores** : `/available-works/<slug>` en anglais, `/fr/oeuvres-disponibles/<slug>` en français (même slug que dans Wix). Dans la boutique, l'image et le titre de chaque carte y mènent.
+- **Contenu** : grande image, toutes les photos en vignettes, type (original, tirage), titre, prix, choix du format, bouton du panier, description, « Enquire about this work » (courriel à atelier@, comme sur le Portfolio), livraison et retrait, lien vers les CGV. Retour « All available works ».
+- **En direct, comme les cartes** : la page relit Wix Stores à l'ouverture (prix, formats, stock, photos, texte). Original vendu : « Sold » / « Vendu ». Produit retiré ou masqué dans Wix : « This work is no longer available. » / « Cette œuvre n'est plus disponible. », sans prix ni bouton. Si Wix ne répond pas, la page du générateur reste telle quelle.
+- **Nouveau produit ajouté par Lisa** : sa carte apparaît dans la boutique et mène à une page « libre » (`/available-work?slug=…`, `/fr/oeuvre-disponible?slug=…`), remplie entièrement en direct. À la génération suivante du site, il reçoit sa page à adresse propre (ajouter le produit dans `outils/boutique_wix.py`).
+- **Référencement** : titre, description, adresse canonique, liens anglais / français, image de partage et données structurées `Product` (prix et disponibilité mis à jour par le navigateur d'après Wix) ; pages ajoutées au plan du site et à la recherche du site. La page « libre » est en noindex.
+- **Redirections** (à la bascule) : `/product-page/<slug>` de l'ancien site vers la nouvelle page du même produit ; les autres produits de l'ancien site vont vers la boutique, comme avant.
+- Vérifié en navigateur : vraies réponses Wix (EN, FR, ordinateur et mobile), réponses simulées (prix changé, format épuisé, original vendu, produit retiré, nouveau produit sur la page libre, slug inconnu, devise GBP, vignettes, panier), panne de Wix, navigation boutique → page → retour.
 
 ## v8.3 · boutique lue en direct dans Wix Stores (9 décembre 2026)
 

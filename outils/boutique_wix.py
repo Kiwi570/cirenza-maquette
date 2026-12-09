@@ -9,6 +9,8 @@ Living Life Outside the Lines, Ode to Eau, Posters (masquée).
 v8.3 : ces données servent aux cartes écrites par le générateur (et au secours si Wix ne répond pas) ;
 le navigateur relit ensuite Wix Stores en direct (assets/js/site.js, boutiqueDirecte). Les textes FR
 restent attachés à l'identifiant du produit, avec le texte anglais traduit (data-source).
+v8.4 : « slug » = adresse du produit dans Wix Stores ; c'est aussi l'adresse de sa page sur notre site
+(/available-works/<slug>, /fr/oeuvres-disponibles/<slug>).
 
 Lettre de Lisa du 6 décembre 2026, points 6.1 à 6.6 :
 - Tirages : les cinq tirages en édition limitée à partir de 125 €, visibles (6.2), description 6.5.
@@ -29,13 +31,13 @@ CERTIFICAT_ORIGINAL = {
 
 # Description existante dans Wix (texte de Lisa, non traduit), image principale (identifiant Wix et taille d'origine)
 ORIGINAUX = [
-    {"id": "76782d66-fb6c-4174-9fc4-aecf362ed0d5", "nom": "Blissful Light", "prix": 200,
+    {"id": "76782d66-fb6c-4174-9fc4-aecf362ed0d5", "nom": "Blissful Light", "slug": "blissful-light", "prix": 200,
      "description": ["20 x 19.5 cm", "Encaustics on board"],
      "image": ("2d5176_b8ef961de8424e2b9a2c3e14b0abb12d~mv2.jpeg", 1200, 1187)},
-    {"id": "f44bf9ea-144f-4b41-bb50-9b166a8c90ba", "nom": "Among Bark and Bloom", "prix": 175,
+    {"id": "f44bf9ea-144f-4b41-bb50-9b166a8c90ba", "nom": "Among Bark and Bloom", "slug": "among-bark-and-bloom", "prix": 175,
      "description": ["20 x 20 x 2 cm", "Encaustics on board", "We miss so much upon first glance...", "Nous passons à côté de tant de choses au premier coup d'œil..."],
      "image": ("2d5176_2800e2c1aa7c40f8a737370b950f89b2~mv2.jpg", 3456, 3446)},
-    {"id": "6396c729-ae54-4a5b-8d91-c67422f95f7e", "nom": "Surface Currents", "prix": 175,
+    {"id": "6396c729-ae54-4a5b-8d91-c67422f95f7e", "nom": "Surface Currents", "slug": "surface-currents", "prix": 175,
      "description": ["23 x 16 x 2cm", "Encaustics and oils on paper mounted on board",
                      "Layered strokes and shifting marks move across the plane, capturing the fluid energy of the wax and pigments as they drift and mark the surface."],
      "image": ("2d5176_50a9cb18555049b88acecc44d0e8bf32~mv2.jpg", 2569, 3717)},
@@ -43,26 +45,26 @@ ORIGINAUX = [
 
 # Variantes : (libellé Wix de l'option, SKU, supplément). Prix de base : 125 €.
 TIRAGES = [
-    {"id": "1eddb030-2a4a-4fc5-a0a6-332ad025964d", "nom": "Stand Tall And Follow The Light With Alum", "prix": 125,
+    {"id": "1eddb030-2a4a-4fc5-a0a6-332ad025964d", "nom": "Stand Tall And Follow The Light With Alum", "slug": "stand-tall-and-follow-the-light-with-alum", "prix": 125,
      "image": ("2d5176_63448587ed9b463793e3ed27d6a759b3~mv2.jpg", 1800, 1800),
      "variantes": [("40cm x 40cm, 15.8inches x 15.8inches", "7916350-2771326", 0),
                    ("50cm x 50cm, 19.7inches x 19.7inches - White", "7916350-2771327", 225)]},
-    {"id": "ba5403e1-0ae9-4856-97fe-55f0b0f4b9b6", "nom": "WhereDoIBegin", "prix": 125,
+    {"id": "ba5403e1-0ae9-4856-97fe-55f0b0f4b9b6", "nom": "WhereDoIBegin", "slug": "wheredoibegin", "prix": 125,
      "image": ("2d5176_b11a9e7013bc4c3c93df144e414047c5~mv2.jpg", 1192, 1800),
      "variantes": [("30cm x 42cm, 11.7inches x 16.5inches", "8128479-2771317", 0),
                    ("42cm x 59cm, 16.5inches x 23.4inches - White", "8128479-2771318", 175),
                    ("59cm x 84cm, 23.4inches x 33.1inches - White", "8128479-2771319", 575)]},
-    {"id": "50e16f38-846e-4b34-b89c-d81cd536f6d0", "nom": "Nerida", "prix": 125,
+    {"id": "50e16f38-846e-4b34-b89c-d81cd536f6d0", "nom": "Nerida", "slug": "nerida", "prix": 125,
      "image": ("2d5176_117a0d1d981746e386064ecb87e01192~mv2.jpg", 1800, 1271),
      "variantes": [("30cm x 42cm, 11.7inches x 16.5inches", "8114406-2754280", 0),
                    ("42cm x 59cm, 16.5inches x 23.4inches - White", "8114406-2771219", 175),
                    ("59cm x 84cm, 23.4inches x 33.1inches - White", "8114406-2761409", 575)]},
-    {"id": "90582670-58b9-409e-bc58-1472f44c7b1e", "nom": "Glub Glub Glub", "prix": 125,
+    {"id": "90582670-58b9-409e-bc58-1472f44c7b1e", "nom": "Glub Glub Glub", "slug": "glub-glub-glub", "prix": 125,
      "image": ("2d5176_ac12b4682fd1462fa727b775dc200ec5~mv2.jpg", 1273, 1800),
      "variantes": [("30cm x 42cm, 11.7inches x 16.5inches", "8032344-2697871", 0),
                    ("42cm x 59cm, 16.5inches x 23.4inches - White", "8032344-2771295", 175),
                    ("59cm x 84cm, 23.4inches x 33.1inches - White", "8032344-2761184", 575)]},
-    {"id": "acb8fbc7-240c-4bf5-b86e-2a3ae323ce0f", "nom": "Chasing The Ephemeral", "prix": 125,
+    {"id": "acb8fbc7-240c-4bf5-b86e-2a3ae323ce0f", "nom": "Chasing The Ephemeral", "slug": "chasing-the-ephemeral", "prix": 125,
      "image": ("2d5176_ddc82214167c4d449c212dc232b15975~mv2.jpg", 1800, 1273),
      "variantes": [("30cm x 42cm, 11.7inches x 16.5inches", "7916348-2609530", 0),
                    ("42cm x 59cm, 16.5inches x 23.4inches", "7916348-2771310", 175),
