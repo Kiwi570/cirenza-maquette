@@ -118,8 +118,8 @@ PAGES = {
         "description": {"en": "Ask about a work, a retreat, a private course or an event: write to Lisa Cirenza or visit Espace Créa-Tea-Vité, 27 Passage du Mont Blanc, La Clusaz.",
                         "fr": "Une œuvre, une retraite, un cours privé ou un événement : écrivez à Lisa Cirenza ou passez à l'Espace Créa-Tea-Vité, 27 Passage du Mont Blanc, à La Clusaz."}},
     "horaires": {
-        "titre": {"en": "Opening hours editor (mock-up tool)", "fr": "Éditeur des horaires (outil de la maquette)"},
-        "description": {"en": "Mock-up tool to edit the opening hours of Espace Créa-Tea-Vité.", "fr": "Outil de la maquette pour modifier les horaires de l'Espace Créa-Tea-Vité."}},
+        "titre": {"en": "Opening hours editor (internal tool)", "fr": "Éditeur des horaires (outil interne)"},
+        "description": {"en": "Internal tool to edit the opening hours of Espace Créa-Tea-Vité.", "fr": "Outil interne pour modifier les horaires de l'Espace Créa-Tea-Vité."}},
 }
 
 SUFFIXE_SALLE = {"en": "Works · Lisa Cirenza", "fr": "Œuvres · Lisa Cirenza"}

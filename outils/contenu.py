@@ -227,9 +227,10 @@ PHOTOS_ANNEES = {2016: "conferences/from-oil-paint-to-pixels-affiche", 2017: "ex
                  2019: "expositions/salon-automne-2019-paris", 2022: "expositions/art-below-affiche-regards", 2025: "expositions/salon-beaux-arts-galerie",
                  2015: "expositions/kyoto-rencontre", 2014: "expositions/bermondsey-gallery-salle", 2024: "espace/visiteuse-contemplation", 2026: "exposition-en-cours/affiche-vernissage-bnt"}
 
-# v7 · Devises affichées (EUR, GBP, USD, JPY). Le paiement reste en euros. Taux d'exemple pour la maquette ;
-# site final : taux du jour de Wix (API Currency Converter, source XE, mise à jour quotidienne).
-DEVISES = {"base": "EUR", "date": "2026-11-20", "exemple": True, "taux": {"GBP": 0.87, "USD": 1.16, "JPY": 178}}
+# v7 · Devises affichées (EUR, GBP, USD, JPY). Le paiement reste en euros.
+# v8.8 · le site lit le taux du jour chez Wix (API Currency Converter, source XE, mise à jour quotidienne) quand le visiteur
+# choisit une devise. Les taux ci-dessous (relevés chez Wix le 9 décembre 2026) ne servent que si Wix ne répond pas.
+DEVISES = {"base": "EUR", "date": "2026-12-09", "exemple": True, "taux": {"GBP": 0.835, "USD": 1.086, "JPY": 174.6}}
 
 # v7 · Brief de Lisa : un seul bouton optionnel par œuvre, « Read the story and watch the video », qui ouvre l'article
 # du blog où se trouve la vidéo. Sur le site final, ce lien est le seul champ tenu côté site (collection Wix CMS

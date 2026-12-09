@@ -1,5 +1,36 @@
 # Historique
 
+## v8.8 · 9 décembre 2026 · audit complet avant la bascule
+
+Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.
+
+Audit : 93 pages lues une à une (liens, ancres, images, champs, données structurées, plan du site), puis ouvertes en navigateur sur ordinateur et sur téléphone (erreurs de script, images, défilement horizontal, accessibilité WCAG A et AA), les 162 anciennes adresses testées en ligne, et tous les parcours rejoués (boutique, fiches, panier, formulaires, cookies, rétractation).
+
+Corrigé :
+- Téléphone : le bouton du menu n'avait plus de nom pour les lecteurs d'écran. Il s'appelle de nouveau « Menu », puis « Close » / « Fermer » une fois ouvert.
+- Téléphone : la barre du haut était en 12 px et le nom du lieu coupé (« Espace … »). Elle passe à 13 px ; le statut des horaires s'affiche en entier, seul sur les écrans étroits, avec « Espace » dès 400 px de large.
+- Téléphone : noms de la carte des retraites agrandis ; petits liens (« Paramètres des cookies », « Rechercher », changement de langue, liens fléchés) portés à 24 px de haut au moins.
+- Accueil : le bouton « Prints » / « Tirages » n'appliquait pas le filtre (le filtre était écrit après l'ancre). Il arrive maintenant sur les tirages.
+- Clavier : les bandes de photos, le panorama de l'Espace et les tableaux des pages légales (quand ils défilent) peuvent recevoir le focus et portent un nom.
+- Contraste : la pastille de l'altimètre est opaque (son texte ambre passait sous le seuil AA au-dessus du pied de page bleu).
+- Devises : les équivalents en livres, dollars et yens utilisaient des taux d'exemple du 20 novembre (4 à 7 % d'écart). Le site lit maintenant le taux du jour chez Wix (Currency Converter, source XE) au moment où le visiteur choisit une devise ; rien n'est gardé dans le navigateur. Si Wix ne répond pas, des taux de repli du 9 décembre servent.
+- Plan du site : la page de recherche (non indexée) n'y figure plus ; la page 404 est toujours « noindex ».
+- Éditeur des horaires (page cachée) : « outil interne » au lieu de « outil de la maquette ».
+
+Préparé pour la bascule :
+- Option `--lancement` du générateur : indexation ouverte (82 pages, les 11 pages privées ou techniques restent « noindex »), adresses canoniques, plan du site et données structurées sur `https://www.cirenza.com`, 170 redirections permanentes, plus d'en-tête `X-Robots-Tag`, fichiers `_redirects` et `_headers` pour Cloudflare Pages ou Netlify. Vérifié dans une copie ; la maquette en ligne ne change pas.
+
+Constaté, non corrigé :
+- Les 21 liens externes vers d'autres sites (presse, réseaux, cartes) n'ont pas pu être ouverts depuis l'outil de développement (réseau fermé) : à cliquer une fois à la main. Trois sont en `http://` (bit.ly, Made in Shoreditch, archive Mailchimp).
+- L'effet de lecture mot à mot (accueil, presse) affiche les mots en clair avant leur lecture : contraste faible voulu, plein contraste une fois lus.
+- Sept titres de page dépassent 70 caractères (Google les coupera).
+
+Reste à faire avant de pointer le domaine (dépend des accès de Lisa) :
+- Paiement : le panier affiche encore « Commande test : aucun paiement n'a été prélevé ». À remplacer par le paiement Wix de son site (Stripe de la SAS, acompte de 200 €, e-mail de commande : 4.5, 10.1, 10.2).
+- Formulaires, boutique et accusé de réception vivent sur le site Wix de test : à recréer ou relier sur son site.
+- Quatre œuvres renvoient vers des articles du blog actuel (« Read the story and watch the video ») : après la bascule, ces adresses mèneront à « Studio notes » tant que le nouveau site n'affiche pas les articles.
+- Mailchimp (5.4), nom de la collection lucite (7.1), choix de l'hébergeur.
+
 ## v8.7 · 9 décembre 2026 · rétractation en ligne (lettre de Lisa, 4.2)
 
 Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.
