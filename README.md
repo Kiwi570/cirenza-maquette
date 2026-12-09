@@ -1,4 +1,4 @@
-# Lisa Cirenza · maquette v8 (direction « Strates », série « A Record of Time »)
+# Lisa Cirenza · maquette v8.1 (direction « Strates », série « A Record of Time »)
 
 Site statique (HTML, CSS, JavaScript), sans étape de construction, prêt pour Vercel.
 Adresse de la maquette : https://cirenza-maquette.vercel.app
@@ -8,7 +8,7 @@ Adresse de la maquette : https://cirenza-maquette.vercel.app
 - Site final : **Wix Headless**. Notre code reste la vitrine (GitHub, hébergement comme la maquette, branches de prévisualisation et retour en arrière inchangés) ; Wix sert de coulisses (Wix Stores, paiements, collections CMS que Lisa modifie).
 - `vercel.json` : adresses propres (`cleanUrls`), noindex (`X-Robots-Tag`), en-têtes de sécurité de base, redirection des anciennes adresses (Molten Magic et Alpine Pause vers Alpine Encaustics, l'ancienne salle récente vers A Record of Time). Jamais de `X-Frame-Options` : la maquette s'affiche dans le module Wix « Intégrer un site ».
 - Polices hébergées avec le site (`assets/polices`) : Lora (titres et texte), Fraunces (le nom de Lisa seulement) et IBM Plex Mono, licence SIL OFL.
-- Formulaires, paniers et paiements simulés : rien n'est envoyé ni débité.
+- Formulaires envoyés au site Wix Headless de test (Wix Forms). Panier et paiements encore simulés : rien n'est débité.
 
 ## Une maison, deux côtés (réunion de cadrage)
 
@@ -49,6 +49,18 @@ Les prix ne s'affichent que si `AFFICHER_PRIX = True` dans `outils/generer.py` (
 - appliqué au site : « The Grunge and the Glow of Havana » est vendue (titre exact d'Artwork Archive, retirée de la boutique) ; « Bank » est de 2016 (prix connu, non affiché) ;
 - absentes du site et à importer avec l'export : Where the Mountains Breathe (2025, encaustique sur papier, 34 × 25,5 cm, 145 €), Light Across the Thaw (encaustique sur panneau, 30 × 30 cm, 240 €), Blissful Light (2024, 200 €), Doucement Entrelacés (2024, 80 €), The Silence of Thawing Waters, Talking to the Wild (2023), The Blues (2021), Lost in the trees, and missing the Forest (2019), Cycles, Heat Waves, Chasing the Ephemeral (240 €), UH-Huh (125 €), A moment in Havanna (150 €) ;
 - certaines de ces œuvres sont sans doute parmi les 11 œuvres récentes sans titre de la maquette, mais sans les images rien ne permet de les rapprocher : aucun titre n'a été attribué au hasard.
+
+## v8.1 · boutique et formulaires sur le site Wix Headless de test (9 décembre 2026)
+
+Tout est sur le site Wix Headless de TEST « Lisa Cirenza – Atelier » (`outils/wix_headless.py`). cirenza.com n'est jamais modifié : son export a seulement été lu.
+
+- **Boutique Wix Stores (catalogue V3)** : les 9 produits de son export, recréés avec leurs SKU, prix, stocks et toutes leurs images (28, importées dans la médiathèque du site de test). Tirages visibles avec la description 6.5, originaux avec leur description et la phrase 6.6, Chasing The Ephemeral sans les deux variantes « White » sans SKU (6.3), 59 × 84 à 600 € (6.4, à confirmer), affiche Stand Tall And Face the Light créée mais masquée. Catégories comme dans son Wix : Original Paintings, Limited Edition Prints, Living Life Outside the Lines, Ode to Eau, Posters (masquée). Identifiants des produits et des variantes : `outils/boutique_wix.py` (pour le futur panier) ; les images de nos pages viennent maintenant du site de test.
+- **Wix Forms** : quatre formulaires créés, avec les libellés et les cases de Lisa mot pour mot : inscription de juin (Painting in Paradise Registration), inscription de septembre (Alpine Creative Pause Registration), contact, lettre d'information. Nos pages envoient leurs réponses avec un jeton de visiteur anonyme, demandé au moment de l'envoi et gardé en mémoire seulement (rien de stocké dans le navigateur). Les choix (logement, niveau, activités, objet du contact) partent en anglais, quelle que soit la langue de la page ; un champ caché indique la langue. Les réponses arrivent dans le tableau de bord Wix du site de test (Formulaires).
+- **Lettre d'information (5.4)** : la case et le formulaire du pied de page inscrivent la personne comme contact Wix abonné aux e-mails. La synchronisation avec Mailchimp reste à brancher (lien du formulaire d'inscription Mailchimp de Lisa, ou accès à son compte).
+- **Contact** : si l'envoi à Wix échoue, le message reste prêt à partir par la messagerie du visiteur, comme avant.
+- Correctif : après l'envoi, le formulaire restait affiché sous le message de remerciement (règle `display: grid` plus forte que `hidden`).
+- Pas encore branché : l'acompte de 200 € et le panier (avec Stripe), prévus ensemble.
+- Note de test : envoyés depuis un serveur de centre de données, les envois sont classés en indésirables par Wix (motif `IP_BLOCKLISTED`). Depuis une connexion normale, ils arrivent dans les réponses. Les envois de test ont été supprimés.
 
 ## v8 · lettre de Lisa du 6 décembre 2026
 

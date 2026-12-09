@@ -25,12 +25,12 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="preload" as="font" type="font/woff2" href="/assets/polices/lora.woff2" crossorigin><style>@font-face{font-family:"LC Lora";src:url("/assets/polices/lora.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}@font-face{font-family:"LC Lora";src:url("/assets/polices/lora-italique.woff2") format("woff2");font-style:italic;font-weight:400 700;font-display:swap}@font-face{font-family:"LC Fraunces";src:url("/assets/polices/fraunces.woff") format("woff");font-style:normal;font-weight:300 800;font-display:swap}@font-face{font-family:"LC Fraunces";src:url("/assets/polices/fraunces-italique.woff") format("woff");font-style:italic;font-weight:300 800;font-display:swap}@font-face{font-family:"LC Plex Mono";src:url("/assets/polices/plex-mono-regular.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}@font-face{font-family:"LC Plex Mono";src:url("/assets/polices/plex-mono-medium.woff") format("woff");font-style:normal;font-weight:500;font-display:swap}</style>
-<link rel="stylesheet" href="/assets/css/site.css?v=8.0">
+<link rel="stylesheet" href="/assets/css/site.css?v=8.1">
 <script>(function(d){d.classList.remove("no-js");d.classList.add("js");try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("mouvement-reduit")}catch(x){}})(document.documentElement);</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["ArtGallery","CafeOrCoffeeShop"],"@id":"https://cirenza-maquette.vercel.app/#espace","name":"Espace Créa-Tea-Vité","description":"Espace Créa-Tea-Vité in La Clusaz, near Lac d'Annecy: gallery, tea room, private bespoke courses, private events and three creative retreats in 2027.","url":"https://cirenza-maquette.vercel.app/espace","image":"https://cirenza-maquette.vercel.app/assets/img/photos/espace-facade-de-nuit-800.webp","address":{"@type":"PostalAddress","streetAddress":"27 Passage du Mont Blanc","postalCode":"74220","addressLocality":"La Clusaz","addressRegion":"Haute-Savoie","addressCountry":"FR"},"telephone":"+33749095492","email":"atelier@cirenza.com","founder":{"@id":"https://cirenza-maquette.vercel.app/#lisa"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":"Thursday","opens":"14:30","closes":"18:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"14:30","closes":"18:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"14:30","closes":"18:30"},{"@type":"OpeningHoursSpecification","validFrom":"2026-11-20","validThrough":"2026-12-02","opens":"00:00","closes":"00:00"}],"sameAs":["https://www.instagram.com/espacecreateavite/"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cirenza-maquette.vercel.app/"},{"@type":"ListItem","position":2,"name":"L'Espace","item":"https://cirenza-maquette.vercel.app/espace"}]}]}</script>
 <script>window.LC_PAGE={"expoFin": "2027-04-30"};</script>
-<script defer src="/assets/js/donnees-en.js?v=8.0"></script>
-<script defer src="/assets/js/site.js?v=8.0"></script>
+<script defer src="/assets/js/donnees-en.js?v=8.1"></script>
+<script defer src="/assets/js/site.js?v=8.1"></script>
 </head>
 <body class="page-espace univers-espace">
 <a class="evitement" href="#contenu">Skip to content</a>
@@ -129,13 +129,14 @@
   <div class="lettre__contenu">
     <h2 class="titre-section"><span data-lettres>Musings, Invites, and Updates</span></h2>
     <p data-apparait>New work, collectors&#x27; editions and retreats: be the first to know.</p>
-    <form class="lettre__form" data-lettre novalidate>
+    <form class="lettre__form" data-lettre data-wix-form="5377d764-9f2b-4b1f-8cff-239c3c91e3da" data-wix-champs="{&quot;email&quot;:&quot;email_1b3aa5&quot;,&quot;abonnement&quot;:&quot;newsletter_26fb2e&quot;,&quot;liste&quot;:&quot;list_9e9c23&quot;,&quot;langue&quot;:&quot;page_language_0b3fe4&quot;}" novalidate>
       <label class="vh" for="lettre-email">Email</label>
       <input id="lettre-email" type="email" name="email" autocomplete="email" placeholder="your@email.com" required>
       <input type="hidden" name="liste" value="en-collectionneurs-retraites">
       <button class="bouton aimant" type="submit"><span>Subscribe</span></button>
       <p class="lettre__liste">You will join the English list: collectors and retreats.</p>
       <p class="lettre__merci" hidden tabindex="-1">Thanks!</p>
+      <p class="lettre__erreur" hidden role="alert">Sorry, that didn&#x27;t work. Please try again in a moment.</p>
     </form>
   </div>
 </section>

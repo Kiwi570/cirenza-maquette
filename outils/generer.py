@@ -22,12 +22,13 @@ import seo as SEO  # noqa: E402
 import retraites as R  # noqa: E402
 import carte_experiences as CE  # noqa: E402
 import boutique_wix as BW  # noqa: E402
+import wix_headless as WH  # noqa: E402
 
 SITE = Path(sys.argv[1]).resolve()
 MODE = sys.argv[sys.argv.index("--liens") + 1] if "--liens" in sys.argv else "propres"
 APERCU = "--apercu" in sys.argv
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "8.0"
+VERSION = "8.1"
 AUJ = DT.date.today()
 # Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
 HEURES = HOR.charger(SITE)
@@ -390,7 +391,14 @@ PARENT = {"salle": "oeuvres", "pip": "retraites", "encaustics": "retraites", "st
 RETRAITES_ORDRE = ("pip", "encaustics")
 INSCRIPTION = {"pip": "inscription_pip", "encaustics": "inscription_encaustics"}
 # Formulaires Wix du site actuel (cirenza.com), lus le 20 novembre 2026 : les nouvelles pages enverront leurs réponses à ces mêmes formulaires
-FORMULAIRES_WIX = {"pip": "2ba9da25-399e-45bb-bda7-4c2943805064", "encaustics": "a0aeff52-97e8-42de-abac-6993aecc8c4f"}
+# v8.1 : formulaires Wix Forms du site Headless de TEST (outils/wix_headless.py), jamais ceux de cirenza.com
+FORMULAIRES_WIX = {k: WH.FORMULAIRES[k]["id"] for k in ("pip", "encaustics")}
+
+
+def attrs_wix(cle):
+    """Attributs du formulaire HTML : identifiant du formulaire Wix et correspondance champ HTML → champ Wix."""
+    f = WH.FORMULAIRES[cle]
+    return f' data-wix-form="{f["id"]}" data-wix-champs="{e(json.dumps(f["champs"], separators=(",", ":")))}"'
 NOINDEX_TOUJOURS = {"inscription_pip", "inscription_encaustics", "horaires", "recherche"}
 
 
@@ -1047,13 +1055,14 @@ def lettre_info(lang, prof):
   <div class="lettre__contenu">
     <h2 class="titre-section">{lettres("Musings, Invites, and Updates" if lang == "en" else "Pensées, invitations et nouvelles")}</h2>
     <p data-apparait>{e("New work, collectors' editions and retreats: be the first to know." if lang == "en" else "L'Espace, ses cours, ses événements et ses rendez-vous : soyez informé en premier.")}</p>
-    <form class="lettre__form" data-lettre novalidate>
+    <form class="lettre__form" data-lettre{attrs_wix("lettre")} novalidate>
       <label class="vh" for="lettre-email">Email</label>
       <input id="lettre-email" type="email" name="email" autocomplete="email" placeholder="{e("your@email.com" if lang == "en" else "votre@adresse.fr")}" required>
       <input type="hidden" name="liste" value="{"en-collectionneurs-retraites" if lang == "en" else "fr-espace"}">
       <button class="bouton aimant" type="submit"><span>{e("Subscribe" if lang == "en" else "S'inscrire")}</span></button>
       <p class="lettre__liste">{e(C.LISTES_LETTRE[lang])}</p>
       <p class="lettre__merci" hidden tabindex="-1">{e("Thanks!" if lang == "en" else "Merci !")}</p>
+      <p class="lettre__erreur" hidden role="alert">{e("Sorry, that didn't work. Please try again in a moment." if lang == "en" else "Désolé, l'inscription n'a pas abouti. Réessayez dans un instant.")}</p>
     </form>
   </div>
 </section>'''
@@ -2118,7 +2127,9 @@ def page_contact(lang):
     objets = [("oeuvre", "A work" if lang == "en" else "Une œuvre"), ("commande", "A commission" if lang == "en" else "Une commande"), ("cours_prives", "A bespoke course or workshop" if lang == "en" else "Un cours ou un atelier sur mesure"),
               ("evenement", "A private event" if lang == "en" else "Un événement privé"), ("retraite", "A retreat" if lang == "en" else "Une retraite"), ("autre", "Something else" if lang == "en" else "Autre chose")]
     maison = {"oeuvre": c["courriel"], "commande": c["courriel"], "autre": c["courriel"]}
-    radios = "".join(f'<label class="choix"><input type="radio" name="objet" value="{v}" data-courriel="{maison.get(v, c["courriel_espace"])}"{" checked" if i == 0 else ""}><span>{e(l)}</span></label>' for i, (v, l) in enumerate(objets))
+    # v8.1 : l'objet part en anglais dans Wix Forms, quelle que soit la langue de la page
+    objets_en = {"oeuvre": "A work", "commande": "A commission", "cours_prives": "A bespoke course or workshop", "evenement": "A private event", "retraite": "A retreat", "autre": "Something else"}
+    radios = "".join(f'<label class="choix"><input type="radio" name="objet" value="{v}" data-en="{e(objets_en[v])}" data-courriel="{maison.get(v, c["courriel_espace"])}"{" checked" if i == 0 else ""}><span>{e(l)}</span></label>' for i, (v, l) in enumerate(objets))
     fr = lang == "fr"
 
     def sel(nom, label, options, requis=False):
@@ -2152,7 +2163,7 @@ def page_contact(lang):
 <section class="contact" data-strate="{e(t["nav"]["contact"])}">
   <div class="contact__tete">{surtitre("Let's connect" if lang == "en" else "Restons en lien")}<h1 class="bandeau__titre">{lettres("Let's connect…" if lang == "en" else "Écrivez-moi…")}</h1></div>
   <div class="contact__grille">
-    <form class="formulaire" data-formulaire novalidate>
+    <form class="formulaire" data-formulaire{attrs_wix("contact")} novalidate>
       <fieldset class="champ"><legend>{"About" if lang == "en" else "À propos de"}</legend><div class="choix-groupe">{radios}</div></fieldset>
       <div class="champ" data-pour="oeuvre"><label for="f-oeuvre">{"Which work?" if lang == "en" else "Quelle œuvre ?"}</label><select id="f-oeuvre" name="oeuvre"><option value="">—</option>{opts}</select></div>
       <div class="formulaire__bloc" data-pour="retraite" hidden><div class="champ"><label for="f-retraite">{"Which retreat?" if lang == "en" else "Quelle retraite ?"}</label><select id="f-retraite" name="retraite">{"".join(f'<option value="{k}">{e(RETRAITES[k]["titre"])} · {e(L(lang, RETRAITES[k]["dates"]))}</option>' for k in RETRAITES_ORDRE)}</select></div>{bloc_retraite}</div>
@@ -2163,9 +2174,10 @@ def page_contact(lang):
       {champ("message", "Message", "textarea")}
       <div class="champ champ--case"><label><input type="checkbox" name="accord" required> <span>{e("I agree that Lisa Cirenza may use these details to reply to me." if lang == "en" else "J'accepte que Lisa Cirenza utilise ces informations pour me répondre.")}</span></label><p class="champ__erreur" aria-live="polite"></p></div>
       <p class="formulaire__erreurs" hidden role="alert">{e("Please check the highlighted fields." if lang == "en" else "Vérifiez les champs signalés.")}</p>
-      <button class="bouton aimant" type="submit"><span>{e("Prepare my message" if lang == "en" else "Préparer mon message")}</span></button>
+      <button class="bouton aimant" type="submit"><span>{e("Send" if lang == "en" else "Envoyer")}</span></button>
     </form>
-    <div class="formulaire__merci" hidden tabindex="-1"><h2>{e("Your message is ready" if lang == "en" else "Votre message est prêt")}</h2><p>{e("Nothing has been sent. Open your email app to send it:" if lang == "en" else "Rien n'a été envoyé. Ouvrez votre messagerie pour l'envoyer :")}</p><p><a class="bouton aimant" data-mailto href="mailto:{c["courriel"]}"><span>{e("Open my email" if lang == "en" else "Ouvrir ma messagerie")}</span></a></p></div>
+    <div class="formulaire__merci" hidden tabindex="-1"><h2>{e("Thank you, your message has been sent" if lang == "en" else "Merci, votre message est envoyé")}</h2><p>{e("Lisa will reply as soon as she can." if lang == "en" else "Lisa vous répondra dès que possible.")}</p></div>
+    <div class="formulaire__merci formulaire__secours" hidden tabindex="-1"><h2>{e("Your message is ready" if lang == "en" else "Votre message est prêt")}</h2><p>{e("It could not be sent from the site. Open your email app to send it:" if lang == "en" else "Il n'a pas pu partir depuis le site. Ouvrez votre messagerie pour l'envoyer :")}</p><p><a class="bouton aimant" data-mailto href="mailto:{c["courriel"]}"><span>{e("Open my email" if lang == "en" else "Ouvrir ma messagerie")}</span></a></p></div>
     <aside class="contact__coord">
       {figure_photo(prof, "espace/facade-de-nuit", "The Espace Créa-Tea-Vité at night" if lang == "en" else "L'Espace Créa-Tea-Vité de nuit", "", "fossile", "(max-width: 800px) 86vw, 30vw")}
       <address><strong>{e(c["atelier"])}</strong><br>{e(c["espace"])}<br>{e(c["rue"])}<br>{e(c["ville"])}, {e(c["pays"][lang])}</address>
@@ -2226,6 +2238,7 @@ def donnees_js(lang):
     d = {"langue": lang, "textes": t, "oeuvres": oe, "series": series, "decors": decors,
          "pageContact": C.PAGES["contact"][lang] + (".html" if MODE == "html" else ""),
          "espace": {"horaires": HEURES, "courriel": C.COORD["courriel"]}, "demande": C.COORD["courriel_demande"], "devises": C.DEVISES,
+         "wix": {"client": WH.CLIENT_ID},
          "retraites": {"pip": {"debut": R.PIP["debut"], "titre": R.PIP["titre"]}, "encaustics": {"debut": R.ENCAUSTICS["debut"], "titre": R.ENCAUSTICS["titre"]}}}
     if lang == "fr":
         def corriger(x):
@@ -2511,9 +2524,9 @@ def page_inscription(lang, cle):
         etoile = ' <span aria-hidden="true">*</span>' if requis else ""
         return (f'<div class="champ"><label for="i-{nom}">{e(lib)}{etoile}</label>'
                 f'<input id="i-{nom}" name="{nom}" type="{typ}"{a}{" required" if requis else ""}><p class="champ__erreur" aria-live="polite"></p></div>')
-    opts = "".join(f'<label class="choix choix--long"><input type="radio" name="logement" value="{i + 1}" required><span>{e(x)}</span></label>' for i, x in enumerate(logements))
-    niveaux = "".join(f'<label class="choix choix--long"><input type="radio" name="niveau" value="{i + 1}"><span>{e(x)}</span></label>' for i, x in enumerate(NIVEAUX[lang]))
-    activites = "".join(f'<label class="choix choix--long"><input type="checkbox" name="activites" value="{i + 1}"><span>{e(x)}</span></label>' for i, x in enumerate(ACTIVITES[lang]))
+    opts = "".join(f'<label class="choix choix--long"><input type="radio" name="logement" value="{e(LOGEMENTS["en"][i])}" required><span>{e(x)}</span></label>' for i, x in enumerate(logements))
+    niveaux = "".join(f'<label class="choix choix--long"><input type="radio" name="niveau" value="{e(NIVEAUX["en"][i])}"><span>{e(x)}</span></label>' for i, x in enumerate(NIVEAUX[lang]))
+    activites = "".join(f'<label class="choix choix--long"><input type="checkbox" name="activites" value="{e(ACTIVITES["en"][i])}"><span>{e(x)}</span></label>' for i, x in enumerate(ACTIVITES[lang]))
     corps = f'''
 <section class="inscription" data-strate="{e(titre_f)}">
   <div class="inscription__tete">
@@ -2522,7 +2535,7 @@ def page_inscription(lang, cle):
     <p class="bandeau__accroche">{e(sous)}</p>
     {bloc_entite(lang)}
   </div>
-  <form class="formulaire inscription__form" data-inscription data-wix-form-id="{FORMULAIRES_WIX[cle]}" novalidate>
+  <form class="formulaire inscription__form" data-inscription{attrs_wix(cle)} novalidate>
     <div class="formulaire__deux">{champ("prenom", "First name" if not fr else "Prénom", "text", True, "given-name")}{champ("nom", "Last name" if not fr else "Nom", "text", True, "family-name")}</div>
     <div class="formulaire__deux">{champ("email", "Email" if not fr else "Courriel", "email", True, "email")}{champ("tel", "Phone" if not fr else "Téléphone", "tel", False, "tel")}</div>
     <fieldset class="champ"><legend>{e("Address" if not fr else "Adresse")} <span aria-hidden="true">*</span></legend>
@@ -2543,6 +2556,7 @@ def page_inscription(lang, cle):
       <p class="note">{e("Please do take the time to read the payment schedule and cancellation policy," if not fr else "Prenez le temps de lire l'échéancier de paiement et les conditions d'annulation,")} <a href="{lien(lang, "conditions", prof)}">{e("by clicking this link." if not fr else "en suivant ce lien.")}</a> {e("And don't hesitate to ask me questions." if not fr else "Et n'hésitez pas à me poser vos questions.")}</p><p class="champ__erreur" aria-live="polite"></p></div>
     {cases_atelier(lang, prof)}
     <p class="formulaire__erreurs" hidden role="alert">{e("Please check the highlighted fields." if not fr else "Vérifiez les champs signalés.")}</p>
+    <p class="formulaire__erreurs formulaire__envoi" hidden role="alert">{e("Sorry, your registration could not be sent. Please try again in a moment, or write to atelier@cirenza.com." if not fr else "Désolé, votre inscription n'a pas pu partir. Réessayez dans un instant, ou écrivez à atelier@cirenza.com.")}</p>
     <button class="bouton aimant" type="submit"><span>{e("Submit" if not fr else "Envoyer")}</span></button>
   </form>
   <div class="formulaire__merci inscription__merci" hidden tabindex="-1">

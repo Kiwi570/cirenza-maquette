@@ -1598,11 +1598,88 @@
     }
   };
 
-  /* ------------------------------------------------------------ formulaires (simulés) */
+  /* ------------------------------------------------------------ v8.1 · envoi des formulaires à Wix Forms (site Wix Headless de test)
+     Jeton de visiteur anonyme demandé au moment de l'envoi, gardé en mémoire seulement : rien n'est stocké dans le navigateur.
+     Chaque formulaire porte data-wix-form (identifiant) et data-wix-champs (champ HTML → champ Wix). */
+  var wixJeton = null;
+  function wixDemanderJeton() {
+    var client = D.wix && D.wix.client;
+    if (!client) return Promise.reject(new Error('wix : clientId absent'));
+    if (wixJeton && wixJeton.fin > Date.now() + 60000) return Promise.resolve(wixJeton.valeur);
+    return fetch('https://www.wixapis.com/oauth2/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clientId: client, grantType: 'anonymous' })
+    }).then(function (r) { if (!r.ok) throw new Error('wix : jeton ' + r.status); return r.json(); })
+      .then(function (j) { wixJeton = { valeur: j.access_token, fin: Date.now() + (j.expires_in || 3600) * 1000 }; return wixJeton.valeur; });
+  }
+  function wixChamps(f) {
+    try { return JSON.parse(f.getAttribute('data-wix-champs') || '{}'); } catch (e) { return {}; }
+  }
+  // lit les champs du formulaire qui ont un équivalent Wix ; ignore les blocs masqués et les champs vides
+  function wixLire(f) {
+    var champs = wixChamps(f), v = {};
+    Object.keys(champs).forEach(function (n) {
+      if (n === 'langue') { v[n] = D.langue; return; }
+      var el = f.elements[n];
+      if (!el) return;
+      if (!el.tagName) { // plusieurs cases ou boutons radio du même nom
+        var liste = Array.prototype.slice.call(el);
+        if (!liste.length || liste[0].closest('[hidden]')) return;
+        if (liste[0].type === 'checkbox') v[n] = liste.filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
+        else { var c = liste.filter(function (x) { return x.checked; })[0]; if (c) v[n] = c.value; }
+        return;
+      }
+      if (el.closest('[hidden]')) return;
+      if (el.type === 'checkbox') { v[n] = el.checked; return; }
+      if (el.type === 'radio') { if (el.checked) v[n] = el.value; return; }
+      var t = (el.value || '').trim();
+      if (!t) return;
+      if (el.type === 'number') { if (!isNaN(Number(t))) v[n] = Number(t); return; }
+      v[n] = t;
+    });
+    return v;
+  }
+  function wixEnvoyer(f, valeurs) {
+    var id = f.getAttribute('data-wix-form'), champs = wixChamps(f), donnees = {};
+    if (!id) return Promise.reject(new Error('wix : formulaire absent'));
+    Object.keys(valeurs).forEach(function (n) {
+      var x = valeurs[n];
+      if (!champs[n] || x === '' || x === null || x === undefined || (Array.isArray(x) && !x.length)) return;
+      donnees[champs[n]] = x;
+    });
+    function essai() {
+      return wixDemanderJeton().then(function (jeton) {
+        return fetch('https://www.wixapis.com/form-submission-service/v4/submissions', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': jeton },
+          body: JSON.stringify({ submission: { formId: id, submissions: donnees } })
+        });
+      });
+    }
+    return essai().then(function (r) {
+      if (r.status !== 401) return r;
+      wixJeton = null; // jeton expiré : un nouveau, une seule fois
+      return essai();
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var err = new Error('wix : envoi ' + r.status); err.details = j; throw err; }
+        var st = j.submission && j.submission.status;
+        if (st && ['CONFIRMED', 'PENDING', 'PAYMENT_WAITING'].indexOf(st) < 0) throw new Error('wix : statut ' + st);
+        return j.submission;
+      });
+    });
+  }
+  function occupe(f, oui) {
+    var b = $('button[type="submit"]', f);
+    if (b) b.disabled = oui;
+    if (oui) f.setAttribute('aria-busy', 'true'); else f.removeAttribute('aria-busy');
+  }
+
+  /* ------------------------------------------------------------ formulaire de contact (v8.1 : envoyé à Wix Forms ; message prêt à envoyer par courriel en secours) */
   function formulaire() {
     var f = $('[data-formulaire]');
     if (!f) return;
-    var merci = $('.formulaire__merci');
+    var merci = $('.formulaire__merci:not(.formulaire__secours)');
+    var secours = $('.formulaire__secours');
     var blocs = $$('[data-pour]', f);
     var resume = $('.formulaire__erreurs', f);
     function objet() { var r = $('input[name="objet"]:checked', f); return r ? r.value : 'oeuvre'; }
@@ -1661,12 +1738,23 @@
       var corps = [f.elements.message.value.trim(), ''].concat(details.length ? details.concat(['']) : []).concat(coord);
       var radio = $('input[name="objet"]:checked', f);
       var dest = (radio && radio.getAttribute('data-courriel')) || D.espace.courriel;
-      var a = $('[data-mailto]', merci);
+      var a = $('[data-mailto]', secours || merci);
       if (a) a.href = 'mailto:' + dest + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps.join('\n'));
-      f.hidden = true;
-      merci.hidden = false;
-      merci.focus();
-      lissage.aller(merci.getBoundingClientRect().top + scrollY - 120, true);
+      function montrer(bloc) {
+        f.hidden = true;
+        bloc.hidden = false;
+        bloc.focus();
+        lissage.aller(bloc.getBoundingClientRect().top + scrollY - 120, true);
+      }
+      // v8.1 : envoi à Wix Forms ; en cas d'échec, le message reste prêt à partir par courriel
+      var v = wixLire(f);
+      if (radio) v.objet = radio.getAttribute('data-en') || radio.value;
+      var oe = f.elements.oeuvre && f.elements.oeuvre.value;
+      if (v.oeuvre && oe) v.oeuvre = (D.oeuvres[oe] ? D.oeuvres[oe].titreAff : f.elements.oeuvre.options[f.elements.oeuvre.selectedIndex].text) + ' (' + oe + ')';
+      if (v.retraite && f.elements.retraite) v.retraite = f.elements.retraite.options[f.elements.retraite.selectedIndex].text;
+      occupe(f, true);
+      wixEnvoyer(f, v).then(function () { montrer(merci); }, function () { montrer(secours || merci); })
+        .then(function () { occupe(f, false); });
     });
   }
   function lettres() {
@@ -1676,8 +1764,16 @@
         var i = f.elements.email;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((i.value || '').trim())) { i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
         i.removeAttribute('aria-invalid');
-        var m = $('.lettre__merci', f);
-        m.hidden = false; m.focus();
+        var m = $('.lettre__merci', f), err = $('.lettre__erreur', f);
+        if (err) err.hidden = true;
+        var v = wixLire(f);
+        v.abonnement = true; // s'inscrire à la lettre = consentement à la recevoir (contact Wix abonné)
+        occupe(f, true);
+        wixEnvoyer(f, v).then(function () {
+          m.hidden = false; m.focus();
+        }, function () {
+          if (err) err.hidden = false;
+        }).then(function () { occupe(f, false); });
       });
     });
   }
@@ -2218,8 +2314,9 @@
     });
   }
 
-  /* ------------------------------------------------------------ v6 · formulaires d'inscription aux retraites (maquette : rien n'est envoyé)
-     Sur le site final, les réponses partent au même formulaire Wix (data-wix-form-id), puis l'acompte de 200 € est encaissé. */
+  /* ------------------------------------------------------------ v6 · formulaires d'inscription aux retraites
+     v8.1 : les réponses partent au formulaire Wix Forms du site Headless de test (data-wix-form).
+     L'acompte de 200 € viendra avec le panier Wix (pas encore branché). */
   function inscriptions() {
     $$('[data-inscription]').forEach(function (f) {
       var merci = f.parentNode.querySelector('.inscription__merci');
@@ -2250,8 +2347,15 @@
         } else if (sante) erreur(sante, '');
         if (premier) { resume.hidden = false; premier.focus(); return; }
         resume.hidden = true;
-        f.hidden = true;
-        if (merci) { merci.hidden = false; merci.focus(); }
+        var echec = $('.formulaire__envoi', f);
+        if (echec) echec.hidden = true;
+        occupe(f, true);
+        wixEnvoyer(f, wixLire(f)).then(function () {
+          f.hidden = true;
+          if (merci) { merci.hidden = false; merci.focus(); }
+        }, function () {
+          if (echec) { echec.hidden = false; echec.setAttribute('tabindex', '-1'); echec.focus(); }
+        }).then(function () { occupe(f, false); });
       });
     });
   }
