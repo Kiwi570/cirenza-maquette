@@ -33,7 +33,7 @@ APERCU = "--apercu" in sys.argv
 LANCEMENT = "--lancement" in sys.argv
 DOMAINE = sys.argv[sys.argv.index("--domaine") + 1].rstrip("/") if "--domaine" in sys.argv else "https://www.cirenza.com"
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "8.8"
+VERSION = "8.9"
 AUJ = DT.date.today()
 # Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
 HEURES = HOR.charger(SITE)
@@ -103,7 +103,7 @@ def ajouter(o, sid):
         "technique": o.get("technique"), "edition": o.get("edition"), "annee": o.get("annee"),
         "statut": o.get("statut"), "texte": o.get("texte"), "source": o.get("source"),
         "inventaire": None, "prix": None,
-        "ratio": round(ratio, 4), "t": {k: m[k] for k in ("640", "1600")}, "loupe": "hd" in m,
+        "ratio": round(ratio, 4), "t": {k: m[k] for k in ("640", "1600")}, "t_milieu": m.get("1100"), "loupe": "hd" in m,
         "fond": m["fond"], "accent": m["accent"], "dominante": m["dominante"],
         "alt": o["alt"], "situation": bool(o.get("photo_situation")), "a_confirmer": bool(o.get("image_a_confirmer")),
         "dims_a_verifier": bool(o.get("dims_a_verifier")),
@@ -278,8 +278,11 @@ def prof_de(chemin_fichier):
 
 # ================================================================ images
 def srcset_oeuvre(prof, oid):
+    """v8.9 · trois tailles quand la taille intermédiaire existe (outils/tailles_intermediaires.py) : sans elle, un téléphone
+    à écran dense prenait presque toujours la grande."""
     o = OEUVRES[oid]
-    return f'{asset(prof, f"img/oeuvres/{oid}-640.webp")} {o["t"]["640"][0]}w, {asset(prof, f"img/oeuvres/{oid}-1600.webp")} {o["t"]["1600"][0]}w'
+    milieu = f', {asset(prof, f"img/oeuvres/{oid}-1100.webp")} {o["t_milieu"][0]}w' if o.get("t_milieu") else ""
+    return f'{asset(prof, f"img/oeuvres/{oid}-640.webp")} {o["t"]["640"][0]}w{milieu}, {asset(prof, f"img/oeuvres/{oid}-1600.webp")} {o["t"]["1600"][0]}w'
 
 
 def img_oeuvre(prof, oid, lang, sizes, chargement="lazy", classe="", priorite=False):
@@ -296,6 +299,8 @@ def img_photo(prof, cle, alt, sizes="(max-width: 800px) 92vw, 50vw", classe="", 
     nom = cle.replace("/", "-")
     w, h = m["800"]
     ss = f'{asset(prof, f"img/photos/{nom}-800.webp")} {m["800"][0]}w'
+    if "1200" in m:  # v8.9 · taille intermédiaire pour les téléphones
+        ss += f', {asset(prof, f"img/photos/{nom}-1200.webp")} {m["1200"][0]}w'
     if "1600" in m:
         ss += f', {asset(prof, f"img/photos/{nom}-1600.webp")} {m["1600"][0]}w'
     return (f'<img class="{classe}" src="{asset(prof, f"img/photos/{nom}-800.webp")}" srcset="{ss}" sizes="{sizes}" width="{w}" height="{h}" '
@@ -361,7 +366,9 @@ def figure_oeuvre(prof, oid, lang, liste, sizes="(max-width: 700px) 80vw, 40vw")
             f'{bouton_oeuvre(prof, oid, lang, liste, sizes, "cire-fond")}{cartel(o, lang)}</figure>')
 
 
-def vignette(prof, oid, lang, liste, sizes="(max-width: 700px) 44vw, 18vw", classe="vignette"):
+# v8.9 · « 36vw » sur téléphone (la vignette en occupe 43) : un écran très dense (3 points par pixel) prend ainsi la petite
+# image, à 2,5 points par pixel au moins, au lieu d'une image deux à trois fois plus lourde. L'œuvre s'ouvre toujours en grand.
+def vignette(prof, oid, lang, liste, sizes="(max-width: 700px) 36vw, 18vw", classe="vignette"):
     o = OEUVRES[oid]
     return (f'<figure class="{classe}" style="--ratio:{o["ratio"]}">{bouton_oeuvre(prof, oid, lang, liste, sizes, "cire-fond")}'
             f'<figcaption><span class="cartel__titre{" cartel__titre--vide" if not o["titre"] else ""}">{e(titre(o, lang))}</span></figcaption></figure>')
@@ -477,7 +484,7 @@ def entete(lang, cle, prof, autre_href):
   <a class="entete__marque" href="{lien(lang, "accueil", prof)}"><span class="signature" role="img" aria-label="Lisa Cirenza"></span><span class="vh"> – {e(t["nav"]["accueil"])}</span></a>
   {bascule_univers(lang, cle, prof, "univers--entete")}
   <nav class="entete__nav" aria-label="{"Main navigation" if lang == "en" else "Navigation principale"}"><ul>{nav}</ul></nav>
-  <button class="entete__panier" type="button" data-panier-ouvrir hidden aria-label="{"Open the basket" if lang == "en" else "Ouvrir le panier"}"><span class="entete__panier-a" data-compte-panier="atelier">0</span></button>
+  <button class="entete__panier" type="button" data-panier-ouvrir hidden><span class="vh">{"Open the basket · " if lang == "en" else "Ouvrir le panier · "}</span><span class="entete__panier-a" data-compte-panier="atelier">0</span></button>
   <a class="entete__recherche" href="{lien(lang, "recherche", prof)}" aria-label="{e(t["nav"]["recherche"])}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="entete__recherche-texte">{e(t["nav"]["recherche"])}</span></a>
   <a class="entete__langue" href="{autre_href}" hreflang="{autre}" lang="{autre}"><span class="vh">{e(t["langue_autre"])}</span><span aria-hidden="true">{t["langue_autre_court"]}</span></a>
   <button class="entete__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="entete__menu-texte">{e(t["menu"])}</span><span class="entete__menu-traits" aria-hidden="true"><i></i><i></i><i></i></span></button>
@@ -550,8 +557,8 @@ def polices():
     regles = [
         ("LC Lora", "lora.woff2", "normal", "400 700"),
         ("LC Lora", "lora-italique.woff2", "italic", "400 700"),
-        ("LC Fraunces", "fraunces.woff", "normal", "300 800"),
-        ("LC Fraunces", "fraunces-italique.woff", "italic", "300 800"),
+        ("LC Fraunces", "fraunces.woff2", "normal", "300 800"),  # v8.9 · allégée : lettres latines, axes du titre figés (opsz 144, SOFT 100, WONK 1)
+        ("LC Fraunces", "fraunces-italique.woff2", "italic", "300 800"),
         ("LC Plex Mono", "plex-mono-regular.woff", "normal", "400"),
         ("LC Plex Mono", "plex-mono-medium.woff", "normal", "500"),
     ]
@@ -1490,7 +1497,7 @@ def page_espace(lang):
 </section>
 <section class="histoire-espace" data-strate="{e("From L'Ourson to Créa-Tea-Vité" if lang == "en" else "De L'Ourson à Créa-Tea-Vité")}">
   <div class="video" data-video="{V["id"]}" data-video-h="{V["h"]}" data-effet="video">
-    <button class="video__bouton" type="button" aria-label="{e(("Play the video: " if lang == "en" else "Lire la vidéo : ") + V["legende"][lang])}">
+    <button class="video__bouton" type="button" aria-label="{e(("Play the video: Tour of the Espace. " if lang == "en" else "Lire la vidéo : Visite de l'Espace. ") + V["legende"][lang])}">
       {img_photo(prof, V["image"], "", "(max-width: 900px) 92vw, 52vw", "video__affiche")}
       <span class="video__jouer" aria-hidden="true"><i></i></span>
       <span class="video__duree">{e("Tour of the Espace" if lang == "en" else "Visite de l'Espace")}</span>
@@ -2201,7 +2208,7 @@ def page_boutique(lang):
     <h2 class="titre-section">{lettres("Commissions" if not fr else "Commandes")}</h2>
     <p data-apparait>{bouton("Discuss a commission" if not fr else "Parler d'une commande", lien(lang, "contact", prof) + "?objet=commande")}<a class="bouton bouton--ligne aimant" href="{lien_salle(lang, "commissions", prof)}"><span>{e("Past commissions in the Portfolio" if not fr else "Commandes passées dans le Portfolio")}</span></a></p>
   </div>
-  <div class="commandes__photos">{"".join(f'<span class="commandes__photo">{bouton_oeuvre(prof, oid, lang, "commissions", "(max-width: 700px) 44vw, 16vw")}</span>' for oid in ("b-family-commission", "ski-chalet-commission", "b-if-commission"))}</div>
+  <div class="commandes__photos">{"".join(f'<span class="commandes__photo">{bouton_oeuvre(prof, oid, lang, "commissions", "(max-width: 700px) 30vw, 16vw")}</span>' for oid in ("b-family-commission", "ski-chalet-commission", "b-if-commission"))}</div>
 </section>
 
 <section class="comptoir comptoir--atelier" id="atelier" tabindex="-1" data-strate="{e("Originals and prints" if not fr else "Originaux et tirages")}">
@@ -2473,7 +2480,7 @@ def videos_procede(lang):
         affiche = f"https://static.wixstatic.com/media/{v['id']}f002.jpg/v1/fill/w_640,h_640,enc_auto/file.jpeg"
         src = f"https://video.wixstatic.com/video/{v['id']}/{v['q']}/mp4/file.mp4"
         nom = v["fr"] if fr else v["titre"]
-        items += (f'<li class="video-procede" data-video-mp4="{src}"><button class="video-procede__bouton" type="button" aria-label="{e(("Play: " if not fr else "Lire : ") + nom)}">'
+        items += (f'<li class="video-procede" data-video-mp4="{src}"><button class="video-procede__bouton" type="button" aria-label="{e(("Play: " if not fr else "Lire : ") + nom + ", " + v["duree"])}">'
                   f'<img src="{affiche}" alt="" width="640" height="640" loading="lazy" decoding="async"><span class="video__jouer" aria-hidden="true"><i></i></span>'
                   f'<span class="video-procede__duree">{v["duree"]}</span></button>{consentement_video(lang, "wix")}<p>{e(nom)}</p></li>')
     return (f'<div class="videos-procede"><p class="surtitre"><span>{e("Wax process videos" if not fr else "Vidéos du procédé à la cire")}</span></p><ul class="videos-procede__liste">{items}</ul></div>')

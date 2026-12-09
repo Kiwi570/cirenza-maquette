@@ -963,7 +963,7 @@ section { position: relative; }
 /* panier dans l'en-tête */
 .entete__panier { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px; border: 1px solid var(--ligne-forte); border-radius: 999px; background: none; }
 .entete__panier[hidden] { display: none; }
-.entete__panier span { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; font-family: var(--mono); font-size: .8125rem; color: var(--neige); transition: transform .4s var(--ease); font-weight: 400; }
+.entete__panier span:not(.vh) { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; font-family: var(--mono); font-size: .8125rem; color: var(--neige); transition: transform .4s var(--ease); font-weight: 400; }
 .entete__panier-a { background: var(--atelier); }
 .entete__panier-e { background: var(--espace); }
 .entete__panier span.est-vide { opacity: .35; }
