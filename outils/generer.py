@@ -28,7 +28,7 @@ SITE = Path(sys.argv[1]).resolve()
 MODE = sys.argv[sys.argv.index("--liens") + 1] if "--liens" in sys.argv else "propres"
 APERCU = "--apercu" in sys.argv
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "8.5"
+VERSION = "8.6"
 AUJ = DT.date.today()
 # Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
 HEURES = HOR.charger(SITE)
@@ -513,7 +513,7 @@ def pied(lang, prof, autre_href):
       <p><a href="tel:{c["tel_brut"]}">{e(c["tel"])}</a> · <a href="https://wa.me/{c["tel_brut"].lstrip("+")}"{ext}>WhatsApp</a> · <a href="{lien(lang, "contact", prof)}">{e(t["nav"]["contact"])}</a></p>
     </section>
   </div>
-  <p class="pied__bas"><span>{e(t["pied_droits"])}</span><span class="pied__legal">{" · ".join(f'<a href="{lien(lang, k, prof)}">{e(t["nav"][k])}</a>' for k in LEGAL)}</span><a href="{lien(lang, "recherche", prof)}">{e(t["nav"]["recherche"])}</a>{selecteur_devise(lang)}<button class="pied__cookies" type="button" data-cookies-ouvrir>{e("Cookie settings" if lang == "en" else "Réglages des cookies")}</button><span>{e(t["traduction"])}</span><a href="{autre_href}" hreflang="{autre}" lang="{autre}">{e(t["langue_autre"])}</a></p>
+  <p class="pied__bas"><span>{e(t["pied_droits"])}</span><span class="pied__legal">{" · ".join(f'<a href="{lien(lang, k, prof)}">{e(t["nav"][k])}</a>' for k in LEGAL)}</span><a href="{lien(lang, "recherche", prof)}">{e(t["nav"]["recherche"])}</a>{selecteur_devise(lang)}<button class="pied__cookies" type="button" data-cookies-ouvrir>{e("Cookie settings" if lang == "en" else "Paramètres des cookies")}</button><span>{e(t["traduction"])}</span><a href="{autre_href}" hreflang="{autre}" lang="{autre}">{e(t["langue_autre"])}</a></p>
 </footer>'''
 
 
@@ -537,7 +537,7 @@ def consentement_video(lang, hote):
         msg = "This video is hosted by Wix and plays once you accept optional cookies." if not fr else "Cette vidéo est hébergée par Wix et se lit après votre accord pour les cookies facultatifs."
     return (f'<p class="video__consentement" data-consentement-video><span>{e(msg)}</span> '
             f'<button type="button" class="video__accepter" data-accepter-jouer>{e("Accept and play" if not fr else "Accepter et lire")}</button> '
-            f'<button type="button" class="lien-bouton" data-cookies-ouvrir>{e("Cookie settings" if not fr else "Réglages des cookies")}</button></p>')
+            f'<button type="button" class="lien-bouton" data-cookies-ouvrir>{e("Cookie settings" if not fr else "Paramètres des cookies")}</button></p>')
 
 
 def polices():
@@ -2338,6 +2338,19 @@ def page_404():
 
 
 # ================================================================ données JS
+def tableau_cookies(lang):
+    """v8.6 · vue détaillée du bandeau (lettre de Lisa, 4.1) : les catégories du tableau de sa politique de cookies, mot pour mot."""
+    src = (ICI / "legal" / f"politique_cookies-{lang}.html").read_text(encoding="utf-8")
+
+    def cellules(rang, balise):
+        return [H.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(rf"<{balise}\b[^>]*>(.*?)</{balise}>", rang, flags=re.S)]
+
+    rangs = re.findall(r"<tr\b[^>]*>(.*?)</tr>", src, flags=re.S)
+    entetes, lignes = cellules(rangs[0], "th"), [cellules(r, "td") for r in rangs[1:]]
+    assert src.count("<table") == 1 and len(entetes) == 4 and lignes and all(len(l) == 4 for l in lignes), "tableau de la politique de cookies inattendu"
+    return {"entetes": entetes, "lignes": lignes}
+
+
 def donnees_js(lang):
     t = C.T[lang]
     oe = {}
@@ -2361,6 +2374,7 @@ def donnees_js(lang):
     d = {"langue": lang, "textes": t, "oeuvres": oe, "series": series, "decors": decors,
          "pageContact": C.PAGES["contact"][lang] + (".html" if MODE == "html" else ""),
          "pageCookies": C.PAGES["politique_cookies"][lang] + (".html" if MODE == "html" else ""),
+         "cookies": tableau_cookies(lang),
          "espace": {"horaires": HEURES, "courriel": C.COORD["courriel"]}, "demande": C.COORD["courriel_demande"], "devises": C.DEVISES,
          "wix": {"client": WH.CLIENT_ID},
          "retraites": {"pip": {"debut": R.PIP["debut"], "titre": R.PIP["titre"]}, "encaustics": {"debut": R.ENCAUSTICS["debut"], "titre": R.ENCAUSTICS["titre"]}}}
@@ -2746,7 +2760,7 @@ def page_legale(lang, cle):
         texte = texte[m.end():]
     else:
         titre_doc = TITRES_LEGAUX[cle][lang]
-    bouton_c = f'<p><button class="bouton" type="button" data-cookies-ouvrir><span>{e("Cookie settings" if lang == "en" else "Réglages des cookies")}</span></button></p>' if cle == "politique_cookies" else ""
+    bouton_c = f'<p><button class="bouton" type="button" data-cookies-ouvrir><span>{e("Cookie settings" if lang == "en" else "Paramètres des cookies")}</span></button></p>' if cle == "politique_cookies" else ""
     corps = f'''
 <section class="texte-long legal" data-strate="{e(titre_doc)}">
   {surtitre("Espace Créa-Tea-Vité · SAS Atelier Truffle")}

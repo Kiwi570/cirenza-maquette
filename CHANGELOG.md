@@ -1,5 +1,16 @@
 # Historique
 
+## v8.6 · 9 décembre 2026 · relecture de la lettre de Lisa, point par point
+
+Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.
+
+- Bandeau cookies (4.1) : bouton « Details » / « Détails ». Il ouvre la vue détaillée : les deux catégories de la politique de cookies de Lisa (Essential, Functional), mot pour mot, lues dans `outils/legal/politique_cookies-<langue>.html`. La case « Functional » est décochée par défaut ; « Save my choice » / « Enregistrer mon choix » enregistre le choix par catégorie. « Accepter » et « Refuser » restent de même taille.
+- Pied de page et page cookies en français : « Paramètres des cookies », comme dans sa politique (au lieu de « Réglages des cookies »).
+- Étiquettes mono (9) : les quatre dernières sous 13 px passent à 13 px (sélecteur Artiste / Espace du menu, petit bouton, « (optional) » des formulaires, message des vidéos du procédé).
+- Relecture complète de la lettre : parties 2, 5, 6, 7, 8 et 9 conformes ; 4.3 et 4.4 conformes.
+- Reste à construire : le bouton de rétractation en ligne (4.2), l'e-mail de commande (4.5), le vrai panier avec Stripe et l'acompte de 200 € (10.1, 10.2), Mailchimp (5.4). Les redirections (10.3) n'existent que dans `vercel.json` : elles sont à créer dans le gestionnaire de redirections Wix au moment de la bascule.
+- Vérifié en navigateur : bandeau (EN, FR, mobile), 77 pages balayées, panier, formulaires.
+
 ## v8.5 · 9 décembre 2026 · nettoyage avant la bascule
 
 Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.

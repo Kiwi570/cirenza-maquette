@@ -24,7 +24,7 @@ Merci pour ta lettre très claire. Je reprends ta numérotation.
 ### 1.2. À quel site Wix et à quel Stripe
 
 - **Aujourd'hui** : la maquette est sur un site Wix de test, dans mon compte (« Lisa Cirenza – Atelier »).
-  - Il n'a ni produits, ni formulaires, ni paiement.
+  - Il a huit produits de test (tes cinq tirages et tes trois originaux, recopiés) et trois formulaires de test. Aucun paiement réel n'y est possible.
   - Il ne touche pas cirenza.com.
 - **Après la séance 1** : le nouveau site est relié à **ton** site Wix actuel :
   - ton compte et ton abonnement Premium (pas de deuxième abonnement) ;
@@ -182,7 +182,8 @@ Toutes sont réalisables, mais **Wix et Mailchimp ne suppriment rien tout seuls 
 - **4.1. Bandeau cookies** : fait sur le nouveau site.
   - « Accepter » et « Refuser » ont la même taille.
   - Rien n'est chargé avant le consentement.
-  - Une vue détaillée liste les catégories.
+  - Le bouton « Details » / « Détails » ouvre la vue détaillée : tes deux catégories (Essential, Functional), mot pour mot, avec le choix par catégorie.
+  - Le lien du pied de page s'appelle « Cookie settings » / « Paramètres des cookies », comme dans ta politique.
   - La page de paiement Wix suit les réglages de confidentialité de ton site Wix : on les règle ensemble à la séance 1.
 - **4.2. Bouton de rétractation** : Wix Stores ne le propose pas tout fait.
   - L'aide Wix (mise à jour le 30 juin 2026) conseille d'ajouter un bouton qui mène à un formulaire. Des applications payantes existent aussi, mais on n'en a pas besoin.
