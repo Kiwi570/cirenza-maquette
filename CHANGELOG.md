@@ -1,5 +1,16 @@
 # Historique
 
+## v8.1 · 9 décembre 2026 · boutique et formulaires sur le site Wix Headless de test
+
+Site Wix Headless de TEST uniquement (`outils/wix_headless.py`) ; cirenza.com n'est pas modifié.
+
+- **Boutique** : 9 produits recréés dans Wix Stores (catalogue V3) d'après l'export de Lisa : 5 tirages visibles (description 6.5), 3 originaux (description + phrase 6.6), affiche masquée ; SKU, prix, stocks et 28 images ; Chasing The Ephemeral sans les variantes « White » (6.3). Cinq catégories comme dans son Wix. Nos pages utilisent les images et les identifiants du site de test (`outils/boutique_wix.py`).
+- **Formulaires** : Wix Forms installé ; inscription de juin, inscription de septembre, contact et lettre d'information créés avec les textes de Lisa mot pour mot. Nos formulaires y envoient leurs réponses (jeton de visiteur anonyme, rien de stocké dans le navigateur) ; choix envoyés en anglais, langue de la page en champ caché.
+- **Lettre d'information** : inscription comme contact Wix abonné ; Mailchimp à relier.
+- **Contact** : bouton « Send / Envoyer » ; message prêt à envoyer par courriel si Wix ne répond pas.
+- Correctif : le formulaire envoyé ne reste plus affiché sous le remerciement.
+- Vérifié en navigateur (envois interceptés) : les 4 formulaires, l'échec du contact, les pages FR et EN ; trois vrais envois de test (contact, juin, lettre) depuis le serveur, puis suppression.
+
 ## v8 · 9 décembre 2026 · lettre de Lisa du 6 décembre
 
 Réponses point par point : `REPONSES-LISA-3.md`. cirenza.com n'est pas modifié (lecture seule).
