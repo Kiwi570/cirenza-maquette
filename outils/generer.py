@@ -28,7 +28,7 @@ SITE = Path(sys.argv[1]).resolve()
 MODE = sys.argv[sys.argv.index("--liens") + 1] if "--liens" in sys.argv else "propres"
 APERCU = "--apercu" in sys.argv
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "8.6"
+VERSION = "8.7"
 AUJ = DT.date.today()
 # Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
 HEURES = HOR.charger(SITE)
@@ -513,7 +513,7 @@ def pied(lang, prof, autre_href):
       <p><a href="tel:{c["tel_brut"]}">{e(c["tel"])}</a> · <a href="https://wa.me/{c["tel_brut"].lstrip("+")}"{ext}>WhatsApp</a> · <a href="{lien(lang, "contact", prof)}">{e(t["nav"]["contact"])}</a></p>
     </section>
   </div>
-  <p class="pied__bas"><span>{e(t["pied_droits"])}</span><span class="pied__legal">{" · ".join(f'<a href="{lien(lang, k, prof)}">{e(t["nav"][k])}</a>' for k in LEGAL)}</span><a href="{lien(lang, "recherche", prof)}">{e(t["nav"]["recherche"])}</a>{selecteur_devise(lang)}<button class="pied__cookies" type="button" data-cookies-ouvrir>{e("Cookie settings" if lang == "en" else "Paramètres des cookies")}</button><span>{e(t["traduction"])}</span><a href="{autre_href}" hreflang="{autre}" lang="{autre}">{e(t["langue_autre"])}</a></p>
+  <p class="pied__bas"><span>{e(t["pied_droits"])}</span><span class="pied__legal">{" · ".join(f'<a href="{lien(lang, k, prof)}">{e(t["nav"][k])}</a>' for k in LEGAL)} · <a class="pied__retractation" href="{lien(lang, "retractation", prof)}">{e(t["nav"]["retractation"])}</a></span><a href="{lien(lang, "recherche", prof)}">{e(t["nav"]["recherche"])}</a>{selecteur_devise(lang)}<button class="pied__cookies" type="button" data-cookies-ouvrir>{e("Cookie settings" if lang == "en" else "Paramètres des cookies")}</button><span>{e(t["traduction"])}</span><a href="{autre_href}" hreflang="{autre}" lang="{autre}">{e(t["langue_autre"])}</a></p>
 </footer>'''
 
 
@@ -2772,6 +2772,54 @@ def page_legale(lang, cle):
     ecrire(chemin, page(lang, cle, chemin, titre_doc, corps, href_autre(lang, cle, prof), {}, "page-legale"))
 
 
+def page_retractation(lang):
+    """v8.7 · rétractation en ligne (lettre de Lisa, 4.2) : l'acheteur indique son nom et sa commande, confirme avec
+    « Confirmer la rétractation » et reçoit aussitôt un accusé de réception par e-mail (automatisation Wix du formulaire)."""
+    t = C.T[lang]
+    fr = lang == "fr"
+    cle = "retractation"
+    chemin = fichier(lang, cle)
+    prof = prof_de(chemin)
+    titre = "Droit de rétractation" if fr else "Right of withdrawal"
+    # Phrase d'introduction : reprise mot pour mot des conditions générales de vente de Lisa (point 9), jamais réécrite ici
+    principe = ("Pour un achat en ligne, vous avez 14 jours pour changer d'avis, sans avoir à vous justifier." if fr
+                else "When you buy online, you have 14 days to change your mind, without giving a reason.")
+    cgv = H.unescape(re.sub(r"<[^>]+>", "", (ICI / "legal" / f"cgv-{lang}.html").read_text(encoding="utf-8")))
+    assert principe in cgv, "la phrase d'introduction de la rétractation ne figure plus dans les CGV de Lisa"
+
+    def champ(nom, lib, typ, auto, aide=""):
+        a = f' autocomplete="{auto}"' if auto else ""
+        note = f'<p class="note">{e(aide)}</p>' if aide else ""
+        return (f'<div class="champ"><label for="r-{nom}">{e(lib)} <span aria-hidden="true">*</span></label>'
+                f'<input id="r-{nom}" name="{nom}" type="{typ}"{a} required>{note}<p class="champ__erreur" aria-live="polite"></p></div>')
+    corps = f'''
+<section class="texte-long legal retractation" data-strate="{e(titre)}">
+  {surtitre("Espace Créa-Tea-Vité · SAS Atelier Truffle")}
+  <h1 class="bandeau__titre">{lettres(titre)}</h1>
+  <div class="texte-long__corps legal__texte">
+    <p>{e(principe)} <a href="{lien(lang, "cgv", prof)}">{e(t["nav"]["cgv"])}{e(" (point 9)" if fr else " (section 9)")}</a></p>
+    <form class="formulaire inscription__form retractation__form" data-inscription{attrs_wix(cle)} novalidate>
+      {champ("nom", "Votre nom" if fr else "Your name", "text", "name")}
+      {champ("email", "Courriel" if fr else "Email", "email", "email")}
+      {champ("commande", "Numéro de commande" if fr else "Order number", "text", "", "Il figure dans le courriel de confirmation de votre commande." if fr else "It is in your order confirmation email.")}
+      <p class="formulaire__erreurs" hidden role="alert">{e("Vérifiez les champs signalés." if fr else "Please check the highlighted fields.")}</p>
+      <p class="formulaire__erreurs formulaire__envoi" hidden role="alert">{e("Désolé, votre rétractation n'a pas pu partir. Réessayez dans un instant, ou écrivez à atelier@cirenza.com." if fr else "Sorry, your withdrawal could not be sent. Please try again in a moment, or write to atelier@cirenza.com.")}</p>
+      <button class="bouton aimant" type="submit"><span>{e("Confirmer la rétractation" if fr else "Confirm withdrawal")}</span></button>
+    </form>
+    <div class="formulaire__merci inscription__merci" hidden tabindex="-1">
+      <h2>{e("Rétractation reçue" if fr else "Withdrawal received")}</h2>
+      <p>{e("Nous avons bien reçu votre rétractation. Un accusé de réception vient de partir à l'adresse " if fr else "We have received your withdrawal. An acknowledgment of receipt has just been sent to ")}<strong data-recu="email"></strong>.</p>
+      <dl class="recu">
+        <div><dt>{e("Nom" if fr else "Name")}</dt><dd data-recu="nom"></dd></div>
+        <div><dt>{e("Numéro de commande" if fr else "Order number")}</dt><dd data-recu="commande"></dd></div>
+        <div><dt>{e("Reçue le" if fr else "Received")}</dt><dd data-recu="date"></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>'''
+    ecrire(chemin, page(lang, cle, chemin, titre, corps, href_autre(lang, cle, prof), {}, "page-legale"))
+
+
 def page_recherche(lang):
     t = C.T[lang]
     fr = lang == "fr"
@@ -2931,6 +2979,7 @@ for lang in LANGS:
     page_recherche(lang)
     for _k in LEGAL:
         page_legale(lang, _k)
+    page_retractation(lang)
     donnees_js(lang)
 page_404()
 # Maquette : pas d'indexation (le site actuel garde son référencement), en-têtes de sécurité de base,

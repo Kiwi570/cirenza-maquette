@@ -1,4 +1,4 @@
-# Lisa Cirenza · maquette v8.6 (direction « Strates », série « A Record of Time »)
+# Lisa Cirenza · maquette v8.7 (direction « Strates », série « A Record of Time »)
 
 Site statique (HTML, CSS, JavaScript), sans étape de construction, prêt pour Vercel.
 Adresse de la maquette : https://cirenza-maquette.vercel.app
@@ -8,7 +8,7 @@ Adresse de la maquette : https://cirenza-maquette.vercel.app
 - Site final : **Wix Headless**. Notre code reste la vitrine (GitHub, hébergement comme la maquette, branches de prévisualisation et retour en arrière inchangés) ; Wix sert de coulisses (Wix Stores, paiements, collections CMS que Lisa modifie).
 - `vercel.json` : adresses propres (`cleanUrls`), noindex (`X-Robots-Tag`), en-têtes de sécurité de base, redirection des anciennes adresses (Molten Magic et Alpine Pause vers Alpine Encaustics, l'ancienne salle récente vers A Record of Time). Jamais de `X-Frame-Options` : la maquette s'affiche dans le module Wix « Intégrer un site ».
 - Polices hébergées avec le site (`assets/polices`) : Lora (titres et texte), Fraunces (le nom de Lisa seulement) et IBM Plex Mono, licence SIL OFL.
-- Formulaires envoyés au site Wix Headless de test (Wix Forms). Boutique lue en direct dans son Wix Stores (prix, formats, stock, photos), une page dédiée par œuvre. Panier et paiements encore simulés : rien n'est débité.
+- Formulaires envoyés au site Wix Headless de test (Wix Forms). Rétractation en ligne : page `/withdrawal` et `/fr/withdrawal`, lien « Renoncer au contrat ici » en pied de page, accusé de réception envoyé par Wix. Boutique lue en direct dans son Wix Stores (prix, formats, stock, photos), une page dédiée par œuvre. Panier et paiements encore simulés : rien n'est débité.
 
 ## Une maison, deux côtés (réunion de cadrage)
 

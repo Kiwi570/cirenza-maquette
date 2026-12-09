@@ -28,6 +28,10 @@ PAGES = {
         "titre": {"en": "Terms of sale · Espace Créa-Tea-Vité (SAS Atelier Truffle)", "fr": "Conditions générales de vente · Espace Créa-Tea-Vité (SAS Atelier Truffle)"},
         "description": {"en": "Terms of sale for original works, prints, lucite blocks, workshops and retreats sold on cirenza.com by SAS Atelier Truffle, with the withdrawal form.",
                         "fr": "Conditions générales de vente des œuvres originales, tirages, blocs en lucite, ateliers et retraites vendus sur cirenza.com par la SAS Atelier Truffle, avec le formulaire de rétractation."}},
+    "retractation": {
+        "titre": {"en": "Right of withdrawal · Espace Créa-Tea-Vité (SAS Atelier Truffle)", "fr": "Droit de rétractation · Espace Créa-Tea-Vité (SAS Atelier Truffle)"},
+        "description": {"en": "Withdraw from an online purchase made on cirenza.com: give your name and your order number, confirm, and receive an acknowledgment of receipt by email.",
+                        "fr": "Renoncer à un achat en ligne fait sur cirenza.com : indiquez votre nom et votre numéro de commande, confirmez, et recevez un accusé de réception par courriel."}},
     "oeuvres": {
         "titre": {"en": "Portfolio: A Record of Time and the Archive · Lisa Cirenza",
                   "fr": "Portfolio : Strates du temps et l'Archive · Lisa Cirenza"},
