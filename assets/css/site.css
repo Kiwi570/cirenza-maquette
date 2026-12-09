@@ -1159,6 +1159,16 @@ section { position: relative; }
 .produit--espace .produit__ajouter { background: var(--espace); border-color: var(--espace); }
 .produit__ajouter:hover { transform: translateY(-2px); }
 .produit__ajouter.est-ajoute { background: transparent; color: var(--granite); }
+/* v8.3 · boutique lue en direct dans Wix Stores : vignettes des photos, œuvre vendue (pastille rouge des galeries) */
+.produit__vignettes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 .35rem; }
+.produit__vignette { width: 44px; height: 44px; padding: 0; border: 1px solid var(--ligne-forte); border-radius: 4px; background: none; overflow: hidden; cursor: pointer; opacity: .65; transition: opacity .2s, border-color .2s; }
+.produit__vignette img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.produit__vignette[aria-pressed="true"] { opacity: 1; border-color: var(--atelier); }
+.produit__vignette:hover, .produit__vignette:focus-visible { opacity: 1; }
+.produit.est-vendu .produit__prix { display: flex; align-items: center; gap: .45em; color: var(--granite); }
+.produit.est-vendu .produit__prix::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #b3261e; }
+.produit__ajouter:disabled { background: transparent; color: var(--granite-doux); border-color: var(--ligne-forte); cursor: default; transform: none; }
+.produit__variante select:disabled { opacity: .6; }
 .comptoir__note { max-width: 80ch; margin-top: 5vh; }
 .livraison { display: grid; grid-template-columns: .7fr 1.3fr; gap: clamp(24px, 6vw, 110px); padding: 14vh var(--marge); align-items: center; }
 .livraison__img .fossile__cadre { aspect-ratio: 3/4; }

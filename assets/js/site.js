@@ -1600,16 +1600,19 @@
   /* ------------------------------------------------------------ v8.1 · envoi des formulaires à Wix Forms (site Wix Headless de test)
      Jeton de visiteur anonyme demandé au moment de l'envoi, gardé en mémoire seulement : rien n'est stocké dans le navigateur.
      Chaque formulaire porte data-wix-form (identifiant) et data-wix-champs (champ HTML → champ Wix). */
-  var wixJeton = null;
+  var wixJeton = null, wixJetonAttente = null;
   function wixDemanderJeton() {
     var client = D.wix && D.wix.client;
     if (!client) return Promise.reject(new Error('wix : clientId absent'));
     if (wixJeton && wixJeton.fin > Date.now() + 60000) return Promise.resolve(wixJeton.valeur);
-    return fetch('https://www.wixapis.com/oauth2/token', {
+    if (wixJetonAttente) return wixJetonAttente; // v8.3 · un seul jeton pour plusieurs lectures simultanées
+    wixJetonAttente = fetch('https://www.wixapis.com/oauth2/token', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ clientId: client, grantType: 'anonymous' })
     }).then(function (r) { if (!r.ok) throw new Error('wix : jeton ' + r.status); return r.json(); })
-      .then(function (j) { wixJeton = { valeur: j.access_token, fin: Date.now() + (j.expires_in || 3600) * 1000 }; return wixJeton.valeur; });
+      .then(function (j) { wixJeton = { valeur: j.access_token, fin: Date.now() + (j.expires_in || 3600) * 1000 }; wixJetonAttente = null; return wixJeton.valeur; },
+        function (err) { wixJetonAttente = null; throw err; });
+    return wixJetonAttente;
   }
   function wixChamps(f) {
     try { return JSON.parse(f.getAttribute('data-wix-champs') || '{}'); } catch (e) { return {}; }
@@ -1905,8 +1908,11 @@
         im.style.opacity = String(1 - Math.max(0, p - 0.85) / 0.15);
       }, EASE.io).promesse.then(function () { im.remove(); fin(); });
     }
-    $$('[data-ajouter]').forEach(function (b) {
-      b.addEventListener('click', function () {
+    // v8.3 · délégation : les cartes créées en direct (Wix Stores) fonctionnent aussi
+    document.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-ajouter]') : null;
+      if (!b || b.disabled) return;
+      (function () {
         var d = lire(b);
         if (d) d.comptoir = comptoirDe(d);
         if (!d || !PN[d.comptoir]) return;
@@ -1920,8 +1926,10 @@
           if (cible) { cible.classList.add('rebond'); setTimeout(function () { cible.classList.remove('rebond'); }, 380); }
           annoncer(TX.ajoute.replace('{n}', noms[d.comptoir]));
         });
-      });
+      })();
     });
+    document.addEventListener('lc:boutique', rendre);
+    document.addEventListener('lc:prix', rendre);
     $$('[data-payer]', tiroir).forEach(function (b) {
       b.addEventListener('click', function () {
         var c = b.getAttribute('data-payer');
@@ -1944,11 +1952,12 @@
     });
     addEventListener('storage', function (e) { if (e.key === PANIER_CLE) { PN = lirePaniers(); rendre(); } });
     // filtres du comptoir de l'atelier, gardés dans l'adresse
-    var filtres = $('[data-filtres]'), produits = $$('[data-produits] .produit');
+    var filtres = $('[data-filtres]'), filtreActif = 'tout';
     if (filtres) {
       var filtrer = function (f, garder) {
+        filtreActif = f;
         $$('.filtre', filtres).forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-filtre') === f)); });
-        produits.forEach(function (pr) { pr.hidden = !(f === 'tout' || pr.getAttribute('data-genre') === f); });
+        $$('[data-produits] .produit').forEach(function (pr) { pr.hidden = !(f === 'tout' || pr.getAttribute('data-genre') === f); });
         if (garder) {
           var u = new URL(location.href);
           if (f === 'tout') u.searchParams.delete('filtre'); else u.searchParams.set('filtre', f);
@@ -1959,6 +1968,13 @@
       $$('.filtre', filtres).forEach(function (x) { x.addEventListener('click', function () { filtrer(x.getAttribute('data-filtre'), true); }); });
       var f0 = params.get('filtre');
       if (f0 === 'tirage' || f0 === 'original') filtrer(f0, false);
+      // v8.3 · après la lecture en direct : compteurs recalculés, filtre en cours réappliqué
+      document.addEventListener('lc:boutique', function () {
+        var n = { tout: 0 };
+        $$('[data-produits] .produit').forEach(function (pr) { var g = pr.getAttribute('data-genre'); n.tout++; n[g] = (n[g] || 0) + 1; });
+        $$('.filtre', filtres).forEach(function (x) { var sm = $('small', x); if (sm) sm.textContent = n[x.getAttribute('data-filtre')] || 0; });
+        filtrer(filtreActif, false);
+      });
     }
     rendre();
   }
@@ -2259,6 +2275,13 @@
       try { localStorage.setItem(CLE, choix); } catch (e) { /* rien */ }
       tout();
     });
+    /* v8.3 · prix réécrits (lecture en direct, choix d'un format) : on recalcule leurs équivalents */
+    function recalculer(ev) {
+      if (choix === 'EUR') return;
+      occupe = true; convertir((ev.detail && ev.detail.racine) || document.body, choix); occupe = false;
+    }
+    document.addEventListener('lc:boutique', recalculer);
+    document.addEventListener('lc:prix', recalculer);
     /* le panier se redessine : on recalcule ses équivalents */
     var panier = $('#panier');
     if (panier && window.MutationObserver) {
@@ -2401,26 +2424,276 @@
 
   /* ------------------------------------------------------------ v5 · tirages creativehub : format et papier
      Chaque choix a sa référence (SKU), la même dans Wix et dans creativehub : c'est elle qui relie la vente au bon tirage. */
+  function prixEuros(n) {
+    var fr = D.langue === 'fr', o = n % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {};
+    return fr ? n.toLocaleString('fr-FR', o) + ' €' : '€' + n.toLocaleString('en-GB', o);
+  }
+  // v8.3 · délégation : un menu de format reconstruit ou créé en direct garde le même comportement
   function variantes() {
-    $$('[data-variante]').forEach(function (sel) {
+    document.addEventListener('change', function (ev) {
+      var sel = ev.target;
+      if (!sel || !sel.matches || !sel.matches('[data-variante]')) return;
       var carte = sel.closest('.produit');
       var bouton = carte && $('[data-ajouter]', carte);
       var prixEl = carte && $('.produit__prix', carte);
-      if (!bouton) return;
-      function prixTxt(n) { return D.langue === 'fr' ? n.toLocaleString('fr-FR') + ' €' : '€' + n.toLocaleString('en-GB'); }
-      sel.addEventListener('change', function () {
-        var o = sel.options[sel.selectedIndex];
-        var d;
-        try { d = JSON.parse(bouton.getAttribute('data-ajouter')); } catch (e) { return; }
-        var px = Number(o.getAttribute('data-prix'));
-        d.id = o.value;
-        d.sku = o.value;
-        d.prix = px;
-        d.titre = sel.getAttribute('data-titre') + ' · ' + o.getAttribute('data-lib');
-        bouton.setAttribute('data-ajouter', JSON.stringify(d));
-        bouton.classList.remove('est-ajoute');
-        if (prixEl) prixEl.textContent = prixTxt(px);
+      var o = sel.options[sel.selectedIndex];
+      if (!bouton || !o) return;
+      var d;
+      try { d = JSON.parse(bouton.getAttribute('data-ajouter')); } catch (e) { return; }
+      var px = Number(o.getAttribute('data-prix'));
+      d.id = o.value;
+      d.sku = o.value;
+      d.prix = px;
+      if (o.getAttribute('data-variante-id')) d.variante = o.getAttribute('data-variante-id');
+      d.titre = sel.getAttribute('data-titre') + ' · ' + o.getAttribute('data-lib');
+      bouton.setAttribute('data-ajouter', JSON.stringify(d));
+      bouton.classList.remove('est-ajoute');
+      if (prixEl) prixEl.textContent = prixEuros(px);
+      document.dispatchEvent(new CustomEvent('lc:prix', { detail: { racine: carte } }));
+    });
+  }
+
+  /* ------------------------------------------------------------ v8.3 · boutique lue en direct dans Wix Stores
+     Le navigateur du visiteur lit le catalogue du site Wix Headless avec l'identifiant public (jeton visiteur anonyme,
+     aucun cookie) : nom, prix, formats et prix de chaque format, stock (un original vendu devient « Sold »),
+     toutes les photos, nouveaux produits. Si Wix ne répond pas, les cartes écrites par le générateur restent.
+     Nos traductions FR restent attachées à l'identifiant du produit (data-wix-id), tant que le texte anglais
+     de Wix est celui que nous avons traduit (data-source) ; sinon la page FR montre le nouveau texte de Lisa. */
+  function wixLireApi(chemin, corps) {
+    function appel(jeton) {
+      return fetch('https://www.wixapis.com' + chemin, corps
+        ? { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: jeton }, body: JSON.stringify(corps) }
+        : { headers: { Authorization: jeton } });
+    }
+    return wixDemanderJeton().then(appel).then(function (r) {
+      if (r.status !== 401) return r;
+      wixJeton = null; // jeton expiré : un nouveau, une seule fois
+      return wixDemanderJeton().then(appel);
+    }).then(function (r) { if (!r.ok) throw new Error('wix : ' + chemin + ' ' + r.status); return r.json(); });
+  }
+  // image de la médiathèque Wix, redimensionnée par son CDN
+  function wixImage(id, l, carre) {
+    return 'https://static.wixstatic.com/media/' + id + '/v1/' + (carre ? 'fill' : 'fit') + '/w_' + l + ',h_' + l + ',q_85,enc_auto/' + id;
+  }
+  // « 42cm x 59cm, 16.5inches x 23.4inches - White » devient « 42 × 59 cm (16.5 × 23.4 in) · White » (comme le générateur)
+  function libelleVariante(txt) {
+    var m = /^\s*([\d.]+)cm x ([\d.]+)cm, ([\d.]+)inches x ([\d.]+)inches(?: - (.+))?/.exec(txt || '');
+    if (!m) return txt || '';
+    var v = function (x) { return D.langue === 'fr' ? x.replace('.', ',') : x; };
+    return m[1] + ' × ' + m[2] + ' cm (' + v(m[3]) + ' × ' + v(m[4]) + ' in)' + (m[5] ? ' · ' + m[5] : '');
+  }
+  // description Wix (HTML) en paragraphes de texte brut : rien n'est exécuté ni inséré tel quel
+  function paragraphes(html) {
+    if (!html) return [];
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    $$('br', doc.body).forEach(function (b) { b.parentNode.replaceChild(doc.createTextNode('\n'), b); });
+    var blocs = $$('p, li, h1, h2, h3, h4, h5, h6', doc.body).filter(function (x) { return !x.querySelector('p, li'); });
+    var l = blocs.length ? blocs.map(function (x) { return x.textContent; }) : [doc.body.textContent];
+    var r = [];
+    l.forEach(function (t) { t.split(/\n+/).forEach(function (x) { x = x.replace(/\s+/g, ' ').trim(); if (x) r.push(x); }); });
+    return r;
+  }
+  function memeTexte(a, b) {
+    var n = function (l) { return l.map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n'); };
+    return n(a) === n(b);
+  }
+  // genre d'après les catégories Wix : Original Paintings → original, Limited Edition Prints → tirage
+  function genreWix(p, cats, li) {
+    var liste = ((p.allCategoriesInfo || {}).categories || []).map(function (c) { return cats[c.id]; }).filter(Boolean);
+    function a(re) { return liste.some(function (c) { return re.test(c.slug + ' ' + c.name); }); }
+    if (a(/original/i)) return { genre: 'original' };
+    if (a(/print|tirage/i)) return { genre: 'tirage' };
+    if (a(/lucite/i)) return { genre: 'lucite' };
+    if (!liste.length && li) return { genre: li.getAttribute('data-genre') }; // catégories illisibles : on garde la carte telle quelle
+    var autre = liste.filter(function (c) { return c.slug !== 'all-products'; })[0];
+    return { genre: 'autre', serie: autre ? autre.name : '' };
+  }
+  function carteVide() {
+    var li = document.createElement('li');
+    li.innerHTML = '<div class="produit__visuel produit__visuel--wix"><img loading="lazy" decoding="async" sizes="(max-width: 700px) 86vw, 26vw" alt=""></div>' +
+      '<div class="produit__texte"><p class="produit__serie"></p><h3 class="produit__titre"></h3><div class="produit__detail"></div>' +
+      '<p class="produit__prix"></p><button class="produit__ajouter" type="button" data-ajouter="{}"><span></span></button></div>';
+    return li;
+  }
+  function remplirCarte(li, x, g, T) {
+    var p = x.p, fr = D.langue === 'fr', nom = p.name || '';
+    var texte = $('.produit__texte', li), bouton = $('[data-ajouter]', li), img = $('.produit__visuel img', li);
+    var anc = {};
+    try { anc = JSON.parse(bouton.getAttribute('data-ajouter')) || {}; } catch (e) { }
+    li.className = 'produit produit--' + g.genre;
+    li.setAttribute('data-genre', g.genre);
+    li.setAttribute('data-wix-id', p.id);
+    // photos : la première en grand, toutes en vignettes
+    var images = (((p.media || {}).itemsInfo || {}).items || []).filter(function (m) { return m.image && m.image.id && m.mediaType !== 'VIDEO'; })
+      .map(function (m) { return { id: m.image.id, fichier: m.image.filename || '', w: m.image.width || 800, h: m.image.height || 800, alt: m.image.altText || m.altText || nom }; });
+    function montrer(im) {
+      img.src = wixImage(im.id, 800);
+      img.srcset = [400, 800, 1200].map(function (l) { return wixImage(im.id, l) + ' ' + l + 'w'; }).join(', ');
+      if (im.w >= im.h) { img.width = 800; img.height = Math.round(800 * im.h / im.w); }
+      else { img.width = Math.round(800 * im.w / im.h); img.height = 800; }
+      img.alt = im.alt;
+    }
+    var image0 = images[0], memeImage = false;
+    if (image0) {
+      var src = img.getAttribute('src') || '';
+      // même photo que la carte du générateur (Wix garde le nom du fichier importé) : on ne la recharge pas
+      memeImage = src.indexOf(image0.id) > -1 || (image0.fichier && src.indexOf(image0.fichier) > -1);
+      if (!memeImage) montrer(image0);
+    }
+    var vg = $('.produit__vignettes', li);
+    if (vg) vg.parentNode.removeChild(vg);
+    if (images.length > 1) {
+      vg = document.createElement('div');
+      vg.className = 'produit__vignettes';
+      vg.setAttribute('role', 'group');
+      vg.setAttribute('aria-label', (T.photos || '{t}').replace('{t}', nom));
+      images.forEach(function (im, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'produit__vignette';
+        b.setAttribute('aria-label', (T.photo || '{i}/{n}').replace('{i}', i + 1).replace('{n}', images.length));
+        b.setAttribute('aria-pressed', String(i === 0));
+        var t = document.createElement('img');
+        t.src = wixImage(im.id, 96, true); t.alt = ''; t.width = 44; t.height = 44; t.loading = 'lazy'; t.decoding = 'async';
+        b.appendChild(t);
+        b.addEventListener('click', function () {
+          montrer(im);
+          $$('.produit__vignette', vg).forEach(function (y) { y.setAttribute('aria-pressed', String(y === b)); });
+        });
+        vg.appendChild(b);
       });
+      texte.insertBefore(vg, texte.firstChild);
+    }
+    // série, titre, description
+    var serie = $('.produit__serie', li);
+    serie.textContent = g.serie != null ? g.serie : (T[g.genre] || '');
+    serie.hidden = !serie.textContent;
+    $('.produit__titre', li).textContent = nom;
+    var wixP = paragraphes(p.plainDescription), det = $('.produit__detail', li), source = null;
+    try { source = JSON.parse(li.getAttribute('data-source') || 'null'); } catch (e) { }
+    if (!(source && memeTexte(source, wixP))) {
+      // EN : le texte de Wix ; FR : notre traduction tant que le texte anglais n'a pas changé, sinon le texte de Lisa tel quel
+      det.textContent = '';
+      wixP.forEach(function (t) { var q = document.createElement('p'); q.textContent = t; det.appendChild(q); });
+      li.removeAttribute('data-source');
+    }
+    // formats, prix, stock
+    var sel = $('[data-variante]', li), lab = sel && sel.closest('.produit__variante');
+    var vs = (x.variantes || []).filter(function (v) { return v.visible !== false && v.price && v.price.actualPrice; });
+    var d = {}, vendu = false, prixAff = '';
+    if (vs.length > 1) {
+      var choixParOption = {};
+      vs.forEach(function (v) { (v.choices || []).forEach(function (c) { var n = c.optionChoiceNames; if (n) (choixParOption[n.optionName] = choixParOption[n.optionName] || {})[n.choiceName] = 1; }); });
+      var utiles = Object.keys(choixParOption).filter(function (k) { return Object.keys(choixParOption[k]).length > 1; });
+      if (!utiles.length) utiles = Object.keys(choixParOption);
+      var opts = vs.map(function (v) {
+        var lib = (v.choices || []).filter(function (c) { return c.optionChoiceNames && utiles.indexOf(c.optionChoiceNames.optionName) > -1; })
+          .map(function (c) { return libelleVariante(c.optionChoiceNames.choiceName); }).join(' · ');
+        return { sku: v.sku || v.id, vid: v.id, lib: lib || v.sku || '', prix: Number(v.price.actualPrice.amount), stock: !(v.inventoryStatus && v.inventoryStatus.inStock === false) };
+      });
+      if (!sel) {
+        lab = document.createElement('label');
+        lab.className = 'produit__variante';
+        var vh = document.createElement('span'); vh.className = 'vh'; vh.textContent = T.format || 'Size';
+        sel = document.createElement('select'); sel.setAttribute('data-variante', '');
+        lab.appendChild(vh); lab.appendChild(sel);
+        texte.insertBefore(lab, bouton);
+      }
+      var avant = sel.value;
+      sel.textContent = '';
+      opts.forEach(function (o) {
+        var op = document.createElement('option');
+        op.value = o.sku;
+        op.setAttribute('data-prix', String(o.prix));
+        op.setAttribute('data-lib', o.lib);
+        op.setAttribute('data-variante-id', o.vid);
+        op.textContent = o.lib + ' · ' + prixEuros(o.prix) + (o.stock ? '' : ' · ' + (T.epuise || 'Sold out'));
+        op.disabled = !o.stock;
+        sel.appendChild(op);
+      });
+      sel.setAttribute('data-titre', nom);
+      var dispo = opts.filter(function (o) { return o.stock; });
+      vendu = !dispo.length;
+      var choisi = dispo.filter(function (o) { return o.sku === avant; })[0] || dispo[0] || opts[0];
+      sel.value = choisi.sku;
+      sel.disabled = vendu;
+      var prixL = (dispo.length ? dispo : opts).map(function (o) { return o.prix; });
+      var mn = Math.min.apply(null, prixL), mx = Math.max.apply(null, prixL);
+      prixAff = mn === mx ? prixEuros(mn) : (T.des || '') + prixEuros(mn);
+      d = { id: choisi.sku, sku: choisi.sku, titre: nom + ' · ' + choisi.lib, prix: choisi.prix, variante: choisi.vid };
+    } else {
+      if (lab) lab.parentNode.removeChild(lab);
+      var v1 = vs[0] || (p.variantSummary && p.variantSummary.minPriceVariant) || {};
+      var montant = (v1.price && v1.price.actualPrice && v1.price.actualPrice.amount) || (p.actualPriceRange && p.actualPriceRange.minValue && p.actualPriceRange.minValue.amount);
+      var px = Number(montant);
+      vendu = (p.inventory && p.inventory.availabilityStatus === 'OUT_OF_STOCK') || !!(v1.inventoryStatus && v1.inventoryStatus.inStock === false);
+      prixAff = isNaN(px) ? '' : prixEuros(px);
+      d = { id: (g.genre === 'tirage' && v1.sku) || p.id, titre: nom, prix: isNaN(px) ? 0 : px, variante: v1.id || '' };
+      if (g.genre === 'tirage' && v1.sku) d.sku = v1.sku;
+    }
+    d.comptoir = 'atelier';
+    d.genre = g.genre;
+    d.image = memeImage && anc.image ? anc.image : (image0 ? wixImage(image0.id, 200) : anc.image || '');
+    d.produit = p.id;
+    if (g.genre === 'tirage') d.fournisseur = 'creativehub';
+    bouton.setAttribute('data-ajouter', JSON.stringify(d));
+    bouton.disabled = vendu;
+    $('span', bouton).textContent = vendu ? (vs.length > 1 ? T.epuise : T.vendu) || '' : T.ajouter || '';
+    li.classList.toggle('est-vendu', vendu);
+    $('.produit__prix', li).textContent = vendu ? (vs.length > 1 ? T.epuise : T.vendu) || '' : prixAff;
+  }
+  function boutiqueDirecte() {
+    var ul = $('[data-produits]');
+    if (!ul || !(D.wix && D.wix.client) || !window.fetch || !window.DOMParser || !window.Promise) return;
+    var T = {};
+    try { T = JSON.parse(ul.getAttribute('data-textes-boutique') || '{}'); } catch (e) { }
+    var cats = {};
+    ul.setAttribute('data-direct', 'lecture');
+    Promise.all([
+      wixLireApi('/stores/v3/products/search', {
+        fields: ['CURRENCY', 'PLAIN_DESCRIPTION', 'MEDIA_ITEMS_INFO', 'MIN_PRICE_VARIANT', 'ALL_CATEGORIES_INFO'],
+        search: { filter: { visible: true }, cursorPaging: { limit: 100 } }
+      }),
+      wixLireApi('/categories/v1/categories/query', {
+        treeReference: { appNamespace: '@wix/stores', treeKey: null }, query: { cursorPaging: { limit: 100 } }
+      }).catch(function () { return null; })
+    ]).then(function (r) {
+      var produits = (r[0] && r[0].products) || [];
+      if (!produits.length) throw new Error('wix : catalogue vide');
+      ((r[1] && r[1].categories) || []).forEach(function (c) { cats[c.id] = { slug: c.slug || '', name: c.name || '' }; });
+      // les produits à plusieurs formats : prix, référence et stock de chaque format
+      return Promise.all(produits.map(function (p) {
+        if (!(p.variantSummary && p.variantSummary.variantCount > 1)) return { p: p, variantes: null };
+        return wixLireApi('/stores/v3/products/slug/' + encodeURIComponent(p.slug) + '?fields=VARIANT_OPTION_CHOICE_NAMES&fields=CURRENCY')
+          .then(function (j) { return { p: p, variantes: (j.product && j.product.variantsInfo && j.product.variantsInfo.variants) || null }; })
+          .catch(function () { return { p: p, variantes: null }; });
+      }));
+    }).then(function (liste) {
+      var parId = {}, vus = {}, statiques = $$('.produit', ul);
+      statiques.forEach(function (li) { if (li.getAttribute('data-wix-id')) parId[li.getAttribute('data-wix-id')] = li; });
+      liste.forEach(function (x) {
+        var li = parId[x.p.id], plusieurs = x.p.variantSummary && x.p.variantSummary.variantCount > 1;
+        if (plusieurs && !x.variantes) { if (li) vus[x.p.id] = li; return; } // formats illisibles : la carte du générateur reste
+        var neuve = !li;
+        if (neuve) li = carteVide();
+        try { remplirCarte(li, x, genreWix(x.p, cats, neuve ? null : li), T); vus[x.p.id] = li; }
+        catch (e) { console.warn(e); if (!neuve) vus[x.p.id] = li; }
+      });
+      // ordre : originaux, tirages, autres ; dans chaque groupe, l'ordre du générateur puis les nouveautés
+      var groupes = { original: [], tirage: [], lucite: [], autre: [] };
+      function ranger(li) { (groupes[li.getAttribute('data-genre')] || groupes.autre).push(li); }
+      statiques.forEach(function (li) {
+        var id = li.getAttribute('data-wix-id');
+        if (!id || vus[id]) ranger(li); else li.parentNode.removeChild(li); // retiré ou masqué dans Wix
+      });
+      liste.forEach(function (x) { if (vus[x.p.id] && !parId[x.p.id]) ranger(vus[x.p.id]); });
+      ['original', 'tirage', 'lucite', 'autre'].forEach(function (g) { groupes[g].forEach(function (li) { ul.appendChild(li); }); });
+      ul.setAttribute('data-direct', 'ok');
+      document.dispatchEvent(new CustomEvent('lc:boutique', { detail: { racine: ul } }));
+      toutRemesurer();
+    }).catch(function (err) {
+      ul.setAttribute('data-direct', 'secours'); // les cartes du générateur restent
+      console.warn(err);
     });
   }
 
@@ -2470,6 +2743,7 @@
     editeurHoraires();
     suggestionLangue();
     variantes();
+    boutiqueDirecte();
     comptes();
     formulaire();
     lettres();

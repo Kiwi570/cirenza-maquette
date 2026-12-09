@@ -6,6 +6,10 @@ de ce site de test : produits, variantes (par SKU) et images importées dans sa 
 Catégories créées comme dans son Wix : Original Paintings, Limited Edition Prints,
 Living Life Outside the Lines, Ode to Eau, Posters (masquée).
 
+v8.3 : ces données servent aux cartes écrites par le générateur (et au secours si Wix ne répond pas) ;
+le navigateur relit ensuite Wix Stores en direct (assets/js/site.js, boutiqueDirecte). Les textes FR
+restent attachés à l'identifiant du produit, avec le texte anglais traduit (data-source).
+
 Lettre de Lisa du 6 décembre 2026, points 6.1 à 6.6 :
 - Tirages : les cinq tirages en édition limitée à partir de 125 €, visibles (6.2), description 6.5.
 - Originaux : Blissful Light, Among Bark and Bloom, Surface Currents, description existante + phrase 6.6.

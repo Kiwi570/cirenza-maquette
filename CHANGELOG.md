@@ -1,5 +1,17 @@
 # Historique
 
+## v8.3 · 9 décembre 2026 · boutique lue en direct dans Wix Stores
+
+Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.
+
+- « Available Works » / « Œuvres disponibles » lit Wix Stores en direct depuis le navigateur : prix, formats et prix par format, stock, toutes les photos, produits ajoutés ou masqués par Lisa.
+- Original vendu : pastille rouge « Sold » / « Vendu », bouton inactif. Format épuisé : grisé. Tirage épuisé : « Sold out » / « Épuisé ».
+- Vignettes des photos sous l'image principale.
+- Traductions FR gardées par identifiant de produit tant que le texte anglais de Wix n'a pas changé ; sinon, le texte de Lisa tel quel.
+- Si Wix ne répond pas, les cartes du générateur restent.
+- Le bouton du panier garde les identifiants Wix (produit, variante) pour l'étape 2. Équivalents en devises et compteurs des filtres recalculés après la lecture.
+- Vérifié en navigateur : vraies données Wix (EN, FR), données simulées (vendu, épuisé, nouveau produit, produit retiré, texte changé), panne de Wix ; formulaires revérifiés.
+
 ## v8.2 · 9 décembre 2026 · texture de la cire à gratter
 
 - Mail de Lisa « Texture for scrape away image » : sa photo de cire remplace la couche dorée de l'image à gratter (accueil, au-dessus de Cool Reflections). Deux tailles en WebP (1200 et 640 px de large), centrées sans déformation. Vérifié en navigateur, sur ordinateur et sur mobile.

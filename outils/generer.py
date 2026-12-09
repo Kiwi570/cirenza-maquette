@@ -28,7 +28,7 @@ SITE = Path(sys.argv[1]).resolve()
 MODE = sys.argv[sys.argv.index("--liens") + 1] if "--liens" in sys.argv else "propres"
 APERCU = "--apercu" in sys.argv
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "8.2"
+VERSION = "8.3"
 AUJ = DT.date.today()
 # Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
 HEURES = HOR.charger(SITE)
@@ -1991,23 +1991,29 @@ def produit_wix(lang, p, genre):
            f'loading="lazy" decoding="async" alt="{e(p["nom"])}">')
     variantes = ""
     if genre == "tirage":
-        opts = [{"sku": sku, "lib": libelle_variante(lib, lang), "prix": p["prix"] + sup} for lib, sku, sup in p["variantes"]]
+        opts = [{"sku": sku, "lib": libelle_variante(lib, lang), "prix": p["prix"] + sup, "vid": BW.VARIANTES_WIX.get(sku, "")} for lib, sku, sup in p["variantes"]]
         texte = [BW.DESCRIPTION_TIRAGE[lang]]
+        source = [BW.DESCRIPTION_TIRAGE["en"]]
         prix_aff = ("from " if not fr else "à partir de ") + prix_txt(min(x["prix"] for x in opts), lang)
-        options = "".join(f'<option value="{x["sku"]}" data-prix="{x["prix"]}" data-lib="{e(x["lib"])}">{e(x["lib"])} · {e(prix_txt(x["prix"], lang))}</option>' for x in opts)
+        options = "".join(f'<option value="{x["sku"]}" data-prix="{x["prix"]}" data-lib="{e(x["lib"])}" data-variante-id="{x["vid"]}">{e(x["lib"])} · {e(prix_txt(x["prix"], lang))}</option>' for x in opts)
         variantes = (f'<label class="produit__variante"><span class="vh">{"Size" if not fr else "Format"}</span>'
                      f'<select data-variante data-titre="{e(p["nom"])}">{options}</select></label>')
         v0 = opts[0]
         donnees = {"id": v0["sku"], "sku": v0["sku"], "comptoir": "atelier", "genre": genre, "titre": f'{p["nom"]} · {v0["lib"]}', "prix": v0["prix"],
-                   "image": BW.url_wix(media, 200), "fournisseur": "creativehub"}
+                   "image": BW.url_wix(media, 200), "fournisseur": "creativehub", "produit": p["id"], "variante": v0["vid"]}
         serie = "Limited edition print" if not fr else "Tirage en édition limitée"
     else:
         texte = p["description"] + [BW.CERTIFICAT_ORIGINAL[lang]]
+        source = p["description"] + [BW.CERTIFICAT_ORIGINAL["en"]]
         prix_aff = prix_txt(p["prix"], lang)
-        donnees = {"id": p["id"], "comptoir": "atelier", "genre": genre, "titre": p["nom"], "prix": p["prix"], "image": BW.url_wix(media, 200)}
+        donnees = {"id": p["id"], "comptoir": "atelier", "genre": genre, "titre": p["nom"], "prix": p["prix"], "image": BW.url_wix(media, 200),
+                   "produit": p["id"], "variante": BW.VARIANTES_ORIGINAUX.get(p["id"], "")}
         serie = "Original" if not fr else "Œuvre originale"
     donnees = json.dumps(donnees, ensure_ascii=False)
-    return f'''<li class="produit produit--{genre}" data-genre="{genre}">
+    # v8.3 · data-wix-id relie la carte au produit Wix Stores lu en direct (assets/js/site.js, boutiqueDirecte) ;
+    # data-source garde le texte anglais de Wix dont vient notre traduction : s'il change dans Wix, la page FR montre le nouveau texte de Lisa.
+    source = json.dumps(source, ensure_ascii=False)
+    return f'''<li class="produit produit--{genre}" data-genre="{genre}" data-wix-id="{p["id"]}" data-source='{e(source)}'>
   <div class="produit__visuel produit__visuel--wix">{img}</div>
   <div class="produit__texte">
     <p class="produit__serie">{e(serie)}</p>
@@ -2031,6 +2037,20 @@ def page_boutique(lang):
     n_or, n_ti = len(BW.ORIGINAUX), len(BW.TIRAGES)
     series_ed = "".join(f'''<li class="edition-serie edition-serie--boutique"><span class="edition-serie__bloc{" edition-serie__bloc--vide" if not x["image"] else ""}">{img_oeuvre(prof, x["image"], lang, "(max-width: 700px) 40vw, 14vw") if x["image"] else ""}</span>
   <span class="edition-serie__titre">{e(x["titre"][lang])}</span></li>''' for x in E["series"])
+
+    # v8.3 · textes des cartes construites en direct à partir de Wix Stores
+    textes_direct = {
+        "original": "Original" if not fr else "Œuvre originale",
+        "tirage": "Limited edition print" if not fr else "Tirage en édition limitée",
+        "lucite": "Lucite block" if not fr else "Bloc en lucite",
+        "des": "from " if not fr else "à partir de ",
+        "ajouter": "Add to basket" if not fr else "Ajouter au panier",
+        "vendu": "Sold" if not fr else "Vendu",
+        "epuise": "Sold out" if not fr else "Épuisé",
+        "format": "Size" if not fr else "Format",
+        "photos": "Photos of {t}" if not fr else "Photos de {t}",
+        "photo": "Photo {i} of {n}" if not fr else "Photo {i} sur {n}",
+    }
 
     def bouton_filtre(cle, libelle, n, actif=False):
         return f'<button type="button" class="filtre" aria-pressed="{"true" if actif else "false"}" data-filtre="{cle}">{e(libelle)} <small>{n}</small></button>'
@@ -2065,7 +2085,7 @@ def page_boutique(lang):
       {bouton_filtre("tout", "Everything" if not fr else "Tout", n_or + n_ti, True)}{bouton_filtre("original", "Originals" if not fr else "Originaux", n_or)}{bouton_filtre("tirage", "Prints" if not fr else "Tirages", n_ti)}
     </div>
   </div>
-  <ul class="produits" data-produits>{"".join(produit_wix(lang, x, "original") for x in BW.ORIGINAUX)}{"".join(produit_wix(lang, x, "tirage") for x in BW.TIRAGES)}</ul>
+  <ul class="produits" data-produits data-textes-boutique='{e(json.dumps(textes_direct, ensure_ascii=False))}'>{"".join(produit_wix(lang, x, "original") for x in BW.ORIGINAUX)}{"".join(produit_wix(lang, x, "tirage") for x in BW.TIRAGES)}</ul>
 </section>
 
 <section class="comptoir comptoir--editions" id="editions" tabindex="-1" data-strate="{e(E["titre"][lang])}">
