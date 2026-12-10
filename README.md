@@ -23,6 +23,7 @@ Site Wix Headless de TEST et maquette Vercel uniquement ; cirenza.com n'est pas 
 - **Recherche** : plein texte. L'index (`assets/data/recherche-en.json`, `-fr.json`) contient le texte de chaque page ; les deux retraites sortent en tête pour « retreat », « retraite », « stage ».
 - **Page Espace** : panorama au premier écran, logo rond sur une bande `#172B48`, horaires, annonces, adresse et plan sur la page (`assets/img/plan/espace-la-clusaz.webp`, fond © OpenStreetMap, image hébergée avec le site), titres écrits une seule fois.
 - **Textes** : ceux de la lettre, mot pour mot. Aucune phrase n'a été écrite ou traduite par nous ; ce qui manque est vide et figure dans la liste envoyée à Lisa.
+- **Tableau des redirections pour Lisa (R5)** : `python3 -I outils/tableau_adresses.py .` écrit `outils/adresses/redirections-R5.csv` (ce que demande sa lettre) et `redirections-hors-liste.csv` (anciennes adresses trouvées sur son site, absentes de sa liste), à partir de `vercel.json`. Réponse écrite : `REPONSES-LISA-4.md` (tableau Z, liste L, réponses S1 et S5).
 - **Ce que l'hébergement Wix de test ne sait pas faire** : adresses sans « .html », redirections, retrait du badge « Built on Wix Headless » et des scripts de mesure Wix. Ces points sont tenus sur l'hébergement relié à GitHub (maquette Vercel) ; Wix reste les coulisses (formulaires, boutique, horaires).
 
 ## Une maison, deux côtés (réunion de cadrage)
