@@ -8,26 +8,35 @@ magazine M2616 (La Clusaz, à paraître début décembre 2026), la vidéo « Un 
 fidèles (sauf l'article M2616, écrit en français, traduit en anglais).
 """
 
+# ============================================================== v9.0 · LE RÉGLAGE DE LA BOUTIQUE (un seul)
+# False : étape 1, site public sans boutique. Pas de panier ni d'icône de panier, pas de pages produit
+#         (/available-works/… et /fr/oeuvres-disponibles/…), aucun prix ni bouton d'achat. La page
+#         « Commissions and Available Works » reste : les œuvres et « Enquire about this work ».
+# True  : étape 2, boutique en ligne (panier, pages produit, prix lus dans Wix Stores).
+# Copie d'entraînement, boutique visible sans toucher à ce fichier : python3 -I outils/generer.py . --boutique oui
+BOUTIQUE_EN_LIGNE = False
+
+# v9.0 · adresses : celles du site actuel de Lisa (sa liste du 23 novembre, section 1), les mêmes sous /fr/.
+# Les autres pages gardent leur nom. Les adresses d'avant (maquette jusqu'à la v8.9) redirigent en 301 : outils/seo.py.
 PAGES = {
     "accueil": {"en": "index", "fr": "fr/index"},
-    "oeuvres": {"en": "works", "fr": "fr/oeuvres"},
-    "artiste": {"en": "artist", "fr": "fr/artiste"},
-    "parcours": {"en": "cv", "fr": "fr/parcours"},
-    "presse": {"en": "press", "fr": "fr/presse"},
-    "espace": {"en": "espace", "fr": "fr/espace"},
-    "evenements": {"en": "gather", "fr": "fr/se-reunir-a-l-espace"},
+    "oeuvres": {"en": "artworks", "fr": "fr/artworks"},
+    "artiste": {"en": "bio", "fr": "fr/bio"},
+    "parcours": {"en": "cvhighlights", "fr": "fr/cvhighlights"},
+    "presse": {"en": "press", "fr": "fr/press"},
+    "espace": {"en": "espace-crea-tea-vite", "fr": "fr/espace-crea-tea-vite"},
+    "evenements": {"en": "privatehire", "fr": "fr/privatehire"},
     "retraites": {"en": "retreats", "fr": "fr/retraites"},
-    "pip": {"en": "retreats/painting-in-paradise", "fr": "fr/retraites/painting-in-paradise"},
-    "encaustics": {"en": "retreats/alpine-creative-pause", "fr": "fr/retraites/pause-creative-alpine"},
-    "cours_prives": {"en": "bespoke-courses", "fr": "fr/cours-sur-mesure"},
+    "pip": {"en": "june2027retreat", "fr": "fr/june2027retreat"},
+    "encaustics": {"en": "sept2027alpinepause", "fr": "fr/sept2027alpinepause"},
+    "cours_prives": {"en": "privateclasses", "fr": "fr/privateclasses"},
     "studio": {"en": "studio-notes", "fr": "fr/notes-d-atelier"},
-    "boutique": {"en": "available-works", "fr": "fr/oeuvres-disponibles"},
-    "contact": {"en": "contact", "fr": "fr/contact"},
-    "horaires": {"en": "manage/opening-hours", "fr": "fr/gestion/horaires"},
+    "boutique": {"en": "original-works", "fr": "fr/original-works"},
+    "contact": {"en": "connect", "fr": "fr/connect"},
     # v6
     "salon_the": {"en": "boutique-tea-room", "fr": "fr/boutique-salon-de-the"},
     "cosessions": {"en": "co-creating-sessions", "fr": "fr/sessions-de-co-creation"},
-    "expositions": {"en": "exhibitions-events", "fr": "fr/expositions-evenements"},
+    "expositions": {"en": "exhibitions", "fr": "fr/exhibitions"},
     "inscription_pip": {"en": "regjune27", "fr": "fr/regjune27"},
     "inscription_encaustics": {"en": "septregistration", "fr": "fr/septregistration"},
     "conditions": {"en": "retreat-terms", "fr": "fr/retreat-terms"},  # v8 · adresses demandées par Lisa
@@ -36,11 +45,13 @@ PAGES = {
     "mentions": {"en": "legal-notice", "fr": "fr/legal-notice"},
     "confidentialite": {"en": "privacy", "fr": "fr/privacy"},
     "politique_cookies": {"en": "cookies", "fr": "fr/cookies"},
-    "conditions_site": {"en": "terms-of-use", "fr": "fr/terms-of-use"},
+    "conditions_site": {"en": "website-terms-and-privacy-policy", "fr": "fr/website-terms-and-privacy-policy"},
     "cgv": {"en": "terms-of-sale", "fr": "fr/terms-of-sale"},
     "retractation": {"en": "withdrawal", "fr": "fr/withdrawal"},
 }
 DOSSIER_SALLES = {"en": "works", "fr": "fr/oeuvres"}
+# v9.0 · la salle des commandes garde l'adresse du site actuel : /commissions et /fr/commissions
+ADRESSES_SALLES = {"commissions": {"en": "commissions", "fr": "fr/commissions"}}
 
 COORD = {
     "atelier": "Atelier Lisa Cirenza",
@@ -105,7 +116,7 @@ T = {
         "form_obligatoire": "This field is required.", "form_email_invalide": "Please check this email address.",
         "pied_droits": "All texts, images and works © Lisa Cirenza Fine Art",
         "mentions": "Legal notice", "confidentialite": "Privacy policy",
-        "traduction": "The official text is the English version of the site.",
+        "traduction": "This site exists in English and French; if they differ, the French version prevails.",
         "tout_reveler": "Reveal everything", "gratter": "Scrape the wax",
         "plan": "Site map",
     },
@@ -144,7 +155,7 @@ T = {
         "form_obligatoire": "Ce champ est obligatoire.", "form_email_invalide": "Vérifiez cette adresse électronique.",
         "pied_droits": "Textes, images et œuvres © Lisa Cirenza Fine Art",
         "mentions": "Mentions légales", "confidentialite": "Politique de confidentialité",
-        "traduction": "Le texte officiel est la version anglaise du site.",
+        "traduction": "Ce site existe en français et en anglais ; en cas de différence, la version française prévaut.",
         "tout_reveler": "Tout révéler", "gratter": "Grattez la cire",
         "plan": "Plan du site",
     },
@@ -244,11 +255,7 @@ HISTOIRES = {
 }
 
 PRESSE = [
-    # v5 · réunion : le podcast vient de sortir ; nom de l'émission, titre de l'épisode et lien à envoyer par Lisa
-    {"titre": "Podcast interview", "media": "Podcast", "date": {"en": "November 2026", "fr": "novembre 2026"},
-     "texte": {"en": "A new podcast interview with Lisa about A Record of Time and Espace Créa-Tea-Vité.",
-               "fr": "Un nouvel entretien en podcast avec Lisa, sur Strates du temps et l'Espace Créa-Tea-Vité."},
-     "url": None, "image": "atelier/glacier-sur-le-chevalet", "nouveau": True, "ancre": "podcast"},
+    # v9 · podcast « My Unlikely Career » et article Traits D'Co : liens à recevoir de Lisa (lettre du 10 décembre, E2.14), à ajouter tels quels
     {"titre": "Beyond the Surface", "media": "Wax Fusion · International Encaustic Artists", "date": {"en": "Fall 2026, issue XIV", "fr": "automne 2026, n° XIV"},
      "texte": {"en": "“The Luminous Layer: Cultivating Hope through Creativity in an Uncertain World.” A fourteen-page feature written by Lisa: the paradox of a hyper-connected world, the physics of light in wax, works in progress, and the founding of Espace Créa-Tea-Vité.",
                "fr": "« The Luminous Layer : cultiver l'espoir par la créativité dans un monde incertain. » Un dossier de quatorze pages écrit par Lisa : le paradoxe d'un monde hyperconnecté, la physique de la lumière dans la cire, les œuvres en cours et la naissance de l'Espace Créa-Tea-Vité."},
@@ -297,7 +304,7 @@ VIDEOS = [
 FT_CITATION = "it blends tradition and contemporary practice with authority"
 
 ESPACE = {
-    "intro": {"en": "A refuge* for genuine conviviality, warm drinks, and quiet inspiration. Step inside to slow down and recharge—whether you are here to savor a signature latte, take in the latest gallery exhibition, or pick up fine art supplies and gifts. Come to create, or simply sit back and enjoy a real break.",
+    "intro": {"en": "A refuge* for genuine conviviality, warm drinks, and quiet inspiration. Step inside to slow down and recharge—whether you are here to savour a signature latte, take in the latest gallery exhibition, or pick up fine art supplies and gifts. Come to create, or simply sit back and enjoy a real break.",
               "fr": "Un refuge* de vraie convivialité, de boissons chaudes et d'inspiration tranquille. Entrez pour ralentir et vous ressourcer, que ce soit pour savourer un latte signature, découvrir la dernière exposition de la galerie ou trouver du beau matériel d'art et des cadeaux. Venez créer, ou simplement profiter d'une vraie pause."},
     "ecran": {"en": "*A screen-free zone: put down the phone, embrace the moment, and enjoy the company.", "fr": "*Un lieu sans écran : on pose le téléphone, on vit l'instant et on profite de la compagnie."},
     "offres": [
@@ -305,8 +312,8 @@ ESPACE = {
         {"titre": {"en": "Creative Corner", "fr": "Coin créatif"}, "texte": {"en": "Hands-on workshops and open studio time.", "fr": "Ateliers pratiques et temps d'atelier libre."}, "photo": "cours/atelier-libre-pastel"},
         {"titre": {"en": "Boutique", "fr": "Boutique"}, "texte": {"en": "Curated art materials and unique local gifts.", "fr": "Matériel d'art choisi et cadeaux locaux uniques."}, "photo": "espace/atelier-rangements"},
     ],
-    "reve": {"en": ["Welcome to Espace Créativité, a creative hub in one of the Alps' most stunning Savoyard villages!", "A vibrant space to create, connect, and be inspired. Join workshops, explore exhibitions, come to the events, and share your creativity—plus enjoy one of our signature Lattes, Hot Cocoa, or tea while collaborating with like-minded souls."],
-             "fr": ["Bienvenue à l'Espace Créativité, un lieu de création dans l'un des plus beaux villages savoyards des Alpes !", "Un espace vivant pour créer, se rencontrer et s'inspirer. Participez aux ateliers, découvrez les expositions, venez aux événements et partagez votre créativité, autour d'un latte signature, d'un chocolat chaud ou d'un thé, avec des personnes qui vous ressemblent."]},
+    "reve": {"en": ["Welcome to Espace Créa-Tea-Vité, a creative hub in one of the Alps' most stunning Savoyard villages!", "A vibrant space to create, connect, and be inspired. Join workshops, explore exhibitions, come to the events, and share your creativity—plus enjoy one of our signature Lattes, Hot Cocoa, or tea while collaborating with like-minded souls."],
+             "fr": ["Bienvenue à l'Espace Créa-Tea-Vité, un lieu de création dans l'un des plus beaux villages savoyards des Alpes !", "Un espace vivant pour créer, se rencontrer et s'inspirer. Participez aux ateliers, découvrez les expositions, venez aux événements et partagez votre créativité, autour d'un latte signature, d'un chocolat chaud ou d'un thé, avec des personnes qui vous ressemblent."]},
 }
 # Carte des boissons (PDF du site). Les allégations de santé du PDF ne sont pas reprises.
 CARTE = [
@@ -475,7 +482,7 @@ M2616 = {
                "en": "She exhibits and mentors young local artists there, and is thinking about a project for the 2030 Winter Olympics linking art, heritage and village life."},
 }
 
-# Vidéo « Un petit tour de l'Espace » (Vimeo, non répertoriée ; sous-titres anglais à venir)
+# Vidéo « Un petit tour de l'Espace » (Vimeo, non répertoriée)
 VIDEO_ESPACE = {"id": "1244276713", "h": "526c6c3f2f", "titre": "Espace Crea-Tea-Vite", "image": "espace/visite-video-vignette",
                 "legende": {"en": "A short tour of the Espace, in French.", "fr": "Un petit tour de l'Espace, en français."}}
 
@@ -516,9 +523,8 @@ BOUTIQUE = {
 POSITION = {
     "titre": {"en": "Painter of light, water, rock and time", "fr": "Peintre de la lumière, de l'eau, de la roche et du temps"},
     "seo": {"en": "Lisa Cirenza | Painting light, water, rock and time | French Alps", "fr": "Lisa Cirenza | Peindre la lumière, l'eau, la roche et le temps | Alpes"},
-    "ligne": {"en": "Lisa Cirenza is a painter in the French Alps. Shaped by her time as a young researcher on the Juneau Icefield, she paints light, water, rock and time (ice, snow, fog, lake and mountains) in encaustic, mixed media, oil and watercolour.",
-              "fr": "Lisa Cirenza est une peintre installée dans les Alpes françaises. Marquée par ses années de jeune chercheuse sur le champ de glace de Juneau, elle peint la lumière, l'eau, la roche et le temps (glace, neige, brouillard, lac et montagnes) à l'encaustique, en techniques mixtes, à l'huile et à l'aquarelle."},
-    "matieres": {"en": "Water, pigments, heat and wax.", "fr": "L'eau, les pigments, la chaleur et la cire."},
+    "ligne": {"en": "Lisa Cirenza is a painter in the French Alps.",
+              "fr": "Lisa Cirenza est une peintre installée dans les Alpes françaises."},
     # Texte de Lisa (25 novembre 2026), mot pour mot ; la version française est notre traduction, à relire par Lisa.
     "citation": {"en": "Most people look up and see the Alps. I see a record of time, still being written, and light coaxing new life from every layer.",
                  "fr": "La plupart des gens lèvent les yeux et voient les Alpes. Moi, j'y vois les archives du temps, qui s'écrivent encore, et une lumière qui fait naître une vie nouvelle de chaque strate."},
@@ -526,15 +532,17 @@ POSITION = {
 DESCRIPTIONS = {
     "artiste": {"en": "Lisa Cirenza is a painter in the French Alps: light, water, rock and time in encaustic, mixed media, oil and watercolour. Recent work A Record of Time, statement, CV and press.",
                 "fr": "Lisa Cirenza, peintre dans les Alpes françaises : la lumière, l'eau, la roche et le temps, à l'encaustique, en techniques mixtes, à l'huile et à l'aquarelle. Strates du temps, déclaration, parcours et presse."},
-    "espace": {"en": "Espace Créa-Tea-Vité in La Clusaz, near Lac d'Annecy: gallery, tea room, private bespoke courses, private events and three creative retreats in 2027.",
-               "fr": "L'Espace Créa-Tea-Vité à La Clusaz, près du lac d'Annecy : galerie, salon de thé, cours privés sur mesure, événements privés et trois retraites créatives en 2027."},
+    "espace": {"en": "Espace Créa-Tea-Vité in La Clusaz, near Lac d'Annecy: gallery, tea room, private bespoke courses, private events and two creative retreats in 2027.",
+               "fr": "L'Espace Créa-Tea-Vité à La Clusaz, près du lac d'Annecy : galerie, salon de thé, cours privés sur mesure, événements privés et deux retraites créatives en 2027."},
 }
 
 DECLARATION = {
-    "en": ["For as long as I've painted, my work has been about connection: to each other, to the natural world, and to what lies beneath the surface of what we think we see. For years I painted people: strangers sharing a carriage on the London Underground, refugees, the lives carried inside a face, and the forces that divide us. We have never been so connected on the surface, nor so disconnected underneath. My current work follows those forces into the natural world and turns to light, water, rock and time, the things that change too slowly or too quickly for a glance, and can only be seen by someone who stops to look.",
+    # v9 · anglais : Repositioning Pack du 7 décembre 2026 (annexe A2 de la lettre du 10 décembre), mot pour mot.
+    # Français : traduction existante dont on a seulement retiré ce qui a disparu de l'anglais ; rien d'ajouté, à valider par Lisa.
+    "en": ["For as long as I've painted, my work has been about connection: to each other, to the natural world, and to what lies beneath the surface of what we think we see. For years I painted people: strangers sharing a carriage on the London Underground, refugees, the lives carried inside a face, and the forces that divide us. All along, I was looking for the connective tissues that make us a single human species, with very similarly sized shoes. My current work follows those forces into the natural world and turns to light, water, rock and time, the things that change too slowly or too quickly for a glance, and can only be seen by someone who stops to look.",
            "Long before I painted it, I was a field researcher on glaciological expeditions across the Juneau Icefield, part of an international team of scientists measuring a landscape in motion. On the ice, as beautiful as it was hostile, where I once came close to dying of hypothermia, I learned that watching closely is a matter of survival, and an act of hope. I photographed it all, promising myself I would paint it one day. Decades later, much of what those photographs hold has melted away. Painting them now is a conversation between then and now.",
            "My new paintings ask for the same thing the ice asked of me: a few minutes of real attention, in a world that rarely asks for more than a second."],
-    "fr": ["Depuis que je peins, mon travail parle de lien : les uns avec les autres, avec le monde naturel, et avec ce qui se cache sous la surface de ce que nous croyons voir. Pendant des années, j'ai peint des gens : des inconnus partageant un wagon du métro de Londres, des réfugiés, les vies que porte un visage, et les forces qui nous divisent. Nous n'avons jamais été aussi connectés en surface, ni aussi déconnectés en profondeur. Mon travail actuel suit ces forces jusque dans le monde naturel et se tourne vers la lumière, l'eau, la roche et le temps : ce qui change trop lentement ou trop vite pour un simple coup d'œil, et que seul voit celui qui s'arrête pour regarder.",
+    "fr": ["Depuis que je peins, mon travail parle de lien : les uns avec les autres, avec le monde naturel, et avec ce qui se cache sous la surface de ce que nous croyons voir. Pendant des années, j'ai peint des gens : des inconnus partageant un wagon du métro de Londres, des réfugiés, les vies que porte un visage, et les forces qui nous divisent. Mon travail actuel suit ces forces jusque dans le monde naturel et se tourne vers la lumière, l'eau, la roche et le temps : ce qui change trop lentement ou trop vite pour un simple coup d'œil, et que seul voit celui qui s'arrête pour regarder.",
            "Bien avant de le peindre, j'ai été chercheuse de terrain lors d'expéditions glaciologiques sur le champ de glace de Juneau, au sein d'une équipe internationale de scientifiques qui mesurait un paysage en mouvement. Sur la glace, aussi belle qu'hostile, où j'ai failli un jour mourir d'hypothermie, j'ai appris que regarder attentivement est une question de survie, et un acte d'espoir. J'ai tout photographié, en me promettant de le peindre un jour. Des décennies plus tard, une grande partie de ce que ces photos contiennent a fondu. Les peindre aujourd'hui, c'est faire dialoguer hier et maintenant.",
            "Mes nouvelles peintures demandent ce que la glace m'a demandé : quelques minutes de vraie attention, dans un monde qui en demande rarement plus d'une seconde."],
 }
@@ -543,57 +551,54 @@ MEMBRANE = {"en": "In my work, wax functions as a geological membrane: it preser
             "fr": "Dans mon travail, la cire agit comme une membrane géologique : elle conserve les gestes tout en permettant de les rouvrir, de les gratter ou de les transformer."}
 
 BIO_COURTE = {
-    "en": "Lisa Cirenza is a painter based in the French Alps. As a National Science Foundation scholar with the Juneau Icefield Research Program, she worked as a field researcher on glaciological expeditions across the Juneau Icefield, and later co-authored The Power of Ice, a children's book on glaciers and field science illustrated with her expedition photographs. She studied applied earth sciences at Stanford University and the École des Mines de Paris, and holds a master's in international policy studies from Stanford. Trained in old-masters oil technique and in sumi ink in Japan, she works with water, pigments, heat and wax. After years of painting people and the forces that divide them, from commuters on the London Underground to refugees, she now paints light, water, rock and time. Her work is held in the Stanford Hospital collection alongside works by David Hockney and Robert Rauschenberg, and in private collections in Europe, the United States and Asia. It has been praised in the Financial Times, and exhibited at the Grand Palais in Paris, in Venice during the Biennale, at the Asian Art Biennale in Dhaka, and in New York, Miami, London, Kyoto and Xi'an. She is a Sociétaire of the Salon d'Automne in Paris.",
-    "fr": "Lisa Cirenza est une peintre installée dans les Alpes françaises. Boursière de la National Science Foundation au sein du Juneau Icefield Research Program, elle a été chercheuse de terrain lors d'expéditions glaciologiques sur le champ de glace de Juneau, puis a cosigné The Power of Ice, un livre pour enfants sur les glaciers et les sciences de terrain, illustré de ses photographies d'expédition. Elle a étudié les sciences de la Terre appliquées à l'université Stanford et à l'École des Mines de Paris, et est titulaire d'un master en politique internationale de Stanford. Formée à la technique des maîtres anciens à l'huile et à l'encre sumi au Japon, elle travaille avec l'eau, les pigments, la chaleur et la cire. Après des années à peindre les gens et les forces qui les divisent, des voyageurs du métro de Londres aux réfugiés, elle peint aujourd'hui la lumière, l'eau, la roche et le temps. Ses œuvres figurent dans la collection de l'hôpital de Stanford, aux côtés d'œuvres de David Hockney et de Robert Rauschenberg, et dans des collections privées en Europe, aux États-Unis et en Asie. Saluée par le Financial Times, elle a exposé au Grand Palais à Paris, à Venise pendant la Biennale, à la Biennale asiatique d'art de Dacca, ainsi qu'à New York, Miami, Londres, Kyoto et Xi'an. Elle est sociétaire du Salon d'Automne, à Paris.",
+    # v9 · anglais : annexe A3, mot pour mot. Français : suppressions seulement, à valider par Lisa.
+    "en": "Lisa Cirenza is a painter based in the French Alps. As a National Science Foundation scholar with the Juneau Icefield Research Program, she worked as a field researcher on glaciological expeditions across the Juneau Icefield, and later co-authored The Power of Ice, a children's book on glaciers and field science, with her own text, photographs and illustrations. She studied applied earth sciences at Stanford University and the École des Mines de Paris, and holds a master's in international policy studies from Stanford. Trained in old-masters oil technique and in sumi-e in Tokyo, she works in encaustic, oil and watercolour. After years of painting people and the forces that divide them, from commuters on the London Underground to refugees, her current work explores light, water, rock and time. Her work is held in the Stanford Hospital collection alongside works by David Hockney, Roy Lichtenstein and Ellsworth Kelly, and in private collections in Europe, the United States and Asia. It has been praised in the Financial Times, and exhibited at the Grand Palais and the Carrousel du Louvre in Paris, in Venice during the Biennale, and in New York, Miami, London, Kyoto and Xi'an.",
+    "fr": "Lisa Cirenza est une peintre installée dans les Alpes françaises. Boursière de la National Science Foundation au sein du Juneau Icefield Research Program, elle a été chercheuse de terrain lors d'expéditions glaciologiques sur le champ de glace de Juneau, puis a cosigné The Power of Ice, un livre pour enfants sur les glaciers et les sciences de terrain. Elle a étudié les sciences de la Terre appliquées à l'université Stanford et à l'École des Mines de Paris, et est titulaire d'un master en politique internationale de Stanford. Après des années à peindre les gens et les forces qui les divisent, des voyageurs du métro de Londres aux réfugiés, elle peint aujourd'hui la lumière, l'eau, la roche et le temps. Ses œuvres figurent dans la collection de l'hôpital de Stanford, aux côtés d'œuvres de David Hockney, et dans des collections privées en Europe, aux États-Unis et en Asie. Saluée par le Financial Times, elle a exposé au Grand Palais à Paris, à Venise pendant la Biennale, ainsi qu'à New York, Miami, Londres, Kyoto et Xi'an.",
 }
-# Bio longue en couches (page L'artiste) ; chaque couche garde ses phrases, dans l'ordre du brief
+# Bio longue (page de l'artiste) : six paragraphes, dans l'ordre, sans intertitres.
+# v9 · anglais : annexe A4, mot pour mot. Français : suppressions seulement, à valider par Lisa.
 BIO_LONGUE = [
     {"cle": "lien", "photo": "artiste/lisa-portrait-fond-glacier", "legende": {"en": "Lisa Cirenza", "fr": "Lisa Cirenza"},
-     "titre": {"en": "Beneath the surface", "fr": "Sous la surface"},
      "texte": {"en": "Lisa Cirenza is a painter based in the French Alps whose work explores connection, and what lies beneath the surface of what we think we see.",
                "fr": "Lisa Cirenza est une peintre installée dans les Alpes françaises, dont le travail explore le lien, et ce qui se cache sous la surface de ce que nous croyons voir."}},
     {"cle": "juneau", "photo": "artiste/lisa-a-17-ans-juneau-icefield", "legende": {"en": "On the Juneau Icefield", "fr": "Sur le champ de glace de Juneau"},
-     "titre": {"en": "Seventeen, on the Juneau Icefield", "fr": "Dix-sept ans, sur le champ de glace de Juneau"},
-     "texte": {"en": "At seventeen and eighteen, as a National Science Foundation scholar with the Juneau Icefield Research Program, she worked as a field researcher on glaciological expeditions across the Juneau Icefield in Alaska and British Columbia, among an international team of scientists. She led trail parties from camp to camp, dug twenty-foot snow pits and sketched their layers of ice and snow to read the glacier's history, took core samples, measured the movement of glaciers and icefalls, and studied the fragile mosses and fungi that survive on the ice. She photographed it all, promising herself she would paint it one day. She later co-authored The Power of Ice (Chicago Children's Press, under her maiden name, Lisa Gitkin), a book illustrated with her expedition photographs that introduces children aged nine to twelve to glaciers and to life as a research scientist on the ice.",
-               "fr": "À dix-sept et dix-huit ans, boursière de la National Science Foundation au sein du Juneau Icefield Research Program, elle a été chercheuse de terrain lors d'expéditions glaciologiques sur le champ de glace de Juneau, en Alaska et en Colombie-Britannique, au sein d'une équipe internationale de scientifiques. Elle a mené des groupes de camp en camp, creusé des puits de neige d'une vingtaine de pieds (environ six mètres) et dessiné leurs couches de glace et de neige pour lire l'histoire du glacier, prélevé des carottes, mesuré le mouvement des glaciers et des chutes de séracs, et étudié les mousses et les champignons fragiles qui survivent sur la glace. Elle a tout photographié, en se promettant de le peindre un jour. Elle a ensuite cosigné The Power of Ice (Chicago Children's Press, sous son nom de jeune fille, Lisa Gitkin), un livre illustré de ses photographies d'expédition qui fait découvrir aux enfants de neuf à douze ans les glaciers et la vie de chercheur sur la glace."}},
+     "texte": {"en": "At seventeen, as a National Science Foundation scholar with the Juneau Icefield Research Program, and at eighteen as a member of its staff, she worked as a field researcher on glaciological expeditions across the Juneau Icefield in Alaska and British Columbia, among an international team of scientists. She led trail parties from camp to camp, dug twenty-foot snow pits and sketched their layers of ice and snow to read the glacier's history, took core samples, measured the movement of glaciers and icefalls, and studied the fragile mosses and fungi that survive on the ice. She photographed it all, promising herself she would paint it one day. She later co-authored The Power of Ice (Children's Press, Chicago, 1985, as Lisa Gitkin), with Ruth Radlauer, after a talk she gave on the icefield at Idyllwild. She wrote the text and made all its photographs and illustrations, and the book introduces children aged nine to twelve to glaciers and to life as a research scientist on the ice.",
+               "fr": "À dix-sept et dix-huit ans, boursière de la National Science Foundation au sein du Juneau Icefield Research Program, elle a été chercheuse de terrain lors d'expéditions glaciologiques sur le champ de glace de Juneau, en Alaska et en Colombie-Britannique, au sein d'une équipe internationale de scientifiques. Elle a mené des groupes de camp en camp, creusé des puits de neige d'une vingtaine de pieds (environ six mètres) et dessiné leurs couches de glace et de neige pour lire l'histoire du glacier, prélevé des carottes, mesuré le mouvement des glaciers et des chutes de séracs, et étudié les mousses et les champignons fragiles qui survivent sur la glace. Elle a tout photographié, en se promettant de le peindre un jour. Elle a ensuite cosigné The Power of Ice (Chicago Children's Press, sous son nom de jeune fille, Lisa Gitkin), un livre qui fait découvrir aux enfants de neuf à douze ans les glaciers et la vie de chercheur sur la glace."}},
     {"cle": "stanford", "photo": "artiste/lisa-aquarelle-nuancier", "legende": {"en": "Colour studies", "fr": "Études de couleur"},
-     "titre": {"en": "Stanford and Paris", "fr": "Stanford et Paris"},
-     "texte": {"en": "She went on to study applied earth sciences at Stanford University, including studies at the École des Mines de Paris, and completed a master's in international policy studies there.",
+     "texte": {"en": "She went on to study applied earth sciences at Stanford University, including studies at the École des Mines de Paris, and completed a master's in international policy studies there. She had always wanted to be an artist. Science was the scenic route, and it taught her to see like a painter: rocks under the microscope, the physics of light, physical chemistry and the biology of sight.",
                "fr": "Elle a ensuite étudié les sciences de la Terre appliquées à l'université Stanford, notamment à l'École des Mines de Paris, et y a obtenu un master en politique internationale."}},
     {"cle": "peindre", "photo": "artiste/lisa-peint-un-glacier", "legende": {"en": "Painting a glacier canvas", "fr": "Une toile de glacier à l'atelier"},
-     "titre": {"en": "From people to ice", "fr": "Des visages à la glace"},
-     "texte": {"en": "Trained in old-masters oil technique, she later studied sumi ink under a master in Japan, and has worked across oil, digital media, watercolour and encaustic. For years she painted people: strangers sharing a carriage on the London Underground, refugees she worked with in Milan, the lives carried inside a face, and the political forces pulling societies apart. Her work has long centred on human connection in a world that is connected on the surface and increasingly disconnected underneath. That early work left little empty space, because her life then had little: a nomadic life across three continents, in several languages and cultures, at the pace of big cities. Moving to the French Alps taught her to breathe, and brought her back to reading the landscape for its history, and to the heartbreak of watching the local glaciers disappear as the climate changes. Trained in both earth sciences and international policy, she has always watched how systems under stress break, and what lets them recompose: first human ones, now the ice. Her current work turns to light, water, rock and time, and to the icefield photographs she took decades ago, of a landscape that has since largely melted away. It is work about loss, but also about attention and hope: what we truly see, we are more likely to protect.",
-               "fr": "Formée à la technique des maîtres anciens à l'huile, elle a ensuite étudié l'encre sumi auprès d'un maître au Japon, et a travaillé l'huile, le numérique, l'aquarelle et l'encaustique. Pendant des années, elle a peint des gens : des inconnus partageant un wagon du métro de Londres, des réfugiés avec qui elle a travaillé à Milan, les vies que porte un visage, et les forces politiques qui déchirent les sociétés. Son travail s'est longtemps attaché au lien humain, dans un monde connecté en surface et de plus en plus déconnecté en profondeur. Ces premières œuvres laissaient peu de vide, parce que sa vie d'alors en laissait peu : une vie nomade sur trois continents, dans plusieurs langues et cultures, au rythme des grandes villes. S'installer dans les Alpes françaises lui a appris à respirer, et l'a ramenée à lire l'histoire du paysage, et au chagrin de voir les glaciers voisins disparaître à mesure que le climat change. Formée aux sciences de la Terre comme à la politique internationale, elle a toujours observé comment les systèmes sous tension se brisent, et ce qui leur permet de se recomposer : d'abord les systèmes humains, aujourd'hui la glace. Son travail actuel se tourne vers la lumière, l'eau, la roche et le temps, et vers les photographies du champ de glace prises il y a des décennies, d'un paysage qui a depuis en grande partie fondu. C'est un travail sur la perte, mais aussi sur l'attention et l'espoir : ce que l'on voit vraiment, on a plus de chances de le protéger."}},
+     "texte": {"en": "Trained in old-masters oil technique, she later studied sumi-e under a master in Tokyo, and has worked across oil, digital media, watercolour and encaustic. For years she painted people: strangers sharing a carriage on the London Underground, refugees she worked with in Milan, the lives carried inside a face, and the political forces pulling societies apart. Her work has long centred on human connection, and on what we share beneath our differences. That early work left little empty space, because her life then had little: a nomadic life across three continents, in several languages and cultures, at the pace of big cities. Moving to the French Alps taught her to breathe, and brought her back to reading the landscape for its history, and to the heartbreak of watching the local glaciers disappear as the climate changes. Trained in both earth sciences and international policy, she has always watched how systems under stress break, and what lets them recompose: first human ones, now the ice. Her current work turns to light, water, rock and time, and to the icefield photographs she took decades ago, of a landscape that has since largely melted away. It is work about loss, but also about attention and hope: what we truly see, we are more likely to protect.",
+               "fr": "Formée à la technique des maîtres anciens à l'huile, elle a ensuite étudié l'encre sumi auprès d'un maître au Japon, et a travaillé l'huile, le numérique, l'aquarelle et l'encaustique. Pendant des années, elle a peint des gens : des inconnus partageant un wagon du métro de Londres, des réfugiés avec qui elle a travaillé à Milan, les vies que porte un visage, et les forces politiques qui déchirent les sociétés. Son travail s'est longtemps attaché au lien humain. Ces premières œuvres laissaient peu de vide, parce que sa vie d'alors en laissait peu : une vie nomade sur trois continents, dans plusieurs langues et cultures, au rythme des grandes villes. S'installer dans les Alpes françaises lui a appris à respirer, et l'a ramenée à lire l'histoire du paysage, et au chagrin de voir les glaciers voisins disparaître à mesure que le climat change. Formée aux sciences de la Terre comme à la politique internationale, elle a toujours observé comment les systèmes sous tension se brisent, et ce qui leur permet de se recomposer : d'abord les systèmes humains, aujourd'hui la glace. Son travail actuel se tourne vers la lumière, l'eau, la roche et le temps, et vers les photographies du champ de glace prises il y a des décennies, d'un paysage qui a depuis en grande partie fondu. C'est un travail sur la perte, mais aussi sur l'attention et l'espoir : ce que l'on voit vraiment, on a plus de chances de le protéger."}},
     {"cle": "collections", "photo": "expositions/salon-beaux-arts-galerie", "legende": {"en": "On the walls", "fr": "Aux cimaises"},
-     "titre": {"en": "Collections and exhibitions", "fr": "Collections et expositions"},
-     "texte": {"en": "Her work is held in the Stanford Hospital collection alongside works by David Hockney and Robert Rauschenberg, and in private collections in Europe, the United States and Asia. It has been praised in the Financial Times and exhibited at the Grand Palais in Paris, in Venice during the Biennale, at the Asian Art Biennale in Dhaka, and in New York, Miami, London, Kyoto and Xi'an. She is a Sociétaire of the Salon d'Automne.",
-               "fr": "Ses œuvres figurent dans la collection de l'hôpital de Stanford, aux côtés d'œuvres de David Hockney et de Robert Rauschenberg, et dans des collections privées en Europe, aux États-Unis et en Asie. Saluée par le Financial Times, elle a exposé au Grand Palais à Paris, à Venise pendant la Biennale, à la Biennale asiatique d'art de Dacca, ainsi qu'à New York, Miami, Londres, Kyoto et Xi'an. Elle est sociétaire du Salon d'Automne."}},
+     "texte": {"en": "Her work is held in the Stanford Hospital collection alongside works by David Hockney, Roy Lichtenstein and Ellsworth Kelly, and in private collections in Europe, the United States and Asia. It has been praised in the Financial Times and exhibited at the Grand Palais and the Carrousel du Louvre in Paris, in Venice during the Biennale, at the Asian Art Biennale in Dhaka, and in New York, Miami, London, Kyoto and Xi'an. She is a Sociétaire of the Salon d'Automne.",
+               "fr": "Ses œuvres figurent dans la collection de l'hôpital de Stanford, aux côtés d'œuvres de David Hockney, et dans des collections privées en Europe, aux États-Unis et en Asie. Saluée par le Financial Times, elle a exposé au Grand Palais à Paris, à Venise pendant la Biennale, à la Biennale asiatique d'art de Dacca, ainsi qu'à New York, Miami, Londres, Kyoto et Xi'an. Elle est sociétaire du Salon d'Automne."}},
     {"cle": "espace", "photo": "espace/facade-de-nuit", "legende": {"en": "Espace Créa-Tea-Vité, La Clusaz", "fr": "L'Espace Créa-Tea-Vité, La Clusaz"},
-     "titre": {"en": "Full circle, in La Clusaz", "fr": "La boucle bouclée, à La Clusaz"},
-     "texte": {"en": "She also founded Espace Créa-Tea-Vité, a gallery, studio and retreat space in La Clusaz.",
-               "fr": "Elle a aussi fondé l'Espace Créa-Tea-Vité, galerie, atelier et lieu de retraites à La Clusaz. Ses parents, finalement, avaient tort."}},
+     "texte": {"en": "She also founded Espace Créa-Tea-Vité, a gallery, studio and retreat space in La Clusaz. There she teaches people to see like an artist, at mountain pace.",
+               "fr": "Elle a aussi fondé l'Espace Créa-Tea-Vité, galerie, atelier et lieu de retraites à La Clusaz."}},
 ]
 
 # La série actuelle et son introduction (Studio notes, lettre, conférences)
 SERIE_ACTUELLE = {
     "texte": {"en": "My current series gathers work where you can see time on the surface: layers, erosion, melt, flow, shifting light. It grows from my years as a young field researcher on the Juneau Icefield and my grief at watching Alpine glaciers disappear. Its message is hope: what we truly see, we are more likely to protect.",
               "fr": "Ma série actuelle rassemble des œuvres où l'on voit le temps à la surface : couches, érosion, fonte, écoulement, lumière changeante. Elle naît de mes années de jeune chercheuse de terrain sur le champ de glace de Juneau, et de mon chagrin de voir disparaître les glaciers des Alpes. Son message est l'espoir : ce que l'on voit vraiment, on a plus de chances de le protéger."},
-    "sujets": {"en": "Ice, glaciers, snow, fog, lake and mountains; alpenglow; rock laid bare as a record of time.",
-               "fr": "Glace, glaciers, neige, brouillard, lac et montagnes ; lueur alpine du soir ; roche mise à nu, archive du temps."},
-    "chevalet": {"en": "On my easel: faces held beneath ice and water, gazing up towards the light. My people and my ice have finally agreed to share a canvas.",
-                 "fr": "Sur mon chevalet : des visages tenus sous la glace et l'eau, les yeux levés vers la lumière. Mes personnages et ma glace ont enfin accepté de partager une toile."},
-    "archive": {"en": "My earlier series (London Underground, refugees, digital work, Cuba) are part of my story and live in the Archive.",
-                "fr": "Mes séries plus anciennes (métro de Londres, réfugiés, travail numérique, Cuba) font partie de mon histoire et vivent dans l'Archive."},
+    # v9 · annexe C4 : texte de Lisa (cirenza.com/artworks), avec sa correction « on my easels » ; français de cirenza.com/fr/artworks,
+    # sans la dernière phrase (« Dans cette série… »), absente de l'anglais qu'elle donne. À valider par Lisa.
+    "chevalet_titre": {"en": "Currently on my Easels", "fr": "Actuellement sur mes chevalets"},
+    "chevalet": {"en": "A sneak peek at what's in process on my easels. I spend months on my encaustic works, adding and subtracting, scraping back, and fusing on top. Always working multiple pieces at once.",
+                 "fr": "Voici un aperçu de mes œuvres en cours de réalisation. Je consacre des mois à mes toiles à l'encaustique, ajoutant, enlevant, grattant et fusionnant les couches. Je travaille toujours sur plusieurs pièces simultanément."},
 }
 INTRO_SERIE = {
+    # v9 · anglais : annexe A1, mot pour mot ; le quatrième paragraphe du Pack (« Most people look up… ») est POSITION["citation"],
+    # affiché seul entre le troisième et le cinquième. Français : phrase en double retirée, rien d'ajouté.
     "en": ["Seven years ago, on my first visit to Chamonix, I stood in the centre of town, looked up, and was stopped cold by what I saw.",
            "At seventeen I had learned to read ice: the layers in a snow pit, the creep of a glacier, the moraines it leaves behind like a signature. So I couldn't look at those mountains the way a visitor does. Every grey tongue of rubble running down the valley walls was a place where ice had been and no longer was. And they were raw, bare, unsettled: this wasn't history. It was recent.",
-           "In the summer of 2026, after the heat waves, I could read the melt on the face of Mont Blanc from the Col des Aravis, from across the valleys. You didn't need training to see it anymore. Most people look up and see the Alps. I see a record of time, still being written, and light coaxing new life from every layer.",
+           "In the summer of 2026, after the heat waves, I could read the melt on the face of Mont Blanc from the Col des Aravis, from across the valleys. You didn't need training to see it anymore.",
            "But the ice also taught me hope. On the icefield, in the most hostile place I have ever known, I studied mosses and fungi that found a way to live. Water doesn't vanish; it changes form, and returns as cloud, as rain, as the first snow of winter. Nature is resilient, if we give it the chance.",
            "That's why I paint, and why I teach people to see like an artist. An artist looks in layers: first the big forms and how they fit together, then the details, then why they fit as they do. And finally, what drew us to look in the first place: the beauty, and what lies beneath it. Then we try to express it, and in the making, we see it again, more deeply. Seeing like this is where connection begins."],
     "fr": ["Il y a sept ans, lors de ma première visite à Chamonix, je me suis arrêtée au centre de la ville, j'ai levé les yeux, et ce que j'ai vu m'a glacée.",
            "À dix-sept ans, j'avais appris à lire la glace : les couches d'un puits de neige, la lente reptation d'un glacier, les moraines qu'il laisse derrière lui comme une signature. Je ne pouvais donc pas regarder ces montagnes comme un visiteur. Chaque langue de gravats gris qui dévalait les parois de la vallée marquait un endroit où la glace avait été et n'était plus. Et elles étaient à vif, nues, instables : ce n'était pas de l'histoire. C'était récent.",
-           "À l'été 2026, après les canicules, je pouvais lire la fonte sur la face du Mont-Blanc depuis le col des Aravis, de l'autre côté des vallées. Il n'était plus besoin d'être formé pour la voir. La plupart des gens lèvent les yeux et voient les Alpes. Moi, j'y vois les archives du temps, qui s'écrivent encore, et une lumière qui fait naître une vie nouvelle de chaque strate.",
+           "À l'été 2026, après les canicules, je pouvais lire la fonte sur la face du Mont-Blanc depuis le col des Aravis, de l'autre côté des vallées. Il n'était plus besoin d'être formé pour la voir.",
            "Mais la glace m'a aussi appris l'espoir. Sur le champ de glace, l'endroit le plus hostile que j'aie jamais connu, j'ai étudié des mousses et des champignons qui avaient trouvé un moyen de vivre. L'eau ne disparaît pas : elle change de forme, et revient en nuage, en pluie, en première neige de l'hiver. La nature est résiliente, si on lui en laisse la chance.",
            "C'est pour cela que je peins, et que j'apprends aux gens à voir en artiste. Un artiste regarde par couches : d'abord les grandes formes et la façon dont elles s'assemblent, puis les détails, puis pourquoi ils s'assemblent ainsi. Et enfin, ce qui nous a poussés à regarder : la beauté, et ce qui se cache dessous. Puis on essaie de l'exprimer, et en le faisant, on le voit à nouveau, plus profondément. C'est en voyant ainsi que le lien commence."],
 }
@@ -673,10 +678,6 @@ PDF_A_VENIR = {"cv": {"en": "Full CV (PDF): to come, sent separately by the arti
 # Blocs en lucite (anciennement « Collectors' editions ») : petits blocs d'acrylique, archive numérique
 EDITIONS_COLLECTION = {
     "titre": {"en": "Lucite blocks", "fr": "Blocs en lucite"},  # v8 · nom provisoire de Lisa (lettre du 6 décembre, 7.2)
-    "texte": {"en": "Small 15 × 20 cm works mounted in thick acrylic blocks, from my archive of digital work. They sell quickly (one went within fifteen minutes of the Salon d'Automne opening) and bring new collectors to my work.",
-              "fr": "De petites œuvres de 15 × 20 cm montées dans d'épais blocs d'acrylique, tirées de mon archive de travail numérique. Elles partent vite (l'une a trouvé preneur dans le quart d'heure suivant l'ouverture du Salon d'Automne) et amènent de nouveaux collectionneurs à mon travail."},
-    "datation": {"en": "Each piece is dated twice: the year of the image and the year of the block (for example, “Tube series, 2017 — acrylic block, 2026”).",
-                 "fr": "Chaque pièce est datée deux fois : l'année de l'image et celle du bloc (par exemple, « Tube series, 2017 — bloc acrylique, 2026 »)."},
     "note": {"en": "Bought directly online, with a short note on format, signature and whether each piece is unique or editioned.",
              "fr": "Achat direct en ligne, avec une courte note sur le format, la signature, et si la pièce est unique ou éditée."},
     "series": [
@@ -698,7 +699,6 @@ COURS_PRIVES = {
 }
 
 # Lettre d'information : la langue de la page choisit la liste Mailchimp
-LISTES_LETTRE = {"en": "You will join the English list: collectors and retreats.", "fr": "Vous rejoindrez la liste française : l'Espace et ses rendez-vous."}
 
 # Fermetures, ouvertures exceptionnelles et annonces : dans assets/data/horaires.json (« exceptions »).
 

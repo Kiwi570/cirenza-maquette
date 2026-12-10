@@ -46,19 +46,19 @@ AU_REVOIR = {
              "fr": "Nos chemins se séparent, mais votre carnet de recettes rentre avec vous : la trace de tout ce que vous avez appris, et de la voix créative retrouvée en montagne."},
 }
 
-# « A bit more about me » : texte commun aux deux pages de retraite (novembre 2026)
+# « A bit more about me » : texte commun aux deux pages de retraite.
+# v9 · lettre de Lisa du 10 décembre 2026, annexe C : paragraphes 1, 2 et dernier = son texte de cirenza.com, mot pour mot ;
+# en français, le texte de cirenza.com/fr (mêmes pages), qui date d'une version antérieure de l'anglais : à valider par Lisa.
 COACH_LISA = {
     "nom": "Lisa Cirenza", "role": {"en": "Artist, Speaker, Mentor", "fr": "Artiste, conférencière, mentor"}, "photo": "artiste/lisa-portrait-fond-glacier",
-    "texte": {"en": ["I’m the artist who will happily compare your painting to a roast chicken. Not taking ourselves too seriously is fundamental to everything I do: laughter loosens the hand, quiets the inner critic, and makes room for courageous creativity.",
-                     "I’ve led workshops for Stanford University, Apple, Adobe and Barclays, and for artists, entrepreneurs and innovators around the world, even the wee little ones. I’m a “Painting with Fire” instructor, and I’ve guided treks on the glaciers of Alaska and in the mountains.",
-                     "I’ve worked with refugees, homeless mothers, burned-out founders, recent retirees, and emerging and professional artists. The goal is always the same: tapping into our creative potential through seeing, slowing down and creating.",
+    "texte": {"en": ["I’m the artist who will happily compare your painting to a roast chicken, to help you understand the concepts of composition. I paint light, water, rock and time, mostly in encaustic, oil and watercolour, and my new series, A Record of Time, grew out of the mountains right outside the studio door.",
+                     "I’ve led workshops for Stanford University, Apple, Adobe and Barclays, and for artists, entrepreneurs and innovators around the world, even the wee little ones, as well as refugees, homeless mothers, founders, recent retirees, and emerging and professional artists. I’m a “Painting with Fire” instructor, and I’ve guided treks on the glaciers of Alaska and in mountains across the US.",
                      "My work has been exhibited at the Grand Palais in Paris, in Venice during the Biennale, at the Asian Art Biennale in Dhaka, at the Kyoto Museum of Art, in Miami during Art Basel week, and in London, New York and Silicon Valley. It’s held in institutional and private collections in Europe, North America and Asia.",
-                     "Wherever we begin, I’ll help you turn challenges into opportunities, follow your curiosity, and leave with a recipe that’s entirely your own."],
-              "fr": ["Je suis l'artiste qui comparera volontiers votre tableau à un poulet rôti. Ne pas se prendre trop au sérieux est au cœur de tout ce que je fais : le rire délie la main, fait taire le critique intérieur et laisse la place à une créativité courageuse.",
-                     "J'ai animé des ateliers pour l'université Stanford, Apple, Adobe et Barclays, pour des artistes, des entrepreneurs et des innovateurs du monde entier, et même pour les tout-petits. J'enseigne pour « Painting with Fire » et j'ai guidé des randonnées sur les glaciers de l'Alaska et en montagne.",
-                     "J'ai travaillé avec des réfugiés, des mères sans abri, des fondateurs épuisés, de jeunes retraités, des artistes émergents et confirmés. Le but est toujours le même : puiser dans notre potentiel créatif en regardant, en ralentissant et en créant.",
+                     "Laughter loosens the hand and quiets the inner critic, so pack your sense of humour. We’ll slow down, truly look, and make room for your own voice to sing, at mountain pace, and you’ll head home with a recipe book that’s all your own."],
+              "fr": ["En tant que votre guide intrépide dans cette aventure, ma mission est de susciter la joie et de libérer une créativité courageuse en toutes circonstances.",
+                     "J'ai eu le privilège d'animer des ateliers pour Apple, Adobe, Barclays et l'Université de Stanford, ainsi que pour des artistes, des entrepreneurs et des innovateurs du monde entier, même les plus jeunes. J'ai également travaillé avec des réfugiés, des mères sans-abri et d'autres communautés vulnérables, en guidant aussi bien des débutants complets que des artistes confirmés.",
                      "Mes œuvres ont été exposées au Grand Palais à Paris, à Venise pendant la Biennale, à la Biennale asiatique de Dacca, au musée d'art de Kyoto, à Miami pendant la semaine d'Art Basel, ainsi qu'à Londres, New York et dans la Silicon Valley. Elles figurent dans des collections institutionnelles et privées en Europe, en Amérique du Nord et en Asie.",
-                     "Quel que soit votre point de départ, je vous aiderai à transformer les obstacles en occasions, à suivre votre curiosité, et à repartir avec une recette bien à vous."]},
+                     "Quel que soit le point de départ, mon rôle est d'aider les participants à transformer les défis en opportunités, à cultiver leur curiosité et à libérer tout leur potentiel créatif."]},
 }
 
 PIP = {
@@ -75,8 +75,8 @@ PIP = {
     "prix": {"en": "€2,450 – €3,295", "fr": "2 450 € – 3 295 €"}, "prix_note": {"en": "depending on options indicated on the booking form", "fr": "selon les options choisies sur le formulaire de réservation"},
     "photo": "paysages/lac-annecy-talloires-panorama", "photo_mobile": "retraites/ponton-lac-talloires",
     "intro": {"en": ["Hello Creative Beings! I'm very excited to share my favorite places, art making, and favorite activities with you here in the mountains of the Haute Savoie, France. Less than an hour from Geneva airport, and yet a world away from the usual.",
-                     "Studio sessions in a variety of media, and pleine aire immersions, will be rounded out by gastronomical, and local excursions—with plenty of optional free-time, or more studio-time to maximise what you personally seek from our time together.",
-                     "Our homebase will be in my creative center, Espace Créa-Tea-Vité, in the heart of La Clusaz. We will also be spending time in Talloires, creating in the footsteps of Cézanne, on the shores of Lac d'Annecy."],
+                     "Studio sessions in a variety of media, and plein air immersions, will be rounded out by gastronomical, and local excursions—with plenty of optional free-time, or more studio-time to maximise what you personally seek from our time together.",
+                     "Our home base will be in my creative centre, Espace Créa-Tea-Vité, in the heart of La Clusaz. We will also be spending time in Talloires, creating in the footsteps of Cézanne, on the shores of Lac d'Annecy."],
               "fr": ["Bonjour, êtres créatifs ! Je suis ravie de vous faire découvrir mes lieux préférés, ma façon de créer et mes activités favorites, ici, dans les montagnes de Haute-Savoie. À moins d'une heure de l'aéroport de Genève, et pourtant à mille lieues du quotidien.",
                      "Séances d'atelier dans des médiums variés et immersions en plein air, complétées par des sorties gourmandes et locales, avec beaucoup de temps libre facultatif, ou davantage de temps d'atelier, pour tirer le meilleur de ce que vous venez chercher.",
                      "Notre camp de base sera mon lieu de création, l'Espace Créa-Tea-Vité, au cœur de La Clusaz. Nous passerons aussi du temps à Talloires, sur les traces de Cézanne, au bord du lac d'Annecy."]},
@@ -109,7 +109,7 @@ PIP = {
                   "fr": "Aujourd'hui, tout est question de vue d'ensemble. Il est si facile de se perdre dans la forêt à force de fixer un seul arbre. Souvenez-vous : impossible d'assaisonner et de cuire un poulet s'il n'est pas d'abord dans la poêle ! Nous posons aujourd'hui les grandes fondations de notre art ; les détails viendront plus tard."}},
         {"titre": {"en": "The Sauce & Spices", "fr": "La sauce et les épices"},
          "items": {"en": ["Breakfast at the Atelier",
-                          "Now that we have our structural foundations down, it's time to talk about flavor. This morning's workshop focuses on color theory and palette control. We will explore how to mix vibrant, intentional colors—and, crucially, how to avoid \"muddying your sauce\" so your chicken stays fresh and luminous.",
+                          "Now that we have our structural foundations down, it's time to talk about flavour. This morning's workshop focuses on colour theory and palette control. We will explore how to mix vibrant, intentional colours—and, crucially, how to avoid \"muddying your sauce\" so your chicken stays fresh and luminous.",
                           "Buffet Lunch",
                           "Optional Open/Structured Studio at Créa-Tea-Vité--or Free Time to absorb the beautiful surroundings",
                           "Sunset over Lac D'Annecy Group Dinner Excursion watching the paragliders fly by"],
@@ -118,12 +118,12 @@ PIP = {
                           "Déjeuner buffet",
                           "Atelier libre ou encadré à Créa-Tea-Vité, au choix, ou temps libre pour profiter de ce cadre magnifique",
                           "Dîner de groupe au coucher du soleil sur le lac d'Annecy, en regardant passer les parapentes"]},
-         "note": {"en": "Today, we explore the internal lenses we use to decipher our visuals, specifically how we translate color and detail. While we are mastering our palettes and learning how not to muddy the sauce, we must remember the ultimate rule: don't over-spice the chicken. It is incredibly easy to get so obsessed with the excitement of the sauce and the spices that you lose the chicken entirely. Color and texture should elevate your strong foundation, not bury it!",
+         "note": {"en": "Today, we explore the internal lenses we use to decipher our visuals, specifically how we translate colour and detail. While we are mastering our palettes and learning how not to muddy the sauce, we must remember the ultimate rule: don't over-spice the chicken. It is incredibly easy to get so obsessed with the excitement of the sauce and the spices that you lose the chicken entirely. Colour and texture should elevate your strong foundation, not bury it!",
                   "fr": "Aujourd'hui, nous explorons les filtres intérieurs à travers lesquels nous déchiffrons ce que nous voyons, en particulier la façon dont nous traduisons la couleur et le détail. Pendant que nous apprenons à maîtriser nos palettes et à ne pas troubler la sauce, gardons en tête la règle d'or : ne pas trop épicer le poulet. On se laisse si facilement griser par la sauce et les épices qu'on en perd le poulet. La couleur et la texture doivent sublimer des fondations solides, pas les enfouir !"}},
-        {"titre": {"en": "In the Footsteps of Cezanne", "fr": "Sur les traces de Cézanne"},
+        {"titre": {"en": "In the Footsteps of Cézanne", "fr": "Sur les traces de Cézanne"},
          "items": {"en": ["Today, we step into art history. We travel to the breathtaking village of Talloires, nestled on the shores of Lac d’Annecy. This is the very landscape that inspired Paul Cézanne, most famously captured in his masterpiece of the Château de Duingt.",
                           "Lunch at Talloires Beach",
-                          "Open your Recipe Book for a plein-aire painting session by the lake. Channel the spirit of the intrepid spirit of Cezanne as you capture the shifting alpine light and water.",
+                          "Open your Recipe Book for a plein air painting session by the lake. Channel the intrepid spirit of Cézanne as you capture the shifting alpine light and water.",
                           "Optional swim, boat, beach, hike",
                           "Return to La clusaz to explore more local restaurants at your leisure."],
                    "fr": ["Aujourd'hui, nous entrons dans l'histoire de l'art. Direction Talloires, village à couper le souffle niché au bord du lac d'Annecy : le paysage même qui a inspiré Paul Cézanne, dans son célèbre chef-d'œuvre du château de Duingt.",
@@ -208,8 +208,7 @@ ENCAUSTICS = {
     "adresse_site": "cirenza.com/sept2027waxretreat",
     "accroche": {"en": "A creative pause in La Clusaz to rest, paint, reconnect and learn from simply being: in the mountains, among kind company, and with your own creative self.",
                  "fr": "Une pause créative à La Clusaz pour se reposer, peindre, se reconnecter et apprendre du simple fait d'être là : dans les montagnes, en bonne compagnie, et avec sa propre part créative."},
-    "cycle": {"en": "A painting retreat in the spirit of Painting in Paradise, taught in English and French, with one encaustic session included for every guest.",
-              "fr": "Une retraite de peinture dans l'esprit de Painting in Paradise, enseignée en anglais et en français, avec une séance d'encaustique comprise pour chaque participant."},
+    "cycle": {"en": "", "fr": ""},  # v9 · phrase retirée (lettre du 10 décembre, E1.5) : texte de Lisa à fournir
     "debut": "2027-09-06", "fin": "2027-09-11",
     "dates": {"en": "6 – 11 September 2027", "fr": "6 – 11 septembre 2027"},
     "lieu": {"en": "La Clusaz, Haute-Savoie", "fr": "La Clusaz, Haute-Savoie"},
@@ -219,8 +218,8 @@ ENCAUSTICS = {
     "titre_pourquoi": {"en": "Why slow down?", "fr": "Pourquoi ralentir ?"},
     "intro": {"en": ["Five days to inspire not just your painting, but everything you create, whether you photograph, cook, write, dance, build, code or simply reflect. You’ll go home recharged, with your own Creative Recipe Book, ready to keep experimenting more authentically long after you leave the mountains."],
               "fr": ["Cinq jours pour nourrir non seulement votre peinture, mais tout ce que vous créez : photographier, cuisiner, écrire, danser, construire, coder, ou simplement réfléchir. Vous repartirez ressourcé, avec votre propre carnet de recettes créatif, prêt à continuer d'expérimenter, plus librement, bien après avoir quitté la montagne."]},
-    "pourquoi": {"en": "Most of us arrive running on empty, and a racing mind can’t really see. When we slow down enough to truly look, something shifts. We notice more, judge less, and begin to trust what we see. That trust is the root of creative courage, in the studio and in every other part of life. That’s why this is a pause and not a course: the mountains, the kind company and the days steeped in nature make room for your own voice to really sing.",
-                 "fr": "La plupart d'entre nous arrivent à bout de souffle, et un esprit qui s'emballe ne voit pas vraiment. Quand on ralentit assez pour regarder vraiment, quelque chose bascule : on remarque davantage, on juge moins, on commence à se fier à ce que l'on voit. Cette confiance est la racine du courage créatif, à l'atelier comme dans le reste de la vie. Voilà pourquoi c'est une pause et non un cours : la montagne, la bonne compagnie et des journées baignées de nature laissent votre propre voix chanter."},
+    "pourquoi": {"en": "When we slow down enough to truly look, something shifts. We notice more, judge less, and begin to trust what we see. That trust is the root of creative courage, in the studio and in every other part of life. The mountains, the kind company and the days steeped in nature make room for your own voice to really sing.",
+                 "fr": "Quand on ralentit assez pour regarder vraiment, quelque chose bascule : on remarque davantage, on juge moins, on commence à se fier à ce que l'on voit. Cette confiance est la racine du courage créatif, à l'atelier comme dans le reste de la vie. La montagne, la bonne compagnie et des journées baignées de nature laissent votre propre voix chanter."},
     "chef": {"en": ["Every master chef knows a fundamental truth: you can’t cook a chicken without the chicken.",
                     "Too often in painting, we’re seduced by the surface: the beautiful colours, the spontaneous marks, the dazzling textures. Then we forget the foundation, and end up seasoning a dish that isn’t there. A painting isn’t a pile of techniques. It’s a series of choices. Every line, every layer of paint or wax, and every omission answers one vital question: Why is it here?"],
              "fr": ["Tout grand chef connaît cette vérité : impossible de cuisiner un poulet sans poulet.",
@@ -351,12 +350,8 @@ PRIX_CHAMBRES = [
     ({"en": "Couple, own chalet", "fr": "Couple, chalet privatif"}, 5500, {"en": "May and June only · €2,750 each", "fr": "mai et juin uniquement · 2 750 € chacun"}),
     ({"en": "Non-painting partner", "fr": "Partenaire non peintre"}, 4795, {"en": "May and June only · private shower rate + €1,500", "fr": "mai et juin uniquement · tarif douche et lavabo privés + 1 500 €"}),
 ]
-REDUCTIONS = {"en": "Early bird: €100 off until 5 December 2026.",
-              "fr": "Inscription anticipée : 100 € de remise jusqu'au 5 décembre 2026."}
 PETITE_LIGNE = {"en": "Bathrooms: “Private bathroom” means your own shower and washbasin. As is common in French chalets and village houses, toilets are separate and shared between rooms. Shared rooms are booked with a roommate of your choice.",
                 "fr": "Salles de bain : « salle de bain privée » signifie votre propre douche et lavabo. Comme souvent dans les chalets et maisons de village français, les toilettes sont séparées et partagées entre les chambres. Les chambres partagées se réservent avec la personne de votre choix."}
-LOGEMENT = {"en": "Prices range from 2450 Euros- 3295 Euros, depending on options indicated on the booking form.",
-            "fr": "Les prix vont de 2 450 € à 3 295 €, selon les options choisies sur le formulaire d'inscription."}
 
 # ---------------------------------------------------------------- v5 · places restantes (EXEMPLES)
 # Réunion : « les deux retraites sont déjà à moitié complètes » (juin et septembre). Chiffres d'exemple à

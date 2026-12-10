@@ -1,17 +1,29 @@
-# Lisa Cirenza · maquette v8.9 (direction « Strates », série « A Record of Time »)
+# Lisa Cirenza · maquette v9.0 (direction « Strates », série « A Record of Time »)
 
 Site statique (HTML, CSS, JavaScript), sans étape de construction, prêt pour Vercel.
 Adresse de la maquette : https://cirenza-maquette.vercel.app
 
 - Anglais à la racine (version officielle), français sous `/fr/`.
-- 53 pages : accueil, œuvres (A Record of Time en tête, puis l'Archive), l'artiste, notes d'atelier, parcours, presse, l'Espace Créa-Tea-Vité, cours privés sur mesure, cours (hors navigation), événements privés, retraites (A Creative Pause, Painting in Paradise, Alpine Encaustics), boutique, contact, éditeur des horaires (outil interne, hors menu), 404.
+- 73 pages (anglais et français), aux adresses du site actuel de Lisa : `/artworks`, `/bio`, `/cvhighlights`, `/press`, `/original-works`, `/commissions`, `/espace-crea-tea-vite`, `/privateclasses`, `/privatehire`, `/exhibitions`, `/connect`, `/june2027retreat`, `/sept2027alpinepause`, `/regjune27`, `/septregistration`, `/retreat-terms`, `/website-terms-and-privacy-policy`, les mêmes sous `/fr/`. Table complète : `outils/contenu.py`, `PAGES`.
 - Site final : **Wix Headless**. Notre code reste la vitrine (GitHub, hébergement comme la maquette, branches de prévisualisation et retour en arrière inchangés) ; Wix sert de coulisses (Wix Stores, paiements, collections CMS que Lisa modifie).
-- `vercel.json` : adresses propres (`cleanUrls`), noindex (`X-Robots-Tag`), en-têtes de sécurité de base, redirection des anciennes adresses (Molten Magic et Alpine Pause vers Alpine Encaustics, l'ancienne salle récente vers A Record of Time). Jamais de `X-Frame-Options` : la maquette s'affiche dans le module Wix « Intégrer un site ».
+- `vercel.json` (écrit par le générateur) : une règle par page pour l'adresse sans « .html », une redirection 301 de chaque adresse en « .html » vers l'adresse sans « .html », les redirections 301 des anciennes adresses (`outils/seo.py`), noindex (`X-Robots-Tag`) tant que le site est une maquette, en-têtes de sécurité de base. Jamais de `X-Frame-Options`.
 - Polices hébergées avec le site (`assets/polices`) : Lora (titres et texte), Fraunces (le nom de Lisa seulement) et IBM Plex Mono, licence SIL OFL. Fraunces est servie en version allégée (réglages du titre figés, lettres latines seulement, 54 Ko au lieu de 331) ; les fichiers complets restent dans `outils/polices` pour les images de partage.
 - Images en trois tailles (640, 1100 ou 1200, 1600 px) : le navigateur prend la plus petite qui suffit à l'écran. Sur le site Wix, la taille intermédiaire est fabriquée par Wix à partir de la grande image.
-- Formulaires envoyés au site Wix Headless de test (Wix Forms). Rétractation en ligne : page `/withdrawal` et `/fr/withdrawal`, lien « Renoncer au contrat ici » en pied de page, accusé de réception envoyé par Wix. Boutique lue en direct dans son Wix Stores (prix, formats, stock, photos), une page dédiée par œuvre. Panier et paiements encore simulés : rien n'est débité.
+- Formulaires envoyés au site Wix Headless de test (Wix Forms). Rétractation en ligne : page `/withdrawal` et `/fr/withdrawal`, lien « Renoncer au contrat ici » en pied de page, accusé de réception envoyé par Wix. Boutique : fermée sur le site public pour l'étape 1 (un seul réglage, voir « v9.0 ») ; la page des œuvres disponibles montre les œuvres sans prix, avec « Enquire about this work ». Sur la copie d'entraînement (`--boutique oui`), la boutique est lue en direct dans Wix Stores, panier et paiements encore simulés.
 - Devises : le taux du jour est lu chez Wix (Currency Converter) quand le visiteur choisit la livre, le dollar ou le yen ; des taux de repli servent si Wix ne répond pas.
 - **Bascule** : `python3 -I outils/generer.py <copie du dépôt> --lancement` produit le site prêt pour le domaine de Lisa (indexation ouverte sauf pages privées, adresses canoniques sur `https://www.cirenza.com`, redirections permanentes, fichiers `_redirects` et `_headers` pour Cloudflare Pages ou Netlify). `--domaine https://…` change le domaine. À lancer dans une copie : la maquette en ligne reste en `noindex`. Le générateur rappelle alors ce qui reste à brancher (paiement, site Wix de Lisa, articles du blog).
+
+## v9.0 · lettre de Lisa du 10 décembre 2026
+
+Site Wix Headless de TEST et maquette Vercel uniquement ; cirenza.com n'est pas modifié.
+
+- **Adresses** : chaque page répond à l'adresse du site actuel de Lisa, sans « .html », en anglais et sous `/fr/` (table `PAGES` de `outils/contenu.py`). Les redirections sont toutes en 301 : les 13 de sa liste (`outils/seo.py`, `SECTION_3`), `/blog/…` vers `/post/…`, `/product-page/…` vers `/original-works`, les adresses en « .html », les anciennes adresses de la maquette. Les 8 pages « sans équivalent » de sa liste n'ont aucune règle (`ORPHELINES`) : elle envoie sa décision.
+- **Boutique, un seul réglage** : `BOUTIQUE_EN_LIGNE` dans `outils/contenu.py`. À `False` (étape 1) : plus de panier ni d'icône, plus de pages produit, plus de bouton d'achat ni de prix ; la page `/original-works` garde les œuvres et « Enquire about this work ». Copie d'entraînement : `python3 -I outils/generer.py <copie> --boutique oui`.
+- **Horaires** : lus dans les collections Wix « Horaires » (7 lignes : `numero` 1 = lundi … 7 = dimanche, `ouvert`, `debut`, `fin`, `debut2`, `fin2`, `surRendezVous`) et « Exceptions » (`du`, `au`, `ferme`, `debut`, `fin`, `afficherDes`, `messageEn`, `messageFr`). Le navigateur les relit à chaque visite : une heure changée dans le tableau de bord Wix change sur le site sans nouvelle publication. `python3 -I outils/horaires_wix.py .` rafraîchit la copie `outils/horaires-wix.json` que le générateur écrit dans les pages (premier affichage, données structurées, navigateur sans JavaScript). Les deux collections existent sur le site de test ; elles sont à créer dans le site Wix de Lisa au transfert.
+- **Recherche** : plein texte. L'index (`assets/data/recherche-en.json`, `-fr.json`) contient le texte de chaque page ; les deux retraites sortent en tête pour « retreat », « retraite », « stage ».
+- **Page Espace** : panorama au premier écran, logo rond sur une bande `#172B48`, horaires, annonces, adresse et plan sur la page (`assets/img/plan/espace-la-clusaz.webp`, fond © OpenStreetMap, image hébergée avec le site), titres écrits une seule fois.
+- **Textes** : ceux de la lettre, mot pour mot. Aucune phrase n'a été écrite ou traduite par nous ; ce qui manque est vide et figure dans la liste envoyée à Lisa.
+- **Ce que l'hébergement Wix de test ne sait pas faire** : adresses sans « .html », redirections, retrait du badge « Built on Wix Headless » et des scripts de mesure Wix. Ces points sont tenus sur l'hébergement relié à GitHub (maquette Vercel) ; Wix reste les coulisses (formulaires, boutique, horaires).
 
 ## Une maison, deux côtés (réunion de cadrage)
 
@@ -122,7 +134,7 @@ Voir `REPONSES-LISA.md` (réponses point par point, à envoyer à Lisa) et `CHAN
 
 ## v5 · ce qui a été ajouté après la réunion de suivi (novembre 2026)
 
-- **Horaires, une seule source** : `assets/data/horaires.json` (semaine, fermetures, horaires spéciaux, annonces datées), lu par le générateur et relu par le navigateur à chaque visite. Éditeur pour Lisa : `/manage/opening-hours` (`/fr/gestion/horaires`), avec aperçu sur tout le site dans son navigateur et téléchargement du fichier. Sur le site final : deux collections Wix CMS, « Horaires » et « Exceptions », mêmes champs.
+- **Horaires, une seule source** : depuis la v9.0, les deux collections Wix CMS « Horaires » et « Exceptions » (voir « v9.0 »). Le fichier `assets/data/horaires.json` et l'éditeur `/manage/opening-hours` n'existent plus.
 - **SEO et GEO** : titres et descriptions uniques, adresses de référence, `hreflang`, données structurées schema.org, `sitemap.xml`, `robots.txt`, `llms.txt`, FAQ des retraites, 57 redirections de l'ancien site Wix. Détail et liste du jour du lancement : `AUDIT-SEO-GEO.md`.
 - **Retraites** : places restantes sur les cartes et les fiches (chiffres d'exemple), FAQ « Avant de réserver ».
 - **Formulaire de contact** : champs propres à chaque demande (retraite, cours privé, événement), envoyés vers la bonne adresse (atelier ou Espace) en lignes « Libellé : valeur », lisibles par Lisa comme par un futur agent.
@@ -136,7 +148,6 @@ Voir `REPONSES-LISA.md` (réponses point par point, à envoyer à Lisa) et `CHAN
 
 | Où | Quoi | Fichier |
 |---|---|---|
-| Horaires | Fermeture de Noël et horaires des vacances | `assets/data/horaires.json` (`"exemple": true`) |
 | Retraites | Places réservées (moitié pour juin et septembre, réunion) | `outils/retraites.py`, `PLACES` |
 | Presse | Podcast : émission, titre, lien | `outils/contenu.py`, `PRESSE` |
 

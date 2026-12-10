@@ -1,856 +1,1503 @@
 {
-  "cleanUrls": true,
+  "cleanUrls": false,
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/works.html",
+      "destination": "/artworks",
+      "statusCode": 301
+    },
+    {
+      "source": "/works",
+      "destination": "/artworks",
+      "statusCode": 301
+    },
+    {
+      "source": "/artist.html",
+      "destination": "/bio",
+      "statusCode": 301
+    },
+    {
+      "source": "/artist",
+      "destination": "/bio",
+      "statusCode": 301
+    },
+    {
+      "source": "/cv.html",
+      "destination": "/cvhighlights",
+      "statusCode": 301
+    },
+    {
+      "source": "/cv",
+      "destination": "/cvhighlights",
+      "statusCode": 301
+    },
+    {
+      "source": "/available-works.html",
+      "destination": "/original-works",
+      "statusCode": 301
+    },
+    {
+      "source": "/available-works",
+      "destination": "/original-works",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/commissions.html",
+      "destination": "/commissions",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/commissions",
+      "destination": "/commissions",
+      "statusCode": 301
+    },
+    {
+      "source": "/espace.html",
+      "destination": "/espace-crea-tea-vite",
+      "statusCode": 301
+    },
+    {
+      "source": "/espace",
+      "destination": "/espace-crea-tea-vite",
+      "statusCode": 301
+    },
+    {
+      "source": "/bespoke-courses.html",
+      "destination": "/privateclasses",
+      "statusCode": 301
+    },
+    {
+      "source": "/bespoke-courses",
+      "destination": "/privateclasses",
+      "statusCode": 301
+    },
+    {
+      "source": "/gather.html",
+      "destination": "/privatehire",
+      "statusCode": 301
+    },
+    {
+      "source": "/gather",
+      "destination": "/privatehire",
+      "statusCode": 301
+    },
+    {
+      "source": "/exhibitions-events.html",
+      "destination": "/exhibitions",
+      "statusCode": 301
+    },
+    {
+      "source": "/exhibitions-events",
+      "destination": "/exhibitions",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/connect",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact",
+      "destination": "/connect",
+      "statusCode": 301
+    },
+    {
+      "source": "/retreats/painting-in-paradise.html",
+      "destination": "/june2027retreat",
+      "statusCode": 301
+    },
+    {
+      "source": "/retreats/painting-in-paradise",
+      "destination": "/june2027retreat",
+      "statusCode": 301
+    },
+    {
+      "source": "/retreats/alpine-creative-pause.html",
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
+    },
+    {
+      "source": "/retreats/alpine-creative-pause",
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
+    },
+    {
+      "source": "/terms-of-use.html",
+      "destination": "/website-terms-and-privacy-policy",
+      "statusCode": 301
+    },
+    {
+      "source": "/terms-of-use",
+      "destination": "/website-terms-and-privacy-policy",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres.html",
+      "destination": "/fr/artworks",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres",
+      "destination": "/fr/artworks",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/artiste.html",
+      "destination": "/fr/bio",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/artiste",
+      "destination": "/fr/bio",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/parcours.html",
+      "destination": "/fr/cvhighlights",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/parcours",
+      "destination": "/fr/cvhighlights",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/presse.html",
+      "destination": "/fr/press",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/presse",
+      "destination": "/fr/press",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres-disponibles.html",
+      "destination": "/fr/original-works",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres-disponibles",
+      "destination": "/fr/original-works",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/commandes.html",
+      "destination": "/fr/commissions",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/commandes",
+      "destination": "/fr/commissions",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/espace.html",
+      "destination": "/fr/espace-crea-tea-vite",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/espace",
+      "destination": "/fr/espace-crea-tea-vite",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/cours-sur-mesure.html",
+      "destination": "/fr/privateclasses",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/cours-sur-mesure",
+      "destination": "/fr/privateclasses",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/se-reunir-a-l-espace.html",
+      "destination": "/fr/privatehire",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/se-reunir-a-l-espace",
+      "destination": "/fr/privatehire",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/expositions-evenements.html",
+      "destination": "/fr/exhibitions",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/expositions-evenements",
+      "destination": "/fr/exhibitions",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/contact.html",
+      "destination": "/fr/connect",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/contact",
+      "destination": "/fr/connect",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/retraites/painting-in-paradise.html",
+      "destination": "/fr/june2027retreat",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/retraites/painting-in-paradise",
+      "destination": "/fr/june2027retreat",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/retraites/pause-creative-alpine.html",
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/retraites/pause-creative-alpine",
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/terms-of-use.html",
+      "destination": "/fr/website-terms-and-privacy-policy",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/terms-of-use",
+      "destination": "/fr/website-terms-and-privacy-policy",
+      "statusCode": 301
+    },
+    {
       "source": "/retreats/molten-magic",
-      "destination": "/retreats/alpine-creative-pause",
-      "permanent": false
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/retreats/alpine-pause",
-      "destination": "/retreats/alpine-creative-pause",
-      "permanent": false
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/retreats/alpine-encaustics",
-      "destination": "/retreats/alpine-creative-pause",
-      "permanent": false
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/retreats/creative-pause",
       "destination": "/retreats",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/works/light-water-rock-and-time",
       "destination": "/works/a-record-of-time",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/private-courses",
-      "destination": "/bespoke-courses",
-      "permanent": false
+      "destination": "/privateclasses",
+      "statusCode": 301
     },
     {
       "source": "/private-events",
-      "destination": "/gather",
-      "permanent": false
+      "destination": "/privatehire",
+      "statusCode": 301
     },
     {
       "source": "/shop",
-      "destination": "/available-works",
-      "permanent": false
+      "destination": "/original-works",
+      "statusCode": 301
     },
     {
       "source": "/classes",
       "destination": "/co-creating-sessions",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/retreats/payment-and-cancellation",
       "destination": "/retreat-terms",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/privacy-policy",
       "destination": "/privacy",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/cookie-policy",
       "destination": "/cookies",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/website-terms",
-      "destination": "/terms-of-use",
-      "permanent": false
+      "destination": "/website-terms-and-privacy-policy",
+      "statusCode": 301
     },
     {
       "source": "/fr/retraites/molten-magic",
-      "destination": "/fr/retraites/pause-creative-alpine",
-      "permanent": false
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/fr/retraites/alpine-pause",
-      "destination": "/fr/retraites/pause-creative-alpine",
-      "permanent": false
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/fr/retraites/alpine-encaustics",
-      "destination": "/fr/retraites/pause-creative-alpine",
-      "permanent": false
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/fr/retraites/creative-pause",
       "destination": "/fr/retraites",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/oeuvres/lumiere-eau-roche-et-temps",
       "destination": "/fr/oeuvres/strates-du-temps",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/cours-prives",
-      "destination": "/fr/cours-sur-mesure",
-      "permanent": false
+      "destination": "/fr/privateclasses",
+      "statusCode": 301
     },
     {
       "source": "/fr/evenements-prives",
-      "destination": "/fr/se-reunir-a-l-espace",
-      "permanent": false
+      "destination": "/fr/privatehire",
+      "statusCode": 301
     },
     {
       "source": "/fr/boutique",
-      "destination": "/fr/oeuvres-disponibles",
-      "permanent": false
+      "destination": "/fr/original-works",
+      "statusCode": 301
     },
     {
       "source": "/fr/cours",
       "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/retraites/paiement-et-annulation",
       "destination": "/fr/retreat-terms",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/mentions-legales",
       "destination": "/fr/legal-notice",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/confidentialite",
       "destination": "/fr/privacy",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/politique-cookies",
       "destination": "/fr/cookies",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/conditions-d-utilisation",
-      "destination": "/fr/terms-of-use",
-      "permanent": false
-    },
-    {
-      "source": "/bio",
-      "destination": "/artist",
-      "permanent": false
-    },
-    {
-      "source": "/fr/bio",
-      "destination": "/fr/artiste",
-      "permanent": false
-    },
-    {
-      "source": "/cvhighlights",
-      "destination": "/cv",
-      "permanent": false
-    },
-    {
-      "source": "/fr/cvhighlights",
-      "destination": "/fr/parcours",
-      "permanent": false
+      "destination": "/fr/website-terms-and-privacy-policy",
+      "statusCode": 301
     },
     {
       "source": "/about-9",
-      "destination": "/cv",
-      "permanent": false
+      "destination": "/cvhighlights",
+      "statusCode": 301
     },
     {
       "source": "/fr/about-9",
-      "destination": "/fr/parcours",
-      "permanent": false
-    },
-    {
-      "source": "/fr/press",
-      "destination": "/fr/presse",
-      "permanent": false
-    },
-    {
-      "source": "/ft-article",
-      "destination": "/press",
-      "permanent": false
-    },
-    {
-      "source": "/fr/ft-article",
-      "destination": "/fr/presse",
-      "permanent": false
-    },
-    {
-      "source": "/artworks",
-      "destination": "/works",
-      "permanent": false
-    },
-    {
-      "source": "/fr/artworks",
-      "destination": "/fr/oeuvres",
-      "permanent": false
-    },
-    {
-      "source": "/original-works",
-      "destination": "/works",
-      "permanent": false
-    },
-    {
-      "source": "/fr/original-works",
-      "destination": "/fr/oeuvres",
-      "permanent": false
-    },
-    {
-      "source": "/commissions",
-      "destination": "/works/commissions",
-      "permanent": false
-    },
-    {
-      "source": "/fr/commissions",
-      "destination": "/fr/oeuvres/commandes",
-      "permanent": false
-    },
-    {
-      "source": "/salon",
-      "destination": "/studio-notes",
-      "permanent": false
-    },
-    {
-      "source": "/fr/salon",
-      "destination": "/fr/notes-d-atelier",
-      "permanent": false
+      "destination": "/fr/cvhighlights",
+      "statusCode": 301
     },
     {
       "source": "/shop-1",
-      "destination": "/available-works",
-      "permanent": false
+      "destination": "/original-works",
+      "statusCode": 301
     },
     {
       "source": "/fr/shop-1",
-      "destination": "/fr/oeuvres-disponibles",
-      "permanent": false
-    },
-    {
-      "source": "/art-collection-and-care",
-      "destination": "/studio-notes",
-      "permanent": false
-    },
-    {
-      "source": "/fr/art-collection-and-care",
-      "destination": "/fr/notes-d-atelier",
-      "permanent": false
-    },
-    {
-      "source": "/art-tech",
-      "destination": "/studio-notes",
-      "permanent": false
-    },
-    {
-      "source": "/fr/art-tech",
-      "destination": "/fr/notes-d-atelier",
-      "permanent": false
-    },
-    {
-      "source": "/feed",
-      "destination": "/studio-notes",
-      "permanent": false
-    },
-    {
-      "source": "/fr/feed",
-      "destination": "/fr/notes-d-atelier",
-      "permanent": false
-    },
-    {
-      "source": "/espace-crea-tea-vite",
-      "destination": "/espace",
-      "permanent": false
-    },
-    {
-      "source": "/fr/espace-crea-tea-vite",
-      "destination": "/fr/espace",
-      "permanent": false
+      "destination": "/fr/original-works",
+      "statusCode": 301
     },
     {
       "source": "/salon-de-crea-tea-vite",
-      "destination": "/boutique-tea-room",
-      "permanent": false
+      "destination": "/espace-crea-tea-vite",
+      "statusCode": 301
     },
     {
       "source": "/fr/salon-de-crea-tea-vite",
-      "destination": "/fr/boutique-salon-de-the",
-      "permanent": false
+      "destination": "/fr/espace-crea-tea-vite",
+      "statusCode": 301
     },
     {
       "source": "/espace-crea-tea-vite/wineandart",
-      "destination": "/gather",
-      "permanent": false
+      "destination": "/privatehire",
+      "statusCode": 301
     },
     {
       "source": "/fr/espace-crea-tea-vite/wineandart",
-      "destination": "/fr/se-reunir-a-l-espace",
-      "permanent": false
-    },
-    {
-      "source": "/privateclasses",
-      "destination": "/bespoke-courses",
-      "permanent": false
-    },
-    {
-      "source": "/fr/privateclasses",
-      "destination": "/fr/cours-sur-mesure",
-      "permanent": false
+      "destination": "/fr/privatehire",
+      "statusCode": 301
     },
     {
       "source": "/privatecourses",
-      "destination": "/bespoke-courses",
-      "permanent": false
+      "destination": "/privateclasses",
+      "statusCode": 301
     },
     {
       "source": "/fr/privatecourses",
-      "destination": "/fr/cours-sur-mesure",
-      "permanent": false
-    },
-    {
-      "source": "/single-project",
-      "destination": "/bespoke-courses",
-      "permanent": false
-    },
-    {
-      "source": "/fr/single-project",
-      "destination": "/fr/cours-sur-mesure",
-      "permanent": false
-    },
-    {
-      "source": "/privatehire",
-      "destination": "/gather",
-      "permanent": false
-    },
-    {
-      "source": "/fr/privatehire",
-      "destination": "/fr/se-reunir-a-l-espace",
-      "permanent": false
+      "destination": "/fr/privateclasses",
+      "statusCode": 301
     },
     {
       "source": "/service-page/co-creating-sessions",
       "destination": "/co-creating-sessions",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/co-creating-sessions",
       "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/booking-calendar/co-creating-sessions",
       "destination": "/co-creating-sessions",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/booking-calendar/co-creating-sessions",
       "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
-    },
-    {
-      "source": "/book-online",
-      "destination": "/co-creating-sessions",
-      "permanent": false
-    },
-    {
-      "source": "/fr/book-online",
-      "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/pricing-plans/plans-pricing",
       "destination": "/co-creating-sessions",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/pricing-plans/plans-pricing",
       "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/thebasicscourse",
       "destination": "/co-creating-sessions",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/thebasicscourse",
       "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/sansfrontiere",
       "destination": "/co-creating-sessions",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/sansfrontiere",
       "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
-    },
-    {
-      "source": "/creativitesansfrontieres",
-      "destination": "/co-creating-sessions",
-      "permanent": false
-    },
-    {
-      "source": "/fr/creativitesansfrontieres",
-      "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/boundlesscreativity",
       "destination": "/co-creating-sessions",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/boundlesscreativity",
       "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/service-page/wine-tasting-art",
-      "destination": "/gather",
-      "permanent": false
+      "destination": "/privatehire",
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/wine-tasting-art",
-      "destination": "/fr/se-reunir-a-l-espace",
-      "permanent": false
+      "destination": "/fr/privatehire",
+      "statusCode": 301
     },
     {
       "source": "/service-page/regardscuban",
-      "destination": "/exhibitions-events",
-      "permanent": false
+      "destination": "/exhibitions",
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/regardscuban",
-      "destination": "/fr/expositions-evenements",
-      "permanent": false
+      "destination": "/fr/exhibitions",
+      "statusCode": 301
     },
     {
       "source": "/cubasoir%C3%A9e",
-      "destination": "/exhibitions-events",
-      "permanent": false
+      "destination": "/exhibitions",
+      "statusCode": 301
     },
     {
       "source": "/fr/cubasoir%C3%A9e",
-      "destination": "/fr/expositions-evenements",
-      "permanent": false
+      "destination": "/fr/exhibitions",
+      "statusCode": 301
     },
     {
       "source": "/service-page/randonnez-observez-peignez",
-      "destination": "/bespoke-courses",
-      "permanent": false
+      "destination": "/privateclasses",
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/randonnez-observez-peignez",
-      "destination": "/fr/cours-sur-mesure",
-      "permanent": false
-    },
-    {
-      "source": "/exhibitions",
-      "destination": "/exhibitions-events",
-      "permanent": false
-    },
-    {
-      "source": "/fr/exhibitions",
-      "destination": "/fr/expositions-evenements",
-      "permanent": false
+      "destination": "/fr/privateclasses",
+      "statusCode": 301
     },
     {
       "source": "/about-3",
-      "destination": "/exhibitions-events",
-      "permanent": false
+      "destination": "/exhibitions",
+      "statusCode": 301
     },
     {
       "source": "/fr/about-3",
-      "destination": "/fr/expositions-evenements",
-      "permanent": false
-    },
-    {
-      "source": "/connect",
-      "destination": "/contact",
-      "permanent": false
-    },
-    {
-      "source": "/fr/connect",
-      "destination": "/fr/contact",
-      "permanent": false
-    },
-    {
-      "source": "/inquiry-services-page",
-      "destination": "/contact",
-      "permanent": false
-    },
-    {
-      "source": "/fr/inquiry-services-page",
-      "destination": "/fr/contact",
-      "permanent": false
+      "destination": "/fr/exhibitions",
+      "statusCode": 301
     },
     {
       "source": "/payment-request-page",
-      "destination": "/contact",
-      "permanent": false
+      "destination": "/connect",
+      "statusCode": 301
     },
     {
       "source": "/fr/payment-request-page",
-      "destination": "/fr/contact",
-      "permanent": false
-    },
-    {
-      "source": "/june2027retreat",
-      "destination": "/retreats/painting-in-paradise",
-      "permanent": false
-    },
-    {
-      "source": "/fr/june2027retreat",
-      "destination": "/fr/retraites/painting-in-paradise",
-      "permanent": false
+      "destination": "/fr/connect",
+      "statusCode": 301
     },
     {
       "source": "/service-page/juneregistration2027",
-      "destination": "/retreats/painting-in-paradise",
-      "permanent": false
+      "destination": "/june2027retreat",
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/juneregistration2027",
-      "destination": "/fr/retraites/painting-in-paradise",
-      "permanent": false
+      "destination": "/fr/june2027retreat",
+      "statusCode": 301
     },
     {
       "source": "/service-page/painting-in-paradise-2027-june",
-      "destination": "/retreats/painting-in-paradise",
-      "permanent": false
+      "destination": "/june2027retreat",
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/painting-in-paradise-2027-june",
-      "destination": "/fr/retraites/painting-in-paradise",
-      "permanent": false
+      "destination": "/fr/june2027retreat",
+      "statusCode": 301
     },
     {
       "source": "/event-details/painting-in-paradise-2027-june",
-      "destination": "/retreats/painting-in-paradise",
-      "permanent": false
+      "destination": "/june2027retreat",
+      "statusCode": 301
     },
     {
       "source": "/fr/event-details/painting-in-paradise-2027-june",
-      "destination": "/fr/retraites/painting-in-paradise",
-      "permanent": false
+      "destination": "/fr/june2027retreat",
+      "statusCode": 301
     },
     {
       "source": "/event-details/painting-in-paradise-2027-june-2027-06-21-15-00",
-      "destination": "/retreats/painting-in-paradise",
-      "permanent": false
+      "destination": "/june2027retreat",
+      "statusCode": 301
     },
     {
       "source": "/fr/event-details/painting-in-paradise-2027-june-2027-06-21-15-00",
-      "destination": "/fr/retraites/painting-in-paradise",
-      "permanent": false
-    },
-    {
-      "source": "/sept2027alpinepause",
-      "destination": "/retreats/alpine-creative-pause",
-      "permanent": false
-    },
-    {
-      "source": "/fr/sept2027alpinepause",
-      "destination": "/fr/retraites/pause-creative-alpine",
-      "permanent": false
+      "destination": "/fr/june2027retreat",
+      "statusCode": 301
     },
     {
       "source": "/sept2027waxretreat",
-      "destination": "/retreats/alpine-creative-pause",
-      "permanent": false
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/fr/sept2027waxretreat",
-      "destination": "/fr/retraites/pause-creative-alpine",
-      "permanent": false
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/service-page/registrationsept2027",
-      "destination": "/retreats/alpine-creative-pause",
-      "permanent": false
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/registrationsept2027",
-      "destination": "/fr/retraites/pause-creative-alpine",
-      "permanent": false
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/event-details/autumn-alpine-pause",
-      "destination": "/retreats/alpine-creative-pause",
-      "permanent": false
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/fr/event-details/autumn-alpine-pause",
-      "destination": "/fr/retraites/pause-creative-alpine",
-      "permanent": false
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/service-page/molten-magic-september-2027",
-      "destination": "/retreats/alpine-creative-pause",
-      "permanent": false
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/molten-magic-september-2027",
-      "destination": "/fr/retraites/pause-creative-alpine",
-      "permanent": false
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
     },
     {
       "source": "/copy-of-website-terms-and-privacy-policy",
       "destination": "/retreat-terms",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/copy-of-website-terms-and-privacy-policy",
       "destination": "/fr/retreat-terms",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/retreat",
       "destination": "/retreats",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/retreat",
       "destination": "/fr/retraites",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/retreat1",
       "destination": "/retreats",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/retreat1",
       "destination": "/fr/retraites",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/aug2026retreat",
       "destination": "/retreats",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/aug2026retreat",
       "destination": "/fr/retraites",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/retreatlodging",
       "destination": "/retreats",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/retreatlodging",
       "destination": "/fr/retraites",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/residencysupplies",
       "destination": "/retreats",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/residencysupplies",
       "destination": "/fr/retraites",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/service-page/molten-may-invitational-residency-2027",
       "destination": "/retreats",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/molten-may-invitational-residency-2027",
       "destination": "/fr/retraites",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/service-page/registration-2026",
       "destination": "/retreats",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/registration-2026",
       "destination": "/fr/retraites",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/service-page/registration-closed-for-2025",
       "destination": "/retreats",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/service-page/registration-closed-for-2025",
       "destination": "/fr/retraites",
-      "permanent": false
-    },
-    {
-      "source": "/website-terms-and-privacy-policy",
-      "destination": "/terms-of-use",
-      "permanent": false
-    },
-    {
-      "source": "/fr/website-terms-and-privacy-policy",
-      "destination": "/fr/terms-of-use",
-      "permanent": false
-    },
-    {
-      "source": "/general-4",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/fr/general-4",
-      "destination": "/fr",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/archived-pages",
       "destination": "/",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/archived-pages",
       "destination": "/fr",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/ubu",
       "destination": "/",
-      "permanent": false
+      "statusCode": 301
     },
     {
       "source": "/fr/ubu",
       "destination": "/fr",
-      "permanent": false
+      "statusCode": 301
     },
     {
-      "source": "/product-page/blissful-light",
-      "destination": "/available-works/blissful-light",
-      "permanent": false
+      "source": "/copy-of-reg-sept-27",
+      "destination": "/regjune27",
+      "statusCode": 301
     },
     {
-      "source": "/fr/product-page/blissful-light",
-      "destination": "/fr/oeuvres-disponibles/blissful-light",
-      "permanent": false
+      "source": "/fr/copy-of-reg-sept-27",
+      "destination": "/fr/regjune27",
+      "statusCode": 301
     },
     {
-      "source": "/product-page/among-bark-and-bloom",
-      "destination": "/available-works/among-bark-and-bloom",
-      "permanent": false
+      "source": "/sept2027alpineadventures",
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
     },
     {
-      "source": "/fr/product-page/among-bark-and-bloom",
-      "destination": "/fr/oeuvres-disponibles/among-bark-and-bloom",
-      "permanent": false
+      "source": "/fr/sept2027alpineadventures",
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
     },
     {
-      "source": "/product-page/surface-currents",
-      "destination": "/available-works/surface-currents",
-      "permanent": false
+      "source": "/service-page/autumn-alpine-pause",
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
     },
     {
-      "source": "/fr/product-page/surface-currents",
-      "destination": "/fr/oeuvres-disponibles/surface-currents",
-      "permanent": false
+      "source": "/fr/service-page/autumn-alpine-pause",
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
     },
     {
-      "source": "/product-page/stand-tall-and-follow-the-light-with-alum",
-      "destination": "/available-works/stand-tall-and-follow-the-light-with-alum",
-      "permanent": false
+      "source": "/about-2",
+      "destination": "/espace-crea-tea-vite",
+      "statusCode": 301
     },
     {
-      "source": "/fr/product-page/stand-tall-and-follow-the-light-with-alum",
-      "destination": "/fr/oeuvres-disponibles/stand-tall-and-follow-the-light-with-alum",
-      "permanent": false
+      "source": "/fr/about-2",
+      "destination": "/fr/espace-crea-tea-vite",
+      "statusCode": 301
     },
     {
-      "source": "/product-page/wheredoibegin",
-      "destination": "/available-works/wheredoibegin",
-      "permanent": false
+      "source": "/about-4",
+      "destination": "/privatehire",
+      "statusCode": 301
     },
     {
-      "source": "/fr/product-page/wheredoibegin",
-      "destination": "/fr/oeuvres-disponibles/wheredoibegin",
-      "permanent": false
+      "source": "/fr/about-4",
+      "destination": "/fr/privatehire",
+      "statusCode": 301
     },
     {
-      "source": "/product-page/nerida",
-      "destination": "/available-works/nerida",
-      "permanent": false
+      "source": "/home",
+      "destination": "/",
+      "statusCode": 301
     },
     {
-      "source": "/fr/product-page/nerida",
-      "destination": "/fr/oeuvres-disponibles/nerida",
-      "permanent": false
+      "source": "/fr/home",
+      "destination": "/fr",
+      "statusCode": 301
     },
     {
-      "source": "/product-page/glub-glub-glub",
-      "destination": "/available-works/glub-glub-glub",
-      "permanent": false
+      "source": "/www.cirenza.com/pressnews",
+      "destination": "/press",
+      "statusCode": 301
     },
     {
-      "source": "/fr/product-page/glub-glub-glub",
-      "destination": "/fr/oeuvres-disponibles/glub-glub-glub",
-      "permanent": false
-    },
-    {
-      "source": "/product-page/chasing-the-ephemeral",
-      "destination": "/available-works/chasing-the-ephemeral",
-      "permanent": false
-    },
-    {
-      "source": "/fr/product-page/chasing-the-ephemeral",
-      "destination": "/fr/oeuvres-disponibles/chasing-the-ephemeral",
-      "permanent": false
+      "source": "/fr/www.cirenza.com/pressnews",
+      "destination": "/fr/press",
+      "statusCode": 301
     },
     {
       "source": "/product-page/:slug*",
-      "destination": "/available-works",
-      "permanent": false
+      "destination": "/original-works",
+      "statusCode": 301
     },
     {
       "source": "/fr/product-page/:slug*",
-      "destination": "/fr/oeuvres-disponibles",
-      "permanent": false
+      "destination": "/fr/original-works",
+      "statusCode": 301
     },
     {
-      "source": "/feed/:path*",
-      "destination": "/studio-notes",
-      "permanent": false
+      "source": "/blog/:chemin*",
+      "destination": "/post/:chemin*",
+      "statusCode": 301
     },
     {
-      "source": "/fr/feed/:path*",
-      "destination": "/fr/notes-d-atelier",
-      "permanent": false
+      "source": "/fr/blog/:chemin*",
+      "destination": "/fr/post/:chemin*",
+      "statusCode": 301
     },
     {
-      "source": "/single-post/:path*",
-      "destination": "/studio-notes",
-      "permanent": false
+      "source": "/artworks.html",
+      "destination": "/artworks",
+      "statusCode": 301
     },
     {
-      "source": "/fr/single-post/:path*",
-      "destination": "/fr/notes-d-atelier",
-      "permanent": false
+      "source": "/bio.html",
+      "destination": "/bio",
+      "statusCode": 301
     },
     {
-      "source": "/service-page/:slug*",
+      "source": "/boutique-tea-room.html",
+      "destination": "/boutique-tea-room",
+      "statusCode": 301
+    },
+    {
+      "source": "/co-creating-sessions.html",
       "destination": "/co-creating-sessions",
-      "permanent": false
+      "statusCode": 301
     },
     {
-      "source": "/fr/service-page/:slug*",
+      "source": "/commissions.html",
+      "destination": "/commissions",
+      "statusCode": 301
+    },
+    {
+      "source": "/connect.html",
+      "destination": "/connect",
+      "statusCode": 301
+    },
+    {
+      "source": "/cookies.html",
+      "destination": "/cookies",
+      "statusCode": 301
+    },
+    {
+      "source": "/cvhighlights.html",
+      "destination": "/cvhighlights",
+      "statusCode": 301
+    },
+    {
+      "source": "/espace-crea-tea-vite.html",
+      "destination": "/espace-crea-tea-vite",
+      "statusCode": 301
+    },
+    {
+      "source": "/exhibitions.html",
+      "destination": "/exhibitions",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/artworks.html",
+      "destination": "/fr/artworks",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/bio.html",
+      "destination": "/fr/bio",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/boutique-salon-de-the.html",
+      "destination": "/fr/boutique-salon-de-the",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/commissions.html",
+      "destination": "/fr/commissions",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/connect.html",
+      "destination": "/fr/connect",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/cookies.html",
+      "destination": "/fr/cookies",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/cvhighlights.html",
+      "destination": "/fr/cvhighlights",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/espace-crea-tea-vite.html",
+      "destination": "/fr/espace-crea-tea-vite",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/exhibitions.html",
+      "destination": "/fr/exhibitions",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/index.html",
+      "destination": "/fr",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/june2027retreat.html",
+      "destination": "/fr/june2027retreat",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/legal-notice.html",
+      "destination": "/fr/legal-notice",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/notes-d-atelier.html",
+      "destination": "/fr/notes-d-atelier",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/beneath-the-surface.html",
+      "destination": "/fr/oeuvres/beneath-the-surface",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/connections-and-constructions.html",
+      "destination": "/fr/oeuvres/connections-and-constructions",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/cuba.html",
+      "destination": "/fr/oeuvres/cuba",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/encaustique-et-huiles.html",
+      "destination": "/fr/oeuvres/encaustique-et-huiles",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/hope-and-optimism.html",
+      "destination": "/fr/oeuvres/hope-and-optimism",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/layered-moments.html",
+      "destination": "/fr/oeuvres/layered-moments",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/strates-du-temps.html",
+      "destination": "/fr/oeuvres/strates-du-temps",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/oeuvres/the-london-tube-series.html",
+      "destination": "/fr/oeuvres/the-london-tube-series",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/original-works.html",
+      "destination": "/fr/original-works",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/press.html",
+      "destination": "/fr/press",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/privacy.html",
+      "destination": "/fr/privacy",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/privateclasses.html",
+      "destination": "/fr/privateclasses",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/privatehire.html",
+      "destination": "/fr/privatehire",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/recherche.html",
+      "destination": "/fr/recherche",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/regjune27.html",
+      "destination": "/fr/regjune27",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/retraites.html",
+      "destination": "/fr/retraites",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/retreat-terms.html",
+      "destination": "/fr/retreat-terms",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/sept2027alpinepause.html",
+      "destination": "/fr/sept2027alpinepause",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/septregistration.html",
+      "destination": "/fr/septregistration",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/sessions-de-co-creation.html",
       "destination": "/fr/sessions-de-co-creation",
-      "permanent": false
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/terms-of-sale.html",
+      "destination": "/fr/terms-of-sale",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/website-terms-and-privacy-policy.html",
+      "destination": "/fr/website-terms-and-privacy-policy",
+      "statusCode": 301
+    },
+    {
+      "source": "/fr/withdrawal.html",
+      "destination": "/fr/withdrawal",
+      "statusCode": 301
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/june2027retreat.html",
+      "destination": "/june2027retreat",
+      "statusCode": 301
+    },
+    {
+      "source": "/legal-notice.html",
+      "destination": "/legal-notice",
+      "statusCode": 301
+    },
+    {
+      "source": "/original-works.html",
+      "destination": "/original-works",
+      "statusCode": 301
+    },
+    {
+      "source": "/press.html",
+      "destination": "/press",
+      "statusCode": 301
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy",
+      "statusCode": 301
+    },
+    {
+      "source": "/privateclasses.html",
+      "destination": "/privateclasses",
+      "statusCode": 301
+    },
+    {
+      "source": "/privatehire.html",
+      "destination": "/privatehire",
+      "statusCode": 301
+    },
+    {
+      "source": "/regjune27.html",
+      "destination": "/regjune27",
+      "statusCode": 301
+    },
+    {
+      "source": "/retreat-terms.html",
+      "destination": "/retreat-terms",
+      "statusCode": 301
+    },
+    {
+      "source": "/retreats.html",
+      "destination": "/retreats",
+      "statusCode": 301
+    },
+    {
+      "source": "/search.html",
+      "destination": "/search",
+      "statusCode": 301
+    },
+    {
+      "source": "/sept2027alpinepause.html",
+      "destination": "/sept2027alpinepause",
+      "statusCode": 301
+    },
+    {
+      "source": "/septregistration.html",
+      "destination": "/septregistration",
+      "statusCode": 301
+    },
+    {
+      "source": "/studio-notes.html",
+      "destination": "/studio-notes",
+      "statusCode": 301
+    },
+    {
+      "source": "/terms-of-sale.html",
+      "destination": "/terms-of-sale",
+      "statusCode": 301
+    },
+    {
+      "source": "/website-terms-and-privacy-policy.html",
+      "destination": "/website-terms-and-privacy-policy",
+      "statusCode": 301
+    },
+    {
+      "source": "/withdrawal.html",
+      "destination": "/withdrawal",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/a-record-of-time.html",
+      "destination": "/works/a-record-of-time",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/beneath-the-surface.html",
+      "destination": "/works/beneath-the-surface",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/connections-and-constructions.html",
+      "destination": "/works/connections-and-constructions",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/cuba.html",
+      "destination": "/works/cuba",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/encaustic-and-oils.html",
+      "destination": "/works/encaustic-and-oils",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/hope-and-optimism.html",
+      "destination": "/works/hope-and-optimism",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/layered-moments.html",
+      "destination": "/works/layered-moments",
+      "statusCode": 301
+    },
+    {
+      "source": "/works/the-london-tube-series.html",
+      "destination": "/works/the-london-tube-series",
+      "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/artworks",
+      "destination": "/artworks.html"
+    },
+    {
+      "source": "/bio",
+      "destination": "/bio.html"
+    },
+    {
+      "source": "/boutique-tea-room",
+      "destination": "/boutique-tea-room.html"
+    },
+    {
+      "source": "/co-creating-sessions",
+      "destination": "/co-creating-sessions.html"
+    },
+    {
+      "source": "/commissions",
+      "destination": "/commissions.html"
+    },
+    {
+      "source": "/connect",
+      "destination": "/connect.html"
+    },
+    {
+      "source": "/cookies",
+      "destination": "/cookies.html"
+    },
+    {
+      "source": "/cvhighlights",
+      "destination": "/cvhighlights.html"
+    },
+    {
+      "source": "/espace-crea-tea-vite",
+      "destination": "/espace-crea-tea-vite.html"
+    },
+    {
+      "source": "/exhibitions",
+      "destination": "/exhibitions.html"
+    },
+    {
+      "source": "/fr/artworks",
+      "destination": "/fr/artworks.html"
+    },
+    {
+      "source": "/fr/bio",
+      "destination": "/fr/bio.html"
+    },
+    {
+      "source": "/fr/boutique-salon-de-the",
+      "destination": "/fr/boutique-salon-de-the.html"
+    },
+    {
+      "source": "/fr/commissions",
+      "destination": "/fr/commissions.html"
+    },
+    {
+      "source": "/fr/connect",
+      "destination": "/fr/connect.html"
+    },
+    {
+      "source": "/fr/cookies",
+      "destination": "/fr/cookies.html"
+    },
+    {
+      "source": "/fr/cvhighlights",
+      "destination": "/fr/cvhighlights.html"
+    },
+    {
+      "source": "/fr/espace-crea-tea-vite",
+      "destination": "/fr/espace-crea-tea-vite.html"
+    },
+    {
+      "source": "/fr/exhibitions",
+      "destination": "/fr/exhibitions.html"
+    },
+    {
+      "source": "/fr/june2027retreat",
+      "destination": "/fr/june2027retreat.html"
+    },
+    {
+      "source": "/fr/legal-notice",
+      "destination": "/fr/legal-notice.html"
+    },
+    {
+      "source": "/fr/notes-d-atelier",
+      "destination": "/fr/notes-d-atelier.html"
+    },
+    {
+      "source": "/fr/oeuvres/beneath-the-surface",
+      "destination": "/fr/oeuvres/beneath-the-surface.html"
+    },
+    {
+      "source": "/fr/oeuvres/connections-and-constructions",
+      "destination": "/fr/oeuvres/connections-and-constructions.html"
+    },
+    {
+      "source": "/fr/oeuvres/cuba",
+      "destination": "/fr/oeuvres/cuba.html"
+    },
+    {
+      "source": "/fr/oeuvres/encaustique-et-huiles",
+      "destination": "/fr/oeuvres/encaustique-et-huiles.html"
+    },
+    {
+      "source": "/fr/oeuvres/hope-and-optimism",
+      "destination": "/fr/oeuvres/hope-and-optimism.html"
+    },
+    {
+      "source": "/fr/oeuvres/layered-moments",
+      "destination": "/fr/oeuvres/layered-moments.html"
+    },
+    {
+      "source": "/fr/oeuvres/strates-du-temps",
+      "destination": "/fr/oeuvres/strates-du-temps.html"
+    },
+    {
+      "source": "/fr/oeuvres/the-london-tube-series",
+      "destination": "/fr/oeuvres/the-london-tube-series.html"
+    },
+    {
+      "source": "/fr/original-works",
+      "destination": "/fr/original-works.html"
+    },
+    {
+      "source": "/fr/press",
+      "destination": "/fr/press.html"
+    },
+    {
+      "source": "/fr/privacy",
+      "destination": "/fr/privacy.html"
+    },
+    {
+      "source": "/fr/privateclasses",
+      "destination": "/fr/privateclasses.html"
+    },
+    {
+      "source": "/fr/privatehire",
+      "destination": "/fr/privatehire.html"
+    },
+    {
+      "source": "/fr/recherche",
+      "destination": "/fr/recherche.html"
+    },
+    {
+      "source": "/fr/regjune27",
+      "destination": "/fr/regjune27.html"
+    },
+    {
+      "source": "/fr/retraites",
+      "destination": "/fr/retraites.html"
+    },
+    {
+      "source": "/fr/retreat-terms",
+      "destination": "/fr/retreat-terms.html"
+    },
+    {
+      "source": "/fr/sept2027alpinepause",
+      "destination": "/fr/sept2027alpinepause.html"
+    },
+    {
+      "source": "/fr/septregistration",
+      "destination": "/fr/septregistration.html"
+    },
+    {
+      "source": "/fr/sessions-de-co-creation",
+      "destination": "/fr/sessions-de-co-creation.html"
+    },
+    {
+      "source": "/fr/terms-of-sale",
+      "destination": "/fr/terms-of-sale.html"
+    },
+    {
+      "source": "/fr/website-terms-and-privacy-policy",
+      "destination": "/fr/website-terms-and-privacy-policy.html"
+    },
+    {
+      "source": "/fr/withdrawal",
+      "destination": "/fr/withdrawal.html"
+    },
+    {
+      "source": "/june2027retreat",
+      "destination": "/june2027retreat.html"
+    },
+    {
+      "source": "/legal-notice",
+      "destination": "/legal-notice.html"
+    },
+    {
+      "source": "/original-works",
+      "destination": "/original-works.html"
+    },
+    {
+      "source": "/press",
+      "destination": "/press.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/privateclasses",
+      "destination": "/privateclasses.html"
+    },
+    {
+      "source": "/privatehire",
+      "destination": "/privatehire.html"
+    },
+    {
+      "source": "/regjune27",
+      "destination": "/regjune27.html"
+    },
+    {
+      "source": "/retreat-terms",
+      "destination": "/retreat-terms.html"
+    },
+    {
+      "source": "/retreats",
+      "destination": "/retreats.html"
+    },
+    {
+      "source": "/search",
+      "destination": "/search.html"
+    },
+    {
+      "source": "/sept2027alpinepause",
+      "destination": "/sept2027alpinepause.html"
+    },
+    {
+      "source": "/septregistration",
+      "destination": "/septregistration.html"
+    },
+    {
+      "source": "/studio-notes",
+      "destination": "/studio-notes.html"
+    },
+    {
+      "source": "/terms-of-sale",
+      "destination": "/terms-of-sale.html"
+    },
+    {
+      "source": "/website-terms-and-privacy-policy",
+      "destination": "/website-terms-and-privacy-policy.html"
+    },
+    {
+      "source": "/withdrawal",
+      "destination": "/withdrawal.html"
+    },
+    {
+      "source": "/works/a-record-of-time",
+      "destination": "/works/a-record-of-time.html"
+    },
+    {
+      "source": "/works/beneath-the-surface",
+      "destination": "/works/beneath-the-surface.html"
+    },
+    {
+      "source": "/works/connections-and-constructions",
+      "destination": "/works/connections-and-constructions.html"
+    },
+    {
+      "source": "/works/cuba",
+      "destination": "/works/cuba.html"
+    },
+    {
+      "source": "/works/encaustic-and-oils",
+      "destination": "/works/encaustic-and-oils.html"
+    },
+    {
+      "source": "/works/hope-and-optimism",
+      "destination": "/works/hope-and-optimism.html"
+    },
+    {
+      "source": "/works/layered-moments",
+      "destination": "/works/layered-moments.html"
+    },
+    {
+      "source": "/works/the-london-tube-series",
+      "destination": "/works/the-london-tube-series.html"
     }
   ],
   "headers": [

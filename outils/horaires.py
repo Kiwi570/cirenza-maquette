@@ -1,9 +1,10 @@
-"""Horaires de l'Espace : lecture de assets/data/horaires.json et mises en forme.
+"""Horaires de l'Espace : mises en forme pour le générateur.
 
-Le même fichier est lu par le générateur (pages statiques, données structurées) et par le
-navigateur (statut ouvert ou fermé, annonces, aperçu depuis l'éditeur). Sur le site final
-(Wix Headless), il est remplacé par deux collections du tableau de bord Wix : « Horaires »
-et « Exceptions », avec les mêmes champs.
+La source est le tableau de bord Wix : collections « Horaires » (7 lignes) et « Exceptions »
+(fermetures, horaires spéciaux, annonces). Le navigateur les lit à chaque visite (site.js).
+Le générateur part de outils/horaires-wix.json, copie des deux collections écrite par
+outils/horaires_wix.py : elle sert au premier affichage, aux données structurées et aux
+lecteurs sans script. Ce fichier n'est pas publié.
 """
 import json
 from pathlib import Path
@@ -18,7 +19,11 @@ RDV = {"en": "by appointment", "fr": "sur rendez-vous"}
 
 
 def charger(site):
-    return json.loads((Path(site) / "assets" / "data" / "horaires.json").read_text(encoding="utf-8"))
+    # la copie des collections Wix vit dans outils/ ; une copie du site sans ce dossier lit celle du dépôt
+    f = Path(site) / "outils" / "horaires-wix.json"
+    if not f.exists():
+        f = Path(__file__).resolve().parent / "horaires-wix.json"
+    return json.loads(f.read_text(encoding="utf-8"))
 
 
 def heure(hm, lang, suffixe=True):

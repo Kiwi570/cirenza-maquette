@@ -1,5 +1,32 @@
 # Historique
 
+## v9.0 · 10 décembre 2026 · lettre de Lisa du 10 décembre
+
+Site Wix Headless de TEST et maquette Vercel uniquement ; cirenza.com n'est pas modifié (lecture seule).
+
+Adresses (R1 à R6) :
+- Les pages prennent les adresses du site actuel de Lisa, sans « .html », en anglais et sous `/fr/` : `/artworks`, `/bio`, `/cvhighlights`, `/press`, `/original-works`, `/commissions`, `/espace-crea-tea-vite`, `/privateclasses`, `/privatehire`, `/exhibitions`, `/connect`, `/june2027retreat`, `/sept2027alpinepause`, `/website-terms-and-privacy-policy`. Les autres gardent leur nom.
+- Toutes les redirections passent en 301 : les 13 de sa liste, `/blog/…` vers `/post/…`, `/product-page/…` vers `/original-works`, chaque adresse en « .html » vers l'adresse sans « .html », les anciennes adresses de la maquette. `vercel.json` n'utilise plus `cleanUrls` (qui répond 308) : une règle par page.
+- Retirées : les règles de `/creativitesansfrontieres`, `/service-page/…` (règle de groupe), `/feed`, `/single-post/…`, et celles des 8 pages « sans équivalent » (Lisa envoie sa décision).
+
+Étape 1 sans boutique (P3, P4) :
+- Un seul réglage, `BOUTIQUE_EN_LIGNE` dans `outils/contenu.py` : panier, icône, pages produit, prix et boutons d'achat disparaissent du site public. `/original-works` garde les œuvres et « Enquire about this work ». `--boutique oui` pour la copie d'entraînement.
+
+Stages (E1) et textes (E2, annexes A à D) :
+- Textes de la lettre recopiés mot pour mot ; suppressions de l'annexe B ; « On my easel » ; phrase du pied de page ; notes d'atelier. Les jumeaux français sans texte de Lisa sont laissés tels quels ou vides et listés pour elle.
+- Page Espace refaite selon l'annexe D : nom complet, titre sur deux lignes, panorama au premier écran, logo sur une bande `#172B48`, horaires, annonces, adresse et plan, bloc L'Ourson supprimé, plus aucun émoji, titres écrits une seule fois.
+
+Horaires (E2.10) :
+- Lus dans les collections Wix « Horaires » et « Exceptions », relus par le navigateur à chaque visite. `assets/data/horaires.json` et l'éditeur `/manage/opening-hours` sont supprimés, ainsi que l'annonce « Fermeture de saison ». Nouveau : `outils/horaires_wix.py`, `outils/horaires-wix.json`.
+- Vérifié de bout en bout : une fermeture ajoutée dans « Exceptions » s'affiche sur le site (annonce et statut « Closed ») sans publication, puis disparaît quand la ligne est supprimée.
+
+Recherche (E2.15) :
+- Plein texte : « plein air » et « matcha » donnent des résultats ; « retreat » et « retraite » montrent d'abord Painting in Paradise et Alpine Creative Pause ; le mot « Search » n'apparaît qu'une fois en haut de la page.
+
+Vérifié : 73 pages sur ordinateur et téléphone (146 chargements, aucune erreur de script, aucune image cassée, aucun défilement horizontal), audit statique des liens, des ancres et des redirections.
+
+Ne peut pas être tenu sur l'hébergement Wix de test : adresses sans « .html », redirections, retrait du badge « Built on Wix Headless » et des scripts de mesure Wix (E2.12, E2.13).
+
 ## v8.9 · 9 décembre 2026 · pages plus légères sur téléphone
 
 Site Wix Headless de TEST uniquement ; cirenza.com n'est pas modifié.
