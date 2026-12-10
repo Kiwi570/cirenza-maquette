@@ -384,7 +384,12 @@
     var cur = $('.altimetre__curseur', alt), lab = $('.altimetre__strate', alt);
     var secs = [];
     function mesurer() {
-      secs = $$('[data-strate]').map(function (s) { return { t: s.getBoundingClientRect().top + scrollY, n: s.getAttribute('data-strate') }; });
+      secs = $$('[data-strate]').map(function (s) {
+        // v9 · data-strate vide : le libellé est lu dans la page (élément data-strate-titre), pour ne pas écrire deux fois le même titre
+        var n = s.getAttribute('data-strate'), src = n ? null : ($('[data-strate-titre]', s) || $('h1, h2, h3', s));
+        if (src) n = (src.innerText || src.textContent || '').replace(/\s+/g, ' ').trim();
+        return { t: s.getBoundingClientRect().top + scrollY, n: n || '' };
+      });
     }
     mesurer(); surRedim(mesurer); addEventListener('load', mesurer);
     setTimeout(mesurer, 1500);
@@ -907,17 +912,57 @@
     var get = function (t) { for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return parts[i].value; return '0'; };
     return { jour: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), min: Number(get('hour')) * 60 + Number(get('minute')), date: get('year') + '-' + get('month') + '-' + get('day') };
   }
-  /* Horaires : une seule source (assets/data/horaires.json ; sur le site final, les collections Wix
-     « Horaires » et « Exceptions »). L'éditeur de la maquette peut en proposer un aperçu, gardé dans ce navigateur. */
+  /* Horaires : la source est le tableau de bord Wix, collections « Horaires » (7 lignes) et « Exceptions »
+     (fermetures, horaires spéciaux, annonces). Elles sont relues à chaque visite : changer une heure dans
+     le tableau de bord suffit. La page porte une copie du jour de sa génération pour le premier affichage. */
   var HOR = {
-    cleApercu: 'lc-horaires-apercu',
     donnees: null,
     lire: function () {
-      try {
-        var a = localStorage.getItem(this.cleApercu);
-        if (a) { var x = JSON.parse(a); if (x && x.horaires) { x._apercu = true; return x; } }
-      } catch (e) { /* stockage indisponible */ }
       return this.donnees || (D.espace && D.espace.horaires) || null;
+    },
+    // « 14:30 », « 14h30 », « 14 h », « 9.00 » → « 14:30 » ; vide si illisible
+    hm: function (v) {
+      var m = /^\s*(\d{1,2})\s*(?:[:hH.]\s*(\d{2})?)?/.exec(v == null ? '' : String(v));
+      if (!m) return '';
+      var h = Number(m[1]), mi = Number(m[2] || 0);
+      if (/p\.?\s*m/i.test(String(v)) && h < 12) h += 12;
+      if (h > 23 || mi > 59) return '';
+      return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+    },
+    // champ date de Wix (« 2026-12-24 » ou { $date: … }) → « 2026-12-24 », à l'heure de Paris
+    jourIso: function (v) {
+      if (v && typeof v === 'object' && v.$date) v = v.$date;
+      if (!v) return '';
+      v = String(v);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+      var d = new Date(v);
+      if (isNaN(d.getTime())) return '';
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { return v.slice(0, 10); }
+    },
+    // lignes des deux collections Wix → même forme que la copie de la page
+    depuisWix: function (lignes, exceptions) {
+      var self = this, H = { horaires: [], exceptions: [] };
+      (lignes || []).forEach(function (it) {
+        var d = (it && it.data) || {}, n = Number(d.numero);
+        if (!(n >= 1 && n <= 7)) return;
+        var l = { jour: n % 7, ouvert: !!d.ouvert }, a = self.hm(d.debut), b = self.hm(d.fin), a2 = self.hm(d.debut2), b2 = self.hm(d.fin2);
+        if (a && b) { l.debut = a; l.fin = b; }
+        if (a2 && b2) { l.debut2 = a2; l.fin2 = b2; }
+        if (d.surRendezVous) l.surRendezVous = true;
+        H.horaires.push(l);
+      });
+      if (!H.horaires.length) return null;
+      (exceptions || []).forEach(function (it) {
+        var d = (it && it.data) || {}, du = self.jourIso(d.du), au = self.jourIso(d.au) || du;
+        if (!du) return;
+        var x = { du: du, au: au, ferme: !!d.ferme }, a = self.hm(d.debut), b = self.hm(d.fin), des = self.jourIso(d.afficherDes);
+        if (a && b) { x.debut = a; x.fin = b; }
+        if (des) x.afficherDes = des;
+        if (d.messageEn) x.messageEn = String(d.messageEn);
+        if (d.messageFr) x.messageFr = String(d.messageFr);
+        H.exceptions.push(x);
+      });
+      return H;
     },
     enMin: function (s) { var a = String(s).split(':'); return Number(a[0]) * 60 + Number(a[1]); },
     plus: function (iso, n) { return new Date(Date.parse(iso + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10); },
@@ -1019,7 +1064,7 @@
     var msg = HOR.annonce(H, n.date);
     $$('[data-annonce]').forEach(function (a) { a.textContent = msg; a.hidden = !msg; });
     html.classList.toggle('a-annonce', !!msg);
-    if (H._apercu || HOR.donnees) {
+    if (HOR.donnees) {
       var lignes = HOR.lignes(H);
       $$('[data-horaires-liste]').forEach(function (dl) {
         dl.textContent = '';
@@ -1033,39 +1078,28 @@
         });
       });
     }
-    if (H._apercu && !$('.apercu-horaires') && !$('[data-editeur-horaires]')) {
-      var P = D.langue === 'fr' ? ['Aperçu des horaires modifiés', 'arrêter'] : ['Preview of the edited hours', 'stop'];
-      var pastille = document.createElement('p');
-      var lib = document.createElement('span');
-      var arreter = document.createElement('button');
-      pastille.className = 'apercu-horaires';
-      lib.textContent = P[0];
-      arreter.type = 'button';
-      arreter.textContent = P[1];
-      arreter.addEventListener('click', function () {
-        try { localStorage.removeItem(HOR.cleApercu); } catch (e) { /* rien */ }
-        location.reload();
-      });
-      pastille.appendChild(lib);
-      pastille.appendChild(arreter);
-      document.body.appendChild(pastille);
-    }
   }
   function statutEspace() {
     rafraichirHoraires();
     setInterval(rafraichirHoraires, 30000);
-    // les horaires publiés sont relus à chaque visite : modifier le fichier (sur le site final, la collection Wix) suffit
-    if (window.fetch) {
-      fetch((html.getAttribute('data-racine') || '/') + 'assets/data/horaires.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          if (j && j.horaires) {
-            HOR.donnees = j;
-            rafraichirHoraires();
-            document.dispatchEvent(new CustomEvent('lc:horaires'));
-          }
-        })
-        .catch(function () { /* on garde les horaires de la page */ });
+    // v9 · les collections Wix « Horaires » et « Exceptions » sont relues à chaque visite (jeton de visiteur anonyme, en mémoire seulement)
+    if (window.fetch && D.wix && D.wix.client) {
+      wixDemanderJeton().then(function (jeton) {
+        var lire = function (collection) {
+          return fetch('https://www.wixapis.com/wix-data/v2/items/query', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: jeton },
+            body: JSON.stringify({ dataCollectionId: collection, query: { paging: { limit: 100 } } })
+          }).then(function (r) { if (!r.ok) throw new Error('wix : ' + collection + ' ' + r.status); return r.json(); });
+        };
+        return Promise.all([lire('Horaires'), lire('Exceptions')]);
+      }).then(function (rs) {
+        var H = HOR.depuisWix(rs[0].dataItems, rs[1].dataItems);
+        if (H) {
+          HOR.donnees = H;
+          rafraichirHoraires();
+          document.dispatchEvent(new CustomEvent('lc:horaires'));
+        }
+      }).catch(function () { /* Wix injoignable : on garde les horaires de la page */ });
     }
   }
   function comptes() {
@@ -1995,158 +2029,6 @@
     });
   }
 
-  /* ------------------------------------------------------------ v5 · éditeur des horaires (outil de la maquette)
-     Même champs que les futures collections Wix « Horaires » et « Exceptions ». L'aperçu reste dans ce navigateur. */
-  function editeurHoraires() {
-    var racine = $('[data-editeur-horaires]');
-    if (!racine) return;
-    var X = (window.LC_PAGE && window.LC_PAGE.editeur) || {};
-    var modele = null, publie = null;
-    var ORDRE = [1, 2, 3, 4, 5, 6, 0];
-    var cap = function (x) { return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; };
-    var copie = function (o) { return JSON.parse(JSON.stringify(o)); };
-    function el(tag, attrs, texte) {
-      var n = document.createElement(tag);
-      Object.keys(attrs || {}).forEach(function (k) { if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]); });
-      if (texte !== undefined) n.textContent = texte;
-      return n;
-    }
-    function champ(lib, input) { var l = el('label', { class: 'editeur__champ' }); l.appendChild(el('span', {}, lib)); l.appendChild(input); return l; }
-    function heureInput(v, cb) { var i = el('input', { type: 'time', value: v || '', step: 300 }); i.addEventListener('input', function () { cb(i.value); maj(); }); return i; }
-    function dateInput(v, cb) { var i = el('input', { type: 'date', value: v || '' }); i.addEventListener('input', function () { cb(i.value); maj(); }); return i; }
-    function texteInput(v, cb) { var i = el('input', { type: 'text', value: v || '' }); i.addEventListener('input', function () { cb(i.value); maj(true); }); return i; }
-
-    var semaine = $('[data-editeur-semaine]', racine), exceptions = $('[data-editeur-exceptions]', racine);
-    var apercuListe = $('[data-editeur-liste]', racine), apercuStatut = $('[data-editeur-statut]', racine), apercuAnnonce = $('[data-editeur-annonce]', racine);
-    var etat = $('[data-editeur-etat]', racine);
-
-    function dessinerSemaine() {
-      semaine.textContent = '';
-      ORDRE.forEach(function (j) {
-        var l = HOR.ligneDuJour(modele, j);
-        if (modele.horaires.indexOf(l) < 0) { modele.horaires.push(l); }
-        var ligne = el('div', { class: 'editeur__jour' });
-        ligne.appendChild(el('p', { class: 'editeur__nom' }, cap(T.jours[j])));
-        var sel = el('select', { 'aria-label': cap(T.jours[j]) });
-        [['ferme', X.ferme], ['ouvert', X.ouvert], ['rdv', X.rdv]].forEach(function (o) { sel.appendChild(el('option', { value: o[0] }, o[1])); });
-        sel.value = l.ouvert ? 'ouvert' : (l.surRendezVous ? 'rdv' : 'ferme');
-        var heures = el('div', { class: 'editeur__heures' });
-        function heuresVisibles() { heures.hidden = sel.value !== 'ouvert'; }
-        sel.addEventListener('change', function () {
-          l.ouvert = sel.value === 'ouvert';
-          l.surRendezVous = sel.value === 'rdv';
-          if (l.ouvert && !l.debut) { l.debut = '14:30'; l.fin = '18:30'; dessinerSemaine(); }
-          heuresVisibles();
-          maj();
-        });
-        heures.appendChild(champ(X.de, heureInput(l.debut, function (v) { l.debut = v; })));
-        heures.appendChild(champ(X.a, heureInput(l.fin, function (v) { l.fin = v; })));
-        heures.appendChild(champ(X.de2, heureInput(l.debut2, function (v) { l.debut2 = v; })));
-        heures.appendChild(champ(X.a2, heureInput(l.fin2, function (v) { l.fin2 = v; })));
-        heuresVisibles();
-        ligne.appendChild(sel);
-        ligne.appendChild(heures);
-        semaine.appendChild(ligne);
-      });
-    }
-    function dessinerExceptions() {
-      exceptions.textContent = '';
-      (modele.exceptions || []).forEach(function (x, i) {
-        var f = el('fieldset', { class: 'editeur__exception' });
-        var leg = el('legend', {}, X.exception + ' ' + (i + 1));
-        if (x.exemple) leg.appendChild(el('span', { class: 'exemple' }, X.exemple));
-        f.appendChild(leg);
-        var dates = el('div', { class: 'editeur__ligne' });
-        dates.appendChild(champ(X.du, dateInput(x.du, function (v) { x.du = v; })));
-        dates.appendChild(champ(X.au, dateInput(x.au, function (v) { x.au = v; })));
-        dates.appendChild(champ(X.afficher, dateInput(x.afficherDes, function (v) { x.afficherDes = v; })));
-        f.appendChild(dates);
-        var genre = el('select', {});
-        [['ferme', X.ferme_ex], ['special', X.special]].forEach(function (o) { genre.appendChild(el('option', { value: o[0] }, o[1])); });
-        genre.value = x.ferme ? 'ferme' : 'special';
-        var hs = el('div', { class: 'editeur__ligne' });
-        hs.appendChild(champ(X.de, heureInput(x.debut, function (v) { x.debut = v; })));
-        hs.appendChild(champ(X.a, heureInput(x.fin, function (v) { x.fin = v; })));
-        hs.hidden = !!x.ferme;
-        genre.addEventListener('change', function () { x.ferme = genre.value === 'ferme'; hs.hidden = x.ferme; maj(); });
-        f.appendChild(champ(X.genre, genre));
-        f.appendChild(hs);
-        var msgs = el('div', { class: 'editeur__ligne editeur__ligne--large' });
-        msgs.appendChild(champ(X.msg_en, texteInput(x.messageEn, function (v) { x.messageEn = v; })));
-        msgs.appendChild(champ(X.msg_fr, texteInput(x.messageFr, function (v) { x.messageFr = v; })));
-        f.appendChild(msgs);
-        var sup = el('button', { type: 'button', class: 'editeur__supprimer' }, X.supprimer);
-        sup.addEventListener('click', function () { modele.exceptions.splice(i, 1); dessinerExceptions(); maj(); });
-        f.appendChild(sup);
-        exceptions.appendChild(f);
-      });
-    }
-    function maj(texteSeul) {
-      var lignes = HOR.lignes(modele);
-      apercuListe.textContent = '';
-      lignes.forEach(function (l) { var d = el('div'); d.appendChild(el('dt', {}, l[0])); d.appendChild(el('dd', {}, l[1])); apercuListe.appendChild(d); });
-      var s = HOR.statut(modele);
-      apercuStatut.textContent = s.texte;
-      apercuStatut.parentNode.classList.toggle("est-ouvert", s.ouvert);
-      var auj = heureParis().date;
-      var a = HOR.annonce(modele, auj);
-      var prochaines = (modele.exceptions || []).filter(function (x) { return x.au && x.au >= auj; }).map(function (x) {
-        var des = x.afficherDes || (x.du ? HOR.plus(x.du, -10) : '');
-        return (D.langue === 'fr' ? x.messageFr : x.messageEn) + ' (' + X.visible.replace('{du}', des).replace('{au}', x.au) + ')';
-      });
-      apercuAnnonce.textContent = a ? a : X.aucune;
-      var liste = $('[data-editeur-prochaines]', racine);
-      liste.textContent = '';
-      prochaines.forEach(function (p) { liste.appendChild(el('li', {}, p)); });
-      etat.textContent = JSON.stringify(nettoye()) === JSON.stringify(nettoye(publie)) ? X.etat_publie : X.etat_modifie;
-    }
-    function nettoye(m) {
-      var x = copie(m || modele);
-      delete x._apercu;
-      x.horaires.sort(function (a, b) { return ORDRE.indexOf(a.jour) - ORDRE.indexOf(b.jour); });
-      x.maj = heureParis().date;
-      return x;
-    }
-    function charger(depart) {
-      modele = copie(depart);
-      delete modele._apercu;
-      modele.horaires = modele.horaires || [];
-      modele.exceptions = modele.exceptions || [];
-      dessinerSemaine();
-      dessinerExceptions();
-      maj();
-    }
-    $('[data-editeur-ajouter]', racine).addEventListener('click', function () {
-      var auj = heureParis().date;
-      modele.exceptions.push({ du: auj, au: auj, ferme: true, messageEn: '', messageFr: '' });
-      dessinerExceptions();
-      maj();
-    });
-    $('[data-editeur-apercu]', racine).addEventListener('click', function () {
-      try { localStorage.setItem(HOR.cleApercu, JSON.stringify(nettoye())); etat.textContent = X.apercu_actif; } catch (e) { etat.textContent = X.stockage; }
-    });
-    $('[data-editeur-arreter]', racine).addEventListener('click', function () {
-      try { localStorage.removeItem(HOR.cleApercu); } catch (e) { /* rien */ }
-      charger(publie);
-      etat.textContent = X.etat_publie;
-    });
-    $('[data-editeur-telecharger]', racine).addEventListener('click', function () {
-      var blob = new Blob([JSON.stringify(nettoye(), null, 2) + '\n'], { type: 'application/json' });
-      var a = el('a', { href: URL.createObjectURL(blob), download: 'horaires.json' });
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 500);
-    });
-    publie = copie(HOR.donnees || (D.espace && D.espace.horaires));
-    charger(HOR.lire());
-    document.addEventListener('lc:horaires', function () {
-      publie = copie(HOR.donnees);
-      var a = null;
-      try { a = localStorage.getItem(HOR.cleApercu); } catch (e) { a = null; }
-      if (!a) charger(publie);
-    });
-  }
-
   /* ------------------------------------------------------------ v6 · cookies : rien de facultatif avant l'accord, « Refuser » aussi visible qu'« Accepter »
      Le site lui-même ne pose aucun cookie et ne mesure rien. Seuls les lecteurs vidéo (Vimeo, Wix Video) et, plus tard,
      les lecteurs de podcast peuvent poser les leurs : ils ne se chargent qu'avec l'accord du visiteur. */
@@ -2484,12 +2366,24 @@
       var mots = norme(q).split(/\s+/).filter(Boolean);
       liste.textContent = '';
       if (!mots.length) { etat.textContent = ''; return; }
+      // v9 · tout le texte des pages (it.x) ; les mots-clés (it.k) placent une page en tête ; tous les mots doivent être trouvés
+      var phrase = mots.join(' ');
       var res = index.map(function (it) {
-        var t = norme(it.t), d = norme(it.d), score = 0;
+        var score = 0, extrait = -1, mot = '';
         for (var i = 0; i < mots.length; i++) {
-          if (t.indexOf(mots[i]) > -1) score += 3; else if (d.indexOf(mots[i]) > -1) score += 1; else return null;
+          var m = mots[i], s = 0, ou = it._x.indexOf(m);
+          if (it._k.indexOf(m) > -1) s += 12;
+          if (it._t.indexOf(m) > -1) s += 3;
+          if (it._d.indexOf(m) > -1) s += 1;
+          if (ou > -1) { s += 0.5 + Math.min(it._x.split(m).length - 1, 8) * 0.1; if (extrait < 0) { extrait = ou; mot = m; } }
+          if (!s) return null;
+          score += s;
         }
-        return { it: it, score: score };
+        if (mots.length > 1) {
+          var p = it._x.indexOf(phrase);
+          if (p > -1) { score += 4; extrait = p; mot = phrase; } else if ((it._t + ' ' + it._d).indexOf(phrase) > -1) score += 4;
+        }
+        return { it: it, score: score, extrait: extrait, mot: mot };
       }).filter(Boolean).sort(function (a, b) { return b.score - a.score; }).slice(0, 40);
       etat.textContent = res.length ? (fr ? res.length + ' résultat' + (res.length > 1 ? 's' : '') : res.length + ' result' + (res.length > 1 ? 's' : '')) : (fr ? 'Aucun résultat.' : 'No results.');
       res.forEach(function (r) {
@@ -2498,11 +2392,28 @@
         g.className = 'recherche__groupe'; g.textContent = GROUPES[r.it.g] || '';
         t.textContent = r.it.t;
         d.className = 'recherche__desc'; d.textContent = r.it.d;
-        a.appendChild(g); a.appendChild(t); a.appendChild(d); li.appendChild(a); liste.appendChild(li);
+        a.appendChild(g); a.appendChild(t);
+        if (r.it.d) a.appendChild(d);
+        // extrait du texte de la page autour du mot trouvé
+        if (r.extrait > -1 && r.it.x) {
+          var x = r.it.x, deb = Math.max(0, r.extrait - 70), fin = Math.min(x.length, r.extrait + r.mot.length + 110);
+          if (deb > 0) { var e1 = x.indexOf(' ', deb); if (e1 > -1 && e1 < r.extrait) deb = e1 + 1; }
+          if (fin < x.length) { var e2 = x.lastIndexOf(' ', fin); if (e2 > r.extrait + r.mot.length) fin = e2; }
+          var ex = document.createElement('span'), marque = document.createElement('mark');
+          ex.className = 'recherche__extrait';
+          marque.textContent = x.slice(r.extrait, r.extrait + r.mot.length);
+          ex.appendChild(document.createTextNode((deb > 0 ? '… ' : '') + x.slice(deb, r.extrait)));
+          ex.appendChild(marque);
+          ex.appendChild(document.createTextNode(x.slice(r.extrait + r.mot.length, fin) + (fin < x.length ? ' …' : '')));
+          a.appendChild(ex);
+        }
+        li.appendChild(a); liste.appendChild(li);
       });
     }
     fetch((html.getAttribute('data-racine') || '/') + P.recherche).then(function (r) { return r.json(); }).then(function (j) {
       index = j;
+      // formes sans accents ni majuscules, calculées une fois (même longueur que le texte : les extraits tombent juste)
+      index.forEach(function (it) { it._t = norme(it.t); it._d = norme(it.d); it._k = norme(it.k); it._x = norme(it.x); });
       var q = params.get('q') || '';
       f.elements.q.value = q;
       if (q) chercher(q);
@@ -2918,7 +2829,6 @@
     inclinaisons();
     ancres();
     statutEspace();
-    editeurHoraires();
     ficheProduit();
     suggestionLangue();
     variantes();

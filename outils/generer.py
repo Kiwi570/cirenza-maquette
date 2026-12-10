@@ -1,11 +1,15 @@
 """Génère les pages HTML (anglais à la racine, français sous fr/) et les données du site Lisa Cirenza.
 
-Usage : python3 -I outils/generer.py <racine-site> [--liens html|propres] [--apercu]
-  propres : liens absolus sans .html (Vercel, cleanUrls) — par défaut
-  html    : liens relatifs avec .html (aperçu publié, ouverture locale)
+Usage : python3 -I outils/generer.py <racine-site> [--liens html|propres] [--boutique oui|non] [--lancement [--domaine https://…]]
+  propres : liens absolus sans .html (Vercel : une règle par page dans vercel.json) — par défaut
+  html    : liens relatifs avec .html (copie déposée sur l'hébergement Wix, ouverture locale)
+  --boutique oui|non : force la boutique en ligne (copie d'entraînement) ; sans l'option, contenu.py décide (BOUTIQUE_EN_LIGNE)
+  Avant de générer : python3 -I outils/horaires_wix.py <racine-site> relit les horaires dans les collections Wix.
 """
 import datetime as DT
 import html as H
+import unicodedata
+from html.parser import HTMLParser
 import json
 import math
 import re
@@ -31,11 +35,14 @@ APERCU = "--apercu" in sys.argv
 # sur son domaine, redirections permanentes, fichiers _redirects et _headers pour un hébergeur autre que Vercel).
 # À lancer dans une copie du dépôt : la maquette en ligne, elle, reste en « noindex ».
 LANCEMENT = "--lancement" in sys.argv
+# v9.0 · un seul réglage pour la boutique : C.BOUTIQUE_EN_LIGNE (outils/contenu.py) ; « --boutique oui|non » le remplace pour une génération
+BOUTIQUE = (sys.argv[sys.argv.index("--boutique") + 1] == "oui") if "--boutique" in sys.argv else C.BOUTIQUE_EN_LIGNE
 DOMAINE = sys.argv[sys.argv.index("--domaine") + 1].rstrip("/") if "--domaine" in sys.argv else "https://www.cirenza.com"
 MED = json.loads((ICI / "medias.json").read_text())
-VERSION = "8.9"
+VERSION = "9.0"
 AUJ = DT.date.today()
-# Horaires de l'Espace : une seule source, assets/data/horaires.json (futures collections Wix « Horaires » et « Exceptions »)
+# Horaires de l'Espace : la source est le tableau de bord Wix (collections « Horaires » et « Exceptions »), lu par le navigateur à chaque visite.
+# outils/horaires-wix.json en est la copie du jour de la génération (outils/horaires_wix.py) : premier affichage, données structurées, lecteurs sans script.
 HEURES = HOR.charger(SITE)
 for _l in ("en", "fr"):
     C.T[_l]["horaires_lignes"] = HOR.lignes(HEURES, _l)
@@ -49,7 +56,7 @@ MAQUETTE = not LANCEMENT  # maquette : aucune indexation ; avec --lancement : in
 AFFICHER_PRIX = True  # brief de Lisa : « prices where shown » ; les prix connus d'Artwork Archive s'affichent, les autres restent sur demande
 # Côté de la maison de chaque page : l'atelier (Lisa Cirenza Fine Art, artiste-auteur) ou l'Espace (SAS)
 UNIVERS = {"produit": "atelier", "produit_libre": "atelier", "oeuvres": "atelier", "salle": "atelier", "artiste": "atelier", "parcours": "atelier", "presse": "atelier",
-           "studio": "atelier", "espace": "espace", "cours": "espace", "cours_prives": "espace", "horaires": "espace", "evenements": "espace", "retraites": "espace",
+           "studio": "atelier", "espace": "espace", "cours": "espace", "cours_prives": "espace", "evenements": "espace", "retraites": "espace",
            "pip": "espace", "encaustics": "espace", "salon_the": "espace", "cosessions": "espace", "expositions": "espace",
            "inscription_pip": "espace", "inscription_encaustics": "espace", "conditions": "espace", "recherche": "maison",
            "accueil": "maison", "boutique": "maison", "contact": "maison", "404": "maison"}
@@ -246,8 +253,15 @@ def lien(lang, cle, prof, ancre=""):
     return "/" + base + ancre
 
 
+def chemin_salle(lang, sid):
+    """Adresse d'une salle, sans « .html » : works/<nom>, sauf celles qui gardent l'adresse du site actuel (C.ADRESSES_SALLES)."""
+    if sid in C.ADRESSES_SALLES:
+        return C.ADRESSES_SALLES[sid][lang]
+    return f"{C.DOSSIER_SALLES[lang]}/{SERIES[sid]['slug'][lang]}"
+
+
 def lien_salle(lang, sid, prof):
-    chemin = f"{C.DOSSIER_SALLES[lang]}/{SERIES[sid]['slug'][lang]}"
+    chemin = chemin_salle(lang, sid)
     return f"{prefixe(prof)}{chemin}{'.html' if MODE == 'html' else ''}"
 
 
@@ -374,9 +388,12 @@ def vignette(prof, oid, lang, liste, sizes="(max-width: 700px) 36vw, 18vw", clas
             f'<figcaption><span class="cartel__titre{" cartel__titre--vide" if not o["titre"] else ""}">{e(titre(o, lang))}</span></figcaption></figure>')
 
 
+LETTRES_ANIMEES = True  # v9.0 · page Espace : titres affichés en entier, sans effet lettre à lettre
+
+
 def lettres(texte, balise="span", classe=""):
     c = f' class="{classe}"' if classe else ""
-    return f'<{balise}{c} data-lettres>{e(texte)}</{balise}>'
+    return f'<{balise}{c}{" data-lettres" if LETTRES_ANIMEES else ""}>{e(texte)}</{balise}>'
 
 
 def surtitre(texte, n=None):
@@ -424,7 +441,7 @@ def attrs_wix(cle):
     """Attributs du formulaire HTML : identifiant du formulaire Wix et correspondance champ HTML → champ Wix."""
     f = WH.FORMULAIRES[cle]
     return f' data-wix-form="{f["id"]}" data-wix-champs="{e(json.dumps(f["champs"], separators=(",", ":")))}"'
-NOINDEX_TOUJOURS = {"inscription_pip", "inscription_encaustics", "horaires", "recherche", "produit_libre", "404"}  # v8.8 · la page 404 aussi
+NOINDEX_TOUJOURS = {"inscription_pip", "inscription_encaustics", "recherche", "produit_libre", "404"}  # v8.8 · la page 404 aussi
 
 
 def nom_retraite(r, lang):
@@ -460,8 +477,7 @@ def entete(lang, cle, prof, autre_href):
     g_oeuvres = [(t["nav"]["oeuvres"], lien(lang, "oeuvres", prof), "Statement" if lang == "en" else "Déclaration"), (SERIES[LEAD]["titre"][lang], lien_salle(lang, LEAD, prof), t["nav"]["recent"] if lang == "en" else "Œuvres récentes"),
                  (t["nav"]["archive"], lien(lang, "oeuvres", prof, "#archive"), ", ".join(SERIES[x]["titre"][lang] for x in ("london-tube", "cuba", "beneath-the-surface"))),
                  (t["nav"]["boutique"], lien(lang, "boutique", prof), "Lisa Cirenza Fine Art"), (t["nav"]["editions"], lien(lang, "boutique", prof, "#editions"), "15 × 20 cm")]
-    g_artiste = [(t["nav"]["artiste"], lien(lang, "artiste", prof), None), (t["nav"]["parcours"], lien(lang, "parcours", prof), None), (t["nav"]["presse"], lien(lang, "presse", prof), None),
-                 (t["nav"]["studio"], lien(lang, "studio", prof), None)]
+    g_artiste = [(t["nav"]["artiste"], lien(lang, "artiste", prof), None), (t["nav"]["parcours"], lien(lang, "parcours", prof), None), (t["nav"]["presse"], lien(lang, "presse", prof), None)]  # v9 · Studio notes hors des menus (lettre du 10 décembre, E2.7)
     g_espace = [(t["nav"]["espace"], lien(lang, "espace", prof), None), (t["nav"]["salon_the"], lien(lang, "salon_the", prof), "Visit in person" if lang == "en" else "Sur place"),
                 (t["nav"]["cosessions"], lien(lang, "cosessions", prof), None), (t["nav"]["cours_prives"], lien(lang, "cours_prives", prof), None),
                 (t["nav"]["evenements"], lien(lang, "evenements", prof), None), (t["nav"]["contact"], lien(lang, "contact", prof), None)]
@@ -474,6 +490,10 @@ def entete(lang, cle, prof, autre_href):
             f'{groupe(t["groupes_menu"]["oeuvres"], g_oeuvres, "menu__strate--atelier")}{groupe(t["groupes_menu"]["artiste"], g_artiste, "menu__strate--atelier")}{groupe(t["groupes_menu"]["espace"], g_espace, "menu__strate--espace")}{groupe(t["groupes_menu"]["retraites"], g_retraites, "menu__strate--espace")}{groupe(t["groupes_menu"]["expositions"], g_expos, "menu__strate--expos")}</nav>'
             f'<div class="menu__bas">{statut(lang)}<p>{e(C.COORD["rue"])}, {e(C.COORD["ville"])}</p><a href="{autre_href}" hreflang="{autre}" lang="{autre}">{e(t["langue_autre"])}</a></div></div>')
     annonces = '<p class="barre__annonce" data-annonce hidden></p>'
+    panier_bouton = ""
+    if BOUTIQUE:  # v9.0 · l'icône du panier n'existe qu'avec la boutique en ligne
+        panier_bouton = ('<button class="entete__panier" type="button" data-panier-ouvrir hidden><span class="vh">' + ("Open the basket · " if lang == "en" else "Ouvrir le panier · ")
+                         + '</span><span class="entete__panier-a" data-compte-panier="atelier">0</span></button>')
     return f'''<header class="entete" data-entete>
   <div class="entete__barre">
     <p class="barre__lieu"><a href="{lien(lang, "espace", prof)}">Espace<span class="barre__nom-long"> Créa-Tea-Vité</span></a><span class="barre__adresse"> · {e(C.COORD["rue"])}, La Clusaz</span></p>
@@ -484,7 +504,7 @@ def entete(lang, cle, prof, autre_href):
   <a class="entete__marque" href="{lien(lang, "accueil", prof)}"><span class="signature" role="img" aria-label="Lisa Cirenza"></span><span class="vh"> – {e(t["nav"]["accueil"])}</span></a>
   {bascule_univers(lang, cle, prof, "univers--entete")}
   <nav class="entete__nav" aria-label="{"Main navigation" if lang == "en" else "Navigation principale"}"><ul>{nav}</ul></nav>
-  <button class="entete__panier" type="button" data-panier-ouvrir hidden><span class="vh">{"Open the basket · " if lang == "en" else "Ouvrir le panier · "}</span><span class="entete__panier-a" data-compte-panier="atelier">0</span></button>
+  {panier_bouton}
   <a class="entete__recherche" href="{lien(lang, "recherche", prof)}" aria-label="{e(t["nav"]["recherche"])}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="entete__recherche-texte">{e(t["nav"]["recherche"])}</span></a>
   <a class="entete__langue" href="{autre_href}" hreflang="{autre}" lang="{autre}"><span class="vh">{e(t["langue_autre"])}</span><span aria-hidden="true">{t["langue_autre_court"]}</span></a>
   <button class="entete__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="entete__menu-texte">{e(t["menu"])}</span><span class="entete__menu-traits" aria-hidden="true"><i></i><i></i><i></i></span></button>
@@ -627,7 +647,7 @@ def schema_retraite(lang, cle):
     photo = r["photo"]
     return {"@type": "Event", "name": nom_retraite(r, lang), "startDate": r["debut"], "endDate": r["fin"],
             "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-            "description": L(lang, r["groupe"]) + " " + R.LOGEMENT[lang],
+            "description": L(lang, r["groupe"]),
             "image": img_abs(f'img/photos/{photo.replace("/", "-")}-800.webp') if isinstance(photo, str) else None,
             "location": {"@type": "Place", "name": C.COORD["espace"], "address": adresse_schema()},
             "organizer": {"@id": ESPACE_ID}, "performer": {"@id": LISA_ID},
@@ -812,7 +832,7 @@ def page(lang, cle, chemin, titre_page, corps, autre_chemin, donnees_page=None, 
 {'<p class="badge-maquette">' + ("Mock-up" if lang == "en" else "Maquette") + '</p>' if APERCU else ""}
 <div class="grain" aria-hidden="true"></div>
 {entete(lang, cle, prof, autre_href)}
-{panier_html(lang, prof)}
+{panier_html(lang, prof) if BOUTIQUE else ""}
 <div class="altimetre" aria-hidden="true"><span class="altimetre__haut">{e(t["altitude"])}</span><span class="altimetre__piste"><i class="altimetre__curseur"></i></span><span class="altimetre__strate"></span></div>
 <main id="contenu" tabindex="-1">
 {corps}
@@ -842,7 +862,11 @@ def typo_html_fr(html_txt):
     return "".join(morceaux)
 
 
+ECRITES = set()  # v9.0 · pages écrites par cette génération : celles d'une génération précédente, restées sur le disque, sont signalées
+
+
 def ecrire(chemin, texte):
+    ECRITES.add(chemin)
     p = SITE / chemin
     p.parent.mkdir(parents=True, exist_ok=True)
     if chemin.startswith("fr/"):
@@ -900,7 +924,7 @@ def colonne(lang, prof, compacte=False):
     """La série actuelle en tête, puis l'Archive des séries plus anciennes."""
     t = C.T[lang]
     lis = [strate_li(lang, prof, LEAD, 0, "strate--tete")]
-    lis.append(f'<li class="colonne__archive" id="archive-colonne"><span>{e(t["nav"]["archive"])}</span><small>{e(C.SERIE_ACTUELLE["archive"][lang])}</small></li>')
+    lis.append(f'<li class="colonne__archive" id="archive-colonne"><span>{e(t["nav"]["archive"])}</span></li>')
     lis += [strate_li(lang, prof, sid, i + 1) for i, sid in enumerate(ARCHIVE)]
     return f'<ol class="colonne{" colonne--compacte" if compacte else ""}" data-colonne>{"".join(lis)}</ol>'
 
@@ -938,7 +962,7 @@ def page_accueil(lang):
     </figure>
   </div>
   <button class="ouverture__passer" type="button" hidden>{"Skip" if not fr else "Passer"}</button>
-  <p class="ouverture__defiler" data-apparait aria-hidden="true"><span>{"Scroll down through the strata" if not fr else "Descendez à travers les strates"}</span><i></i></p>
+  <p class="ouverture__defiler" data-apparait aria-hidden="true"><i></i></p>
 </section>
 
 <section class="declaration-accueil" data-strate="{e(t["nav"]["declaration"])}">
@@ -973,21 +997,19 @@ def page_accueil(lang):
 
 <section class="strates-accueil" data-strate="{e(lead["titre"][lang])}">
   <div class="strates-accueil__tete">
-    {surtitre("The series, layer by layer" if not fr else "Les séries, couche après couche", 3)}
     <h2 class="titre-section">{lettres(lead["titre"][lang])}</h2>
     <p data-apparait>{e(S["texte"][lang])}</p>
-    <p class="note" data-apparait>{e(S["sujets"][lang])}</p>
   </div>
   {colonne(lang, prof)}
 </section>
 
-<section class="atelier-maintenant" data-strate="{e("In the studio now" if not fr else "À l'atelier en ce moment")}">
+<section class="atelier-maintenant" data-strate="{e(S["chevalet_titre"][lang])}">
   <div class="atelier-maintenant__images">
     {figure_photo(prof, "atelier/glacier-sur-le-chevalet", "A glacier painting on the easel, palette and brushes in the studio" if not fr else "Une peinture de glacier sur le chevalet, palette et pinceaux à l'atelier", "", "fossile atelier-maintenant__a", "(max-width: 800px) 60vw, 26vw")}
     <figure class="atelier-maintenant__b oeuvre" style="--ratio:{OEUVRES["en-cours-3"]["ratio"]}">{bouton_oeuvre(prof, "en-cours-3", lang, LEAD, "(max-width: 800px) 50vw, 20vw")}<figcaption class="cartel"><span class="cartel__titre">Emergence</span>{etat(OEUVRES["en-cours-3"], lang)}</figcaption></figure>
   </div>
   <div class="atelier-maintenant__texte">
-    {surtitre("In the studio now" if not fr else "À l'atelier en ce moment", 4)}
+    {surtitre(S["chevalet_titre"][lang], 3)}
     <p class="atelier-maintenant__chevalet" data-apparait>{e(S["chevalet"][lang])}</p>
     <p data-apparait><a class="lien-fleche" href="{lien(lang, "studio", prof)}">{e(t["nav"]["studio"])} →</a></p>
   </div>
@@ -995,10 +1017,7 @@ def page_accueil(lang):
 
 <section class="editions-accueil" id="editions-accueil" data-strate="{e(E["titre"][lang])}">
   <div class="editions-accueil__texte">
-    {surtitre(E["titre"][lang], 5)}
-    <h2 class="titre-section">{lettres("Small blocks, held in acrylic" if not fr else "De petits blocs, pris dans l'acrylique")}</h2>
-    <p data-apparait>{e(E["texte"][lang])}</p>
-    <p class="note" data-apparait>{e(E["datation"][lang])}</p>
+    {surtitre(E["titre"][lang], 4)}
     <p data-apparait>{bouton(t["nav"]["editions"], lien(lang, "boutique", prof, "#editions"), "bouton bouton--atelier")}{bouton("Prints" if not fr else "Tirages", lien(lang, "boutique", prof) + "?filtre=tirage#atelier", "bouton bouton--ligne")}</p>
   </div>
   <ul class="editions-accueil__series">{editions}</ul>
@@ -1006,7 +1025,7 @@ def page_accueil(lang):
 
 <section class="presse-accueil" data-strate="{e(t["nav"]["presse"])}">
   <div class="presse-accueil__tete">
-    {surtitre(t["nav"]["presse"], 6)}
+    {surtitre(t["nav"]["presse"], 5)}
     <blockquote class="citation-ft"><p data-mots>“{e(C.FT_CITATION)}”</p><footer>Rachel Spence, Financial Times, {"October" if not fr else "octobre"} 2017</footer></blockquote>
     {figure_photo(prof, "presse/ft-nyc-contrasts", "The Financial Times article with Lisa Cirenza's work" if not fr else "L'article du Financial Times avec l'œuvre de Lisa Cirenza", "", "fossile presse-accueil__ft", "(max-width: 800px) 70vw, 26vw")}
   </div>
@@ -1020,7 +1039,7 @@ def page_accueil(lang):
     {figure_photo(prof, "espace/table-vue-pistes", "A table by the window facing the ski slopes" if not fr else "Une table à la fenêtre, face aux pistes", "", "fossile espace-accueil__b", "(max-width: 800px) 50vw, 22vw")}
   </div>
   <div class="espace-accueil__texte">
-    {surtitre(u["espace"] + (" · gallery · tea room · studio" if not fr else " · galerie · salon de thé · atelier"), 7)}
+    {surtitre(u["espace"] + (" · gallery · tea room · studio" if not fr else " · galerie · salon de thé · atelier"), 6)}
     <h2 class="titre-section">{lettres("Espace Créa-Tea-Vité")}</h2>
     <p data-apparait>{e(C.ESPACE["intro"][lang])}</p>
     <p class="note" data-apparait>{e(C.ESPACE["ecran"][lang])}</p>
@@ -1031,14 +1050,13 @@ def page_accueil(lang):
 
 <section class="retraites-accueil" data-strate="{e(t["nav"]["retraites"])}">
   <div class="retraites-accueil__tete">
-    {surtitre(u["espace"] + " · " + t["nav"]["retraites"].lower() + " 2027", 8)}
+    {surtitre(u["espace"] + " · " + t["nav"]["retraites"].lower() + " 2027", 7)}
     <h2 class="titre-section">{lettres("Two retreats in 2027" if not fr else "Deux retraites en 2027")}</h2>
-    <p data-apparait>{e(R.LOGEMENT[lang])}</p>
   </div>
   <div class="retraites-cartes retraites-cartes--deux">
     {"".join(carte_retraite(lang, prof, RETRAITES[k], k, RETRAITES[k]["photo_carte"]) for k in RETRAITES_ORDRE)}
   </div>
-  <p class="retraites-accueil__prix" data-apparait>{e(R.REDUCTIONS[lang])} <a class="lien-fleche" href="{lien(lang, "conditions", prof)}">{e("Payment and cancellation" if not fr else "Paiement et annulation")} →</a></p>
+  <p class="retraites-accueil__prix" data-apparait><a class="lien-fleche" href="{lien(lang, "conditions", prof)}">{e("Payment and cancellation" if not fr else "Paiement et annulation")} →</a></p>
 </section>
 {lettre_info(lang, prof)}
 '''
@@ -1102,13 +1120,11 @@ def lettre_info(lang, prof):
     return f'''<section class="lettre" data-strate="{e("Newsletter" if lang == "en" else "Lettre d'information")}">
   <div class="lettre__contenu">
     <h2 class="titre-section">{lettres("Musings, Invites, and Updates" if lang == "en" else "Pensées, invitations et nouvelles")}</h2>
-    <p data-apparait>{e("New work, collectors' editions and retreats: be the first to know." if lang == "en" else "L'Espace, ses cours, ses événements et ses rendez-vous : soyez informé en premier.")}</p>
     <form class="lettre__form" data-lettre{attrs_wix("lettre")} novalidate>
       <label class="vh" for="lettre-email">Email</label>
       <input id="lettre-email" type="email" name="email" autocomplete="email" placeholder="{e("your@email.com" if lang == "en" else "votre@adresse.fr")}" required>
       <input type="hidden" name="liste" value="{"en-collectionneurs-retraites" if lang == "en" else "fr-espace"}">
       <button class="bouton aimant" type="submit"><span>{e("Subscribe" if lang == "en" else "S'inscrire")}</span></button>
-      <p class="lettre__liste">{e(C.LISTES_LETTRE[lang])}</p>
       <p class="lettre__merci" hidden tabindex="-1">{e("Thanks!" if lang == "en" else "Merci !")}</p>
       <p class="lettre__erreur" hidden role="alert">{e("Sorry, that didn't work. Please try again in a moment." if lang == "en" else "Désolé, l'inscription n'a pas abouti. Réessayez dans un instant.")}</p>
     </form>
@@ -1130,7 +1146,7 @@ def page_oeuvres(lang):
     lead = SERIES[LEAD]
     n_archive = sum(len(LISTES[x]) for x in ARCHIVE)
     corps = f'''
-{bandeau(lang, prof, None, n_oeuvres(len(LISTES[LEAD]), lang) + " · " + lead["titre"][lang], t["nav"]["oeuvres"], [C.SERIE_ACTUELLE["texte"][lang], C.SERIE_ACTUELLE["sujets"][lang]], f'<div class="bandeau__texture">{bouton_oeuvre(prof, "recente-04", lang, LEAD, "(max-width: 900px) 80vw, 40vw")}</div>', t["nav"]["oeuvres"], "bandeau--oeuvres")}
+{bandeau(lang, prof, None, n_oeuvres(len(LISTES[LEAD]), lang) + " · " + lead["titre"][lang], t["nav"]["oeuvres"], [C.SERIE_ACTUELLE["texte"][lang]], f'<div class="bandeau__texture">{bouton_oeuvre(prof, "recente-04", lang, LEAD, "(max-width: 900px) 80vw, 40vw")}</div>', t["nav"]["oeuvres"], "bandeau--oeuvres")}
 <section class="declaration declaration--oeuvres" data-strate="{e(t["nav"]["declaration"])}">
   <div class="declaration__tete">{surtitre("Artist statement" if not fr else "Déclaration d'artiste")}<blockquote class="declaration__citation"><p>{e(C.POSITION["citation"][lang])}</p></blockquote></div>
   <div class="declaration__texte"><p data-apparait>{e(C.DECLARATION[lang][0])}</p><p><a class="lien-fleche" href="{lien(lang, "artiste", prof, "#declaration")}">{e("Read the full statement" if not fr else "Lire toute la déclaration")} →</a></p></div>
@@ -1143,7 +1159,7 @@ def page_oeuvres(lang):
   {index_serie(LEAD)}
 </section>
 <section class="index-oeuvres index-oeuvres--archive" id="archive" tabindex="-1" data-strate="{e(t["nav"]["archive"])}">
-  <div class="index-oeuvres__tete">{surtitre(t["nav"]["archive"] + " · " + n_oeuvres(n_archive, lang), 2)}<h2 class="titre-section">{lettres(t["nav"]["archive"])}</h2><p data-apparait>{e(C.SERIE_ACTUELLE["archive"][lang])}</p></div>
+  <div class="index-oeuvres__tete">{surtitre(t["nav"]["archive"] + " · " + n_oeuvres(n_archive, lang), 2)}<h2 class="titre-section">{lettres(t["nav"]["archive"])}</h2></div>
   {"".join(index_serie(sid) for sid in ARCHIVE)}
 </section>'''
     ecrire(chemin, page(lang, "oeuvres", chemin, t["nav"]["oeuvres"], corps, href_autre(lang, "oeuvres", prof), {}, "page-oeuvres"))
@@ -1152,7 +1168,7 @@ def page_oeuvres(lang):
 def page_salle(lang, sid):
     t = C.T[lang]
     s = SERIES[sid]
-    chemin = f"{C.DOSSIER_SALLES[lang]}/{s['slug'][lang]}.html"
+    chemin = chemin_salle(lang, sid) + ".html"
     prof = prof_de(chemin)
     idx = ORDRE.index(sid)
     suivante = ORDRE[(idx + 1) % len(ORDRE)]
@@ -1178,7 +1194,7 @@ def page_salle(lang, sid):
         {f'<p class="salle__sous">{e(sous)}</p>' if sous else ""}
         <p class="salle__texte" data-apparait>{e(s["texte"][lang])}</p>
         <div class="salle__contextes">{contexte}</div>
-        <p class="salle__aide" aria-hidden="true">{"Keep scrolling: the room moves sideways" if lang == "en" else "Continuez à défiler : la salle glisse de côté"} <i></i></p>
+        <p class="salle__aide" aria-hidden="true"><i></i></p>
       </div>
       {"".join(items)}
       <div class="salle__sortie">
@@ -1203,9 +1219,9 @@ def page_artiste(lang):
     couches = []
     for i, b in enumerate(C.BIO_LONGUE):
         img = figure_photo(prof, b["photo"], L(lang, b.get("legende", "")), L(lang, b.get("legende", "")), "fossile carottage__img", "(max-width: 800px) 80vw, 30vw")
-        couches.append(f'''<li class="carottage__couche" style="--i:{i}" data-strate="{e(b["titre"][lang])}">
-  <div class="carottage__repere"><span class="carottage__n">{i + 1:02d}</span></div>
-  <div class="carottage__texte"><h3>{e(b["titre"][lang])}</h3><p data-apparait>{e(b["texte"][lang])}</p></div>
+        couches.append(f'''<li class="carottage__couche" style="--i:{i}">
+  <div class="carottage__repere" aria-hidden="true"></div>
+  <div class="carottage__texte"><p data-apparait>{e(b["texte"][lang])}</p></div>
   <div class="carottage__images">{img}</div>
 </li>''')
     em = OEUVRES["en-cours-3"]
@@ -1214,10 +1230,10 @@ def page_artiste(lang):
   <div class="bandeau__texte">
     {surtitre(P["titre"][lang])}
     <h1 class="bandeau__titre">{lettres("Lisa Cirenza")}</h1>
-    <div class="bandeau__intro" data-apparait><p>{e(P["ligne"][lang])}</p><p class="bandeau__matieres">{e(P["matieres"][lang])}</p></div>
+    <div class="bandeau__intro" data-apparait><p>{e(P["ligne"][lang])}</p></div>
     <p class="bandeau__liens" data-apparait><a href="#declaration">{e(t["nav"]["declaration"])}</a> · <a href="#bio">{e(t["nav"]["bio"])}</a> · <a href="{lien(lang, "parcours", prof)}">{e(t["nav"]["parcours"])}</a> · <a href="{lien(lang, "presse", prof)}">{e(t["nav"]["presse"])}</a></p>
   </div>
-  <figure class="bandeau__image bandeau__image--oeuvre" style="--ratio:{em["ratio"]}">{bouton_oeuvre(prof, "en-cours-3", lang, LEAD, "(max-width: 900px) 80vw, 36vw", "", "eager", True)}<figcaption class="cartel"><span class="cartel__titre">Emergence</span><span class="cartel__faits">{e(faits_courts(em, lang))}</span>{etat(em, lang)}</figcaption></figure>
+  <figure class="bandeau__image bandeau__image--oeuvre" style="--ratio:{em["ratio"]}">{bouton_oeuvre(prof, "en-cours-3", lang, LEAD, "(max-width: 900px) 80vw, 36vw", "", "eager", True)}<figcaption class="cartel"><span class="cartel__titre">Emergence</span><span class="cartel__faits">{e(dims_txt(em, lang))}</span>{etat(em, lang)}</figcaption></figure>
 </section>
 
 <section class="declaration" id="declaration" tabindex="-1" data-strate="{e(t["nav"]["declaration"])}">
@@ -1235,10 +1251,9 @@ def page_artiste(lang):
   <ol class="carottage__liste" data-carottage>{"".join(couches)}</ol>
 </section>
 
-<section class="matieres" data-strate="{e("Water, pigments, heat and wax" if not fr else "L'eau, les pigments, la chaleur et la cire")}">
+<section class="matieres" data-strate="{e("My materials" if not fr else "Mes matières")}">
   <div class="matieres__texte">
     {surtitre("My materials" if not fr else "Mes matières", 3)}
-    <h2 class="titre-section">{lettres(P["matieres"][lang].rstrip("."))}</h2>
     <p data-apparait>{e(C.MEMBRANE[lang])}</p>
     {videos_procede(lang)}
   </div>
@@ -1318,14 +1333,6 @@ def page_presse(lang):
     traduit = (lambda cle: "" if lang == "fr" else f'<p class="voix__trad" lang="en">{e(M[cle]["en"])}</p>')
     corps = f'''
 {bandeau(lang, prof, None, "Reviews, features, films" if lang == "en" else "Critiques, articles, films", t["nav"]["presse"], ["The Financial Times, the BBC and Maisons et Jardins; in 2026, a feature in Wax Fusion and a portrait in M2616."] if lang == "en" else ["Le Financial Times, la BBC et Maisons et Jardins ; en 2026, un dossier dans Wax Fusion et un portrait dans M2616."], figure_photo(prof, "presse/wax-fusion-fall-2026-article", "Opening page of Beyond the Surface by Lisa Cirenza in Wax Fusion, Fall 2026" if lang == "en" else "Première page de Beyond the Surface, de Lisa Cirenza, dans Wax Fusion, automne 2026", "Wax Fusion · " + ("Fall 2026, p. 18" if lang == "en" else "automne 2026, p. 18"), "fossile", "(max-width: 900px) 70vw, 32vw"), t["nav"]["presse"])}
-<section class="podcast" id="podcast" tabindex="-1" data-strate="Podcast">
-  <div class="podcast__texte">
-    {surtitre("Podcast · " + ("November 2026" if lang == "en" else "novembre 2026"))}
-    <h2 class="titre-section">{lettres("A new podcast interview" if lang == "en" else "Un nouvel entretien en podcast")}</h2>
-    <p data-apparait>{e(C.PRESSE[0]["texte"][lang])}</p>
-    <p class="podcast__lecteur"><span class="podcast__bouton" aria-hidden="true">▶</span><span>{e("The player will load here, on click only, once the link arrives (Spotify, Apple Podcasts or the show's own page)." if lang == "en" else "Le lecteur se chargera ici, au clic seulement, dès que le lien sera arrivé (Spotify, Apple Podcasts ou la page de l'émission).")}</span></p>
-  </div>
-</section>
 <section class="wax-fusion" id="wax-fusion" tabindex="-1" data-strate="Wax Fusion">
   <div class="wax-fusion__couv">{figure_photo(prof, "presse/wax-fusion-fall-2026-couverture", "Cover of Wax Fusion, Fall 2026, issue XIV" if lang == "en" else "Couverture de Wax Fusion, automne 2026, n° XIV", "", "fossile", "(max-width: 800px) 70vw, 28vw", ' data-incline')}</div>
   <div class="wax-fusion__texte">
@@ -1464,79 +1471,97 @@ def avec_carnet(corps, lang, prof, cle):
 
 # ================================================================ l'Espace
 def page_espace(lang):
+    """v9.0 · annexe D de la lettre de Lisa du 10 décembre : panorama au premier écran, logo sur une bande bleu profond,
+    horaires et adresse sur la page, titres écrits une seule fois et affichés en entier (pas d'effet lettre à lettre)."""
+    global LETTRES_ANIMEES
+    LETTRES_ANIMEES = False
+    try:
+        _page_espace(lang)
+    finally:
+        LETTRES_ANIMEES = True
+
+
+def _page_espace(lang):
     t = C.T[lang]
+    fr = lang == "fr"
     chemin = fichier(lang, "espace")
     prof = prof_de(chemin)
     offres = "".join(f'<li class="offre" data-incline>{figure_photo(prof, o["photo"], "", "", "fossile offre__img", "(max-width: 800px) 86vw, 28vw")}<h3>{e(o["titre"][lang])}</h3><p>{e(o["texte"][lang])}</p></li>' for o in C.ESPACE["offres"])
-    carte = ""
-    for g in C.CARTE:
-        lis = ""
-        for nom, prix, desc in g["items"]:
-            lis += f'<li><span class="boisson__nom">{e(L(lang, nom))}</span><span class="boisson__points" aria-hidden="true"></span><span class="boisson__prix">{e(prix if lang == "fr" else prix.replace(",", "."))} €</span>{f"<span class=boisson__desc>{e(L(lang, desc))}</span>" if desc else ""}</li>'
-        carte += f'<div class="carte-boissons__groupe"><h3>{e(g["titre"][lang])}</h3><ul>{lis}</ul></div>'
     ex = C.EXPO
     V = C.VIDEO_ESPACE
-    expo_finie = DT.date.fromisoformat(ex["fin"]) < AUJ
-    agenda = ""
-    for a in C.AGENDA:
-        etat_txt = ("Booking open" if lang == "en" else "Réservations ouvertes") if a["etat"] == "ouvert" else ("Ended" if lang == "en" else "Terminé")
-        date = f'<span class="agenda__date">{e(L(lang, a["date"]))}</span>' if a.get("date") else ""
-        agenda += f'<li class="agenda__item agenda__item--{a["etat"]}"><span class="agenda__groupe">{e(L(lang, a["groupe"]))}</span><strong>{e(a["titre"])}</strong>{date}<span>{e(L(lang, a["texte"]))}</span><span class="agenda__bas"><span class="etiquette{" etiquette--passe" if a["etat"] != "ouvert" else ""}">{e(etat_txt)}</span><span class="agenda__prix">{e(a["prix"])} €</span></span></li>'
+    adresse = quote(f'{C.COORD["espace"]}, {C.COORD["rue"]}, {C.COORD["ville"]}, France')
+    hor = "".join(f"<div><dt>{e(j)}</dt><dd>{e(h)}</dd></div>" for j, h in t["horaires_lignes"])
+    plan = ""
+    if PLAN_ESPACE:
+        plan = (f'<figure class="infos__plan"><a href="https://www.openstreetmap.org/?mlat={PLAN_ESPACE["lat"]}&amp;mlon={PLAN_ESPACE["lon"]}#map=17/{PLAN_ESPACE["lat"]}/{PLAN_ESPACE["lon"]}" target="_blank" rel="noopener">'
+                f'<img src="{asset(prof, "img/plan/espace-la-clusaz.webp")}" width="{PLAN_ESPACE["l"]}" height="{PLAN_ESPACE["h"]}" loading="lazy" decoding="async" '
+                f'alt="{e("Map of La Clusaz: Espace Créa-Tea-Vité, 27 Passage du Mont Blanc" if not fr else "Plan de La Clusaz : Espace Créa-Tea-Vité, 27 Passage du Mont Blanc")}"></a>'
+                f'<figcaption class="note">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></figcaption></figure>')
+    portes = [
+        ("salon_the", ""),
+        ("cosessions", ""),
+        ("cours_prives", C.COURS_PRIVES["pour"][lang]),
+        ("evenements", C.EVENEMENTS["titre"][lang]),
+        ("expositions", C.EXPO["titre"] + " · " + C.EXPO["dates"][lang]),
+        ("retraites", " · ".join(nom_retraite(RETRAITES[k], lang) for k in RETRAITES_ORDRE)),
+    ]
+    portes_html = "".join(f'<li><a href="{lien(lang, cle, prof)}"><strong>{e(t["nav"][cle])}</strong>{f"<span>{e(txt)}</span>" if txt else ""}</a></li>' for cle, txt in portes)
     corps = f'''
-<section class="bandeau bandeau--espace" data-strate="Espace Créa-Tea-Vité">
-  <div class="bandeau__texte">
+<section class="espace-tete" data-strate>
+  <div class="espace-tete__texte">
     {surtitre("27 Passage du Mont Blanc · La Clusaz")}
-    <h1 class="bandeau__titre">{lettres("Espace Créa-Tea-Vité")}</h1>
-    <div class="bandeau__intro" data-apparait><p>{e(C.ESPACE["intro"][lang])}</p><p class="note">{e(C.ESPACE["ecran"][lang])}</p></div>
-    <div class="vapeur-statut" data-apparait><span class="vapeur" aria-hidden="true"><i></i><i></i><i></i></span>{statut(lang, "statut--grand")}</div>
+    <h1 class="espace-tete__titre" data-strate-titre>Espace<br><span class="insecable">Créa-Tea-Vité</span></h1>
+    <div class="vapeur-statut"><span class="vapeur" aria-hidden="true"><i></i><i></i><i></i></span>{statut(lang, "statut--grand")}</div>
   </div>
-  <div class="bandeau__image"><span class="logo-espace">{f'<img src="{asset(prof, "img/logos/espace.webp")}" width="{C_LOGO[0]}" height="{C_LOGO[1]}" alt="Créa-Tea-Vité">'}</span></div>
+  <div class="panorama__collant espace-tete__panorama" tabindex="0" role="region" aria-label="{e("Panoramic view inside the Espace" if not fr else "Vue panoramique de l'Espace")}"><div class="panorama__piste">{img_photo(prof, "espace/panorama-interieur", "Panoramic view inside the Espace: gallery, tea room and studio" if not fr else "Vue panoramique de l'Espace : galerie, salon de thé et atelier", "(max-width: 900px) 220vw, 100vw", "", "eager")}</div></div>
 </section>
-<section class="panorama" data-panorama-pin data-strate="{e("Inside" if lang == "en" else "À l'intérieur")}">
-  <div class="panorama__collant" tabindex="0" role="region" aria-label="{e("Panoramic view inside the Espace" if lang == "en" else "Vue panoramique de l'Espace")}"><div class="panorama__piste">{img_photo(prof, "espace/panorama-interieur", "Panoramic view inside the Espace: gallery, tea room and studio" if lang == "en" else "Vue panoramique de l'Espace : galerie, salon de thé et atelier", "300vw")}</div></div>
+<section class="bande-logo">
+  <span class="logo-espace">{f'<img src="{asset(prof, "img/logos/espace.webp")}" width="{C_LOGO[0]}" height="{C_LOGO[1]}" loading="lazy" decoding="async" alt="Créa-Tea-Vité">'}</span>
+  <div class="bande-logo__texte"><p>{e(C.ESPACE["intro"][lang])}</p><p class="note">{e(C.ESPACE["ecran"][lang])}</p></div>
 </section>
-<section class="histoire-espace" data-strate="{e("From L'Ourson to Créa-Tea-Vité" if lang == "en" else "De L'Ourson à Créa-Tea-Vité")}">
+<section class="infos infos--espace" id="horaires" tabindex="-1" data-strate>
+  <div class="infos__texte">
+    <p class="surtitre"><span class="surtitre__n">01</span><span data-strate-titre>{e(t["horaires"])}</span></p>
+    <p class="infos__annonce" data-annonce hidden></p>
+    <dl class="horaires horaires--grand" data-horaires-liste>{hor}</dl>
+    <address>{e(C.COORD["espace"])}<br>{e(C.COORD["rue"])}, {e(C.COORD["ville"])}</address>
+    <p class="acces">{e("Map:" if not fr else "Plan :")} <a href="https://www.google.com/maps/search/?api=1&amp;query={adresse}" target="_blank" rel="noopener">Google Maps</a> · <a href="https://maps.apple.com/?q={adresse}" target="_blank" rel="noopener">Apple Plans</a> · <a href="https://www.openstreetmap.org/search?query={adresse}" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    <p>{bouton(t["nav"]["salon_the"], lien(lang, "salon_the", prof, "#carte"), "bouton bouton--ligne")}</p>
+  </div>
+  {plan}
+</section>
+<section class="histoire-espace histoire-espace--v9" data-strate>
   <div class="video" data-video="{V["id"]}" data-video-h="{V["h"]}" data-effet="video">
-    <button class="video__bouton" type="button" aria-label="{e(("Play the video: Tour of the Espace. " if lang == "en" else "Lire la vidéo : Visite de l'Espace. ") + V["legende"][lang])}">
+    <button class="video__bouton" type="button" aria-label="{e(("Tour of the Espace. Play the video. " if not fr else "Visite de l'Espace. Lire la vidéo. ") + V["legende"][lang])}">
       {img_photo(prof, V["image"], "", "(max-width: 900px) 92vw, 52vw", "video__affiche")}
       <span class="video__jouer" aria-hidden="true"><i></i></span>
-      <span class="video__duree">{e("Tour of the Espace" if lang == "en" else "Visite de l'Espace")}</span>
+      <span class="video__duree" data-strate-titre>{e("Tour of the Espace" if not fr else "Visite de l'Espace")}</span>
     </button>
     {consentement_video(lang, "vimeo")}
     <p class="video__legende">{e(V["legende"][lang])} <span class="note">Vimeo</span></p>
   </div>
   <div class="histoire-espace__texte">
-    {surtitre("From L'Ourson to Créa-Tea-Vité" if lang == "en" else "De L'Ourson à Créa-Tea-Vité", 1)}
-    <h2 class="titre-section">{lettres("A refuge, by design" if lang == "en" else "Un refuge, pensé comme une œuvre")}</h2>
-    <p data-apparait>{e(C.M2616["lourson"][lang])}</p>
-    <blockquote class="voix__c" data-apparait><p>{e(C.WAX_FUSION["espace"][lang])}</p><footer>— Lisa Cirenza, Wax Fusion, 2026</footer></blockquote>
-    <ul class="histoire-espace__details">
-      <li data-apparait><span class="histoire-espace__picto" aria-hidden="true">🔔</span>{e(C.M2616["cloche"][lang])}</li>
-      <li data-apparait><span class="histoire-espace__picto" aria-hidden="true">♪</span>{e(C.M2616["musique"][lang])}</li>
-      <li data-apparait><span class="histoire-espace__picto" aria-hidden="true">✶</span>{e(C.M2616["demonstrations"][lang])}</li>
-      <li data-apparait><span class="histoire-espace__picto" aria-hidden="true">⛷</span>{e(C.M2616["jeunes"][lang])}</li>
-    </ul>
-    <p class="note">{e("From the M2616 article (December 2026, forthcoming) and Wax Fusion (Fall 2026)." if lang == "en" else "D'après l'article de M2616 (décembre 2026, à paraître) et Wax Fusion (automne 2026).")}</p>
+    <blockquote class="voix__c"><p>{e(C.WAX_FUSION["espace"][lang])}</p><footer>— Lisa Cirenza, Wax Fusion, 2026</footer></blockquote>
   </div>
 </section>
-<section class="offres" data-strate="{e("The space" if lang == "en" else "Le lieu")}">
-  <div class="offres__tete">{surtitre("Create, connect, be inspired" if lang == "en" else "Créer, se rencontrer, s'inspirer", 2)}<h2 class="titre-section">{lettres(C.ESPACE["reve"][lang][0])}</h2><p data-apparait>{e(C.ESPACE["reve"][lang][1])}</p></div>
+<section class="offres" data-strate>
+  <div class="offres__tete"><p class="surtitre"><span class="surtitre__n">02</span><span data-strate-titre>{e("Create, connect, be inspired" if not fr else "Créer, se rencontrer, s'inspirer")}</span></p><h2 class="titre-section">{e(C.ESPACE["reve"][lang][0]).replace("Créa-Tea-Vité", '<span class="insecable">Créa-Tea-Vité</span>')}</h2><p>{e(C.ESPACE["reve"][lang][1])}</p></div>
   <ul class="offres__liste">{offres}</ul>
 </section>
-<section class="espace-portes" data-strate="{e("At the Espace" if lang == "en" else "À l'Espace")}">
-  {surtitre("At the Espace" if lang == "en" else "À l'Espace", 3)}
-  <ul class="espace-portes__liste">
-    <li><a href="{lien(lang, "salon_the", prof)}"><strong>{e(t["nav"]["salon_the"])}</strong><span>{e("Visit in person: the boutique, the tea menu, hours, map and parking." if lang == "en" else "Sur place : la boutique, la carte du salon de thé, les horaires, le plan et le stationnement.")}</span></a></li>
-    <li><a href="{lien(lang, "cosessions", prof)}"><strong>{e(t["nav"]["cosessions"])}</strong><span>{e("Work on your own creative projects with personalised guidance, €30." if lang == "en" else "Avancez sur vos projets créatifs avec un accompagnement personnalisé, 30 €.")}</span></a></li>
-    <li><a href="{lien(lang, "cours_prives", prof)}"><strong>{e(t["nav"]["cours_prives"])}</strong><span>{e(C.COURS_PRIVES["pour"][lang])}</span></a></li>
-    <li><a href="{lien(lang, "evenements", prof)}"><strong>{e(t["nav"]["evenements"])}</strong><span>{e(C.EVENEMENTS["titre"][lang])}</span></a></li>
-    <li><a href="{lien(lang, "expositions", prof)}"><strong>{e(t["nav"]["expositions"])}</strong><span>{e(C.EXPO["titre"] + " · " + C.EXPO["dates"][lang])}</span></a></li>
-    <li><a href="{lien(lang, "retraites", prof)}"><strong>{e(t["nav"]["retraites"])}</strong><span>{e(" · ".join(nom_retraite(RETRAITES[k], lang) for k in RETRAITES_ORDRE))}</span></a></li>
-  </ul>
+<section class="espace-portes" data-strate>
+  <p class="surtitre"><span class="surtitre__n">03</span><span data-strate-titre>{e("At the Espace" if not fr else "À l'Espace")}</span></p>
+  <ul class="espace-portes__liste">{portes_html}</ul>
 </section>
 {lettre_info(lang, prof)}'''
     corps = avec_carnet(corps, lang, prof, "espace")
+    # un titre déjà écrit dans sa section n'est pas répété dans data-strate : le script le lit dans la page
+    corps = re.sub(r' data-strate="([^"]+)"', lambda m: " data-strate" if f">{m.group(1)}<" in corps else m.group(0), corps)
     ecrire(chemin, page(lang, "espace", chemin, "Espace Créa-Tea-Vité", corps, href_autre(lang, "espace", prof), {"expoFin": ex["fin"]}, "page-espace"))
+
+
+# Plan de l'Espace : image fixe hébergée sur le site (aucune carte chargée chez un tiers). Présent seulement si l'image existe.
+_PLAN = SITE / "assets" / "img" / "plan" / "espace-la-clusaz.json"
+PLAN_ESPACE = json.loads(_PLAN.read_text(encoding="utf-8")) if _PLAN.exists() else None
 
 
 C_LOGO = MED["logos"]["espace"]
@@ -1691,8 +1716,8 @@ def page_studio(lang):
     {"".join(f'<p data-apparait>{e(x)}</p>' for x in intro[3:])}
   </div>
 </section>
-<section class="studio-chevalet" data-strate="{e("On my easel" if not fr else "Sur mon chevalet")}">
-  <div class="studio-chevalet__tete">{surtitre("On my easel" if not fr else "Sur mon chevalet", 1)}<p data-apparait>{e(C.SERIE_ACTUELLE["chevalet"][lang])}</p></div>
+<section class="studio-chevalet" data-strate="{e(C.SERIE_ACTUELLE["chevalet_titre"][lang])}">
+  <div class="studio-chevalet__tete">{surtitre(C.SERIE_ACTUELLE["chevalet_titre"][lang], 1)}<p data-apparait>{e(C.SERIE_ACTUELLE["chevalet"][lang])}</p></div>
   <div class="studio-chevalet__oeuvres">{chevalet}</div>
 </section>
 <section class="studio-recherche" data-strate="{e("Research and process" if not fr else "Recherches et procédé")}">
@@ -1843,8 +1868,7 @@ def grille_prix(lang, cle=None, prof=0):
     cles = (cle,) if cle else RETRAITES_ORDRE
     # v8 · liens d'inscription privés (demande de Lisa) : pas de bouton public « S'inscrire »
     inscr = "".join(bouton(("Discovery call · " if not fr else "Échange découverte · ") + nom_retraite(RETRAITES[k], lang), lien(lang, "contact", prof) + "?objet=retraite&amp;retraite=" + k, "bouton" if i == 0 else "bouton bouton--ligne") for i, k in enumerate(cles))
-    return (f'<div class="prix" id="prix" tabindex="-1"><p class="prix__fourchette">{e(R.LOGEMENT[lang])}</p>'
-            f'<p class="prix__reduc">{e(R.REDUCTIONS[lang])}</p><p class="prix__actions">{inscr}</p>'
+    return (f'<div class="prix" id="prix" tabindex="-1"><p class="prix__actions">{inscr}</p>'
             f'<p class="note"><a href="{lien(lang, "conditions", prof)}">{e("Payment schedule and cancellation policy" if not fr else "Échéancier de paiement et conditions d'annulation")}</a></p></div>')
 
 
@@ -1952,7 +1976,7 @@ def page_retraite(lang, cle):
     {surtitre(L(lang, r["dates"]) + " · " + L(lang, r["lieu"]))}
     <h1 class="bandeau__titre">{lettres(nom_retraite(r, lang))}</h1>
     <p class="bandeau__accroche" data-apparait>{e(L(lang, r["accroche"]))}</p>
-    <p class="bandeau__cycle" data-apparait>{e(L(lang, r["cycle"]))}</p>
+    {f'<p class="bandeau__cycle" data-apparait>{e(L(lang, r["cycle"]))}</p>' if L(lang, r["cycle"]) else ""}
     <div class="bandeau__compte" data-apparait>{compte(lang, r["debut"])}<a class="bouton aimant bouton--petit" href="{lien(lang, "contact", prof) + "?objet=retraite&amp;retraite=" + cle}"><span>{e("Schedule a discovery call" if not fr else "Réserver un échange découverte")}</span></a></div>
   </div>
   {image_bandeau}
@@ -1988,7 +2012,7 @@ def page_retraites(lang):
     chemin = fichier(lang, "retraites")
     prof = prof_de(chemin)
     corps = f'''
-{bandeau(lang, prof, None, "Espace Créa-Tea-Vité · La Clusaz · 2027", t["nav"]["retraites"], [R.LOGEMENT[lang]], figure_photo(prof, "retraites/groupe-painters-in-paradise", "Painting in Paradise participants in front of the mountains" if not fr else "Les participants de Painting in Paradise devant les montagnes", "Painters in Paradise, 2026", "fossile", "(max-width: 900px) 80vw, 36vw"), t["nav"]["retraites"])}
+{bandeau(lang, prof, None, "Espace Créa-Tea-Vité · La Clusaz · 2027", t["nav"]["retraites"], [], figure_photo(prof, "retraites/groupe-painters-in-paradise", "Painting in Paradise participants in front of the mountains" if not fr else "Les participants de Painting in Paradise devant les montagnes", "Painters in Paradise, 2026", "fossile", "(max-width: 900px) 80vw, 36vw"), t["nav"]["retraites"])}
 <section class="retraites-accueil retraites-accueil--page" data-strate="2027">
   <div class="retraites-cartes retraites-cartes--deux">
     {"".join(carte_retraite(lang, prof, RETRAITES[k], k, RETRAITES[k]["photo_carte"]) for k in RETRAITES_ORDRE)}
@@ -2057,6 +2081,17 @@ def produit_wix(lang, p, genre, prof=0, fiche=False):
     prix_h = f'<p class="produit__prix">{e(prix_aff)}</p>'
     achat = f'''{variantes}
     <button class="produit__ajouter" type="button" data-ajouter='{e(donnees)}'><span>{e("Add to basket" if not fr else "Ajouter au panier")}</span></button>'''
+    if not BOUTIQUE and not fiche:
+        sujet = quote(("Enquiry: " if not fr else "Demande : ") + p["nom"])
+        return f'''<li class="produit produit--{genre} produit--sans-boutique" data-genre="{genre}">
+  <div class="produit__visuel produit__visuel--wix">{img}</div>
+  <div class="produit__texte">
+    <p class="produit__serie">{e(serie)}</p>
+    <h3 class="produit__titre">{e(p["nom"])}</h3>
+    {detail}
+    <p class="produit__liens"><a class="lien-fleche" href="mailto:{C.COORD["courriel_demande"]}?subject={sujet}" data-demande>{e(C.T[lang]["demander"])} →</a></p>
+  </div>
+</li>'''
     if fiche:
         sujet = quote(("Enquiry: " if not fr else "Demande : ") + p["nom"])
         return f'''<article class="produit produit--{genre} produit--fiche" data-fiche-produit data-genre="{genre}" data-wix-id="{p["id"]}" data-slug="{p["slug"]}" data-source='{e(source)}' data-textes-boutique='{e(json.dumps(textes_boutique(lang, prof), ensure_ascii=False))}'>
@@ -2219,20 +2254,20 @@ def page_boutique(lang):
       {bouton_filtre("tout", "Everything" if not fr else "Tout", n_or + n_ti, True)}{bouton_filtre("original", "Originals" if not fr else "Originaux", n_or)}{bouton_filtre("tirage", "Prints" if not fr else "Tirages", n_ti)}
     </div>
   </div>
-  <ul class="produits" data-produits data-textes-boutique='{e(json.dumps(textes_direct, ensure_ascii=False))}'>{"".join(produit_wix(lang, x, "original", prof) for x in BW.ORIGINAUX)}{"".join(produit_wix(lang, x, "tirage", prof) for x in BW.TIRAGES)}</ul>
+  <ul class="produits"{f" data-produits data-textes-boutique='{e(json.dumps(textes_direct, ensure_ascii=False))}'" if BOUTIQUE else ""}>{"".join(produit_wix(lang, x, "original", prof) for x in BW.ORIGINAUX)}{"".join(produit_wix(lang, x, "tirage", prof) for x in BW.TIRAGES)}</ul>
 </section>
 
 <section class="comptoir comptoir--editions" id="editions" tabindex="-1" data-strate="{e(E["titre"][lang])}">
   <div class="comptoir__tete">
     {surtitre(t["univers"]["atelier_long"] + " · " + ("gifts" if not fr else "cadeaux"), 3)}
     <h2 class="titre-section">{lettres(E["titre"][lang])}</h2>
-    <div><p data-apparait>{e(E["texte"][lang])}</p><p class="note" data-apparait>{e(E["datation"][lang])}</p></div>
+    
   </div>
   <ul class="editions-accueil__series editions-boutique">{series_ed}</ul>
 </section>
 
-{section_livraison(lang, prof, 4)}'''
-    ecrire(chemin, page(lang, "boutique", chemin, t["nav"]["boutique"], corps, href_autre(lang, "boutique", prof), {"boutique": True}, "page-boutique"))
+{section_livraison(lang, prof, 4) if BOUTIQUE else ""}'''
+    ecrire(chemin, page(lang, "boutique", chemin, t["nav"]["boutique"], corps, href_autre(lang, "boutique", prof), {"boutique": BOUTIQUE}, "page-boutique"))
 
 
 def panier_html(lang, prof):
@@ -2401,66 +2436,6 @@ def donnees_js(lang):
             return x
         d = corriger(d)
     (SITE / "assets" / "js" / f"donnees-{lang}.js").write_text("window.LC_DONNEES=" + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
-
-
-
-# ================================================================ v5 · éditeur des horaires (outil de la maquette, hors menu)
-EDITEUR = {
-    "en": {"ferme": "Closed", "ouvert": "Open", "rdv": "By appointment", "de": "From", "a": "To", "de2": "2nd slot from", "a2": "To",
-           "exception": "Exception", "exemple": "Example", "du": "First day", "au": "Last day", "afficher": "Show the message from",
-           "genre": "On these days", "ferme_ex": "Closed", "special": "Special hours", "msg_en": "Message in English", "msg_fr": "Message in French",
-           "supprimer": "Remove", "visible": "shown {du} → {au}", "aucune": "No announcement today",
-           "etat_publie": "These are the published hours.", "etat_modifie": "Changes not yet previewed or published.",
-           "apercu_actif": "Preview active in this browser: open any page of the site to see it.", "stockage": "This browser blocks the preview (private browsing?)."},
-    "fr": {"ferme": "Fermé", "ouvert": "Ouvert", "rdv": "Sur rendez-vous", "de": "De", "a": "À", "de2": "2e plage de", "a2": "À",
-           "exception": "Exception", "exemple": "Exemple", "du": "Premier jour", "au": "Dernier jour", "afficher": "Afficher le message dès le",
-           "genre": "Ces jours-là", "ferme_ex": "Fermé", "special": "Horaires spéciaux", "msg_en": "Message en anglais", "msg_fr": "Message en français",
-           "supprimer": "Supprimer", "visible": "affiché du {du} au {au}", "aucune": "Aucune annonce aujourd'hui",
-           "etat_publie": "Ce sont les horaires publiés.", "etat_modifie": "Modifications pas encore prévisualisées ni publiées.",
-           "apercu_actif": "Aperçu actif dans ce navigateur : ouvrez n'importe quelle page du site pour le voir.", "stockage": "Ce navigateur bloque l'aperçu (navigation privée ?)."},
-}
-
-
-def page_horaires(lang):
-    fr = lang == "fr"
-    chemin = fichier(lang, "horaires")
-    prof = prof_de(chemin)
-    titre_p = "Opening hours" if not fr else "Horaires d'ouverture"
-    intro = (["Change the Espace's weekly hours, closures and announcements here, then preview them on the whole site before anything is published.",
-              "On the final site, these same fields live in the Wix dashboard, in two collections: Opening hours and Exceptions. You edit them from the Wix app on your phone, and the site updates by itself."]
-             if not fr else
-             ["Modifiez ici les horaires de la semaine, les fermetures et les annonces de l'Espace, puis voyez-les sur tout le site avant toute publication.",
-              "Sur le site final, ces mêmes champs sont dans le tableau de bord Wix, en deux collections : Horaires et Exceptions. Vous les modifiez depuis l'application Wix sur votre téléphone, et le site se met à jour tout seul."])
-    corps = f'''
-{bandeau(lang, prof, None, "Internal tool · for Lisa" if not fr else "Outil interne · pour Lisa", titre_p, intro, figure_photo(prof, "espace/enseigne-rue-village", "The Espace Créa-Tea-Vité sign in the village street" if not fr else "L'enseigne de l'Espace Créa-Tea-Vité dans la rue du village", "", "fossile", "(max-width: 900px) 80vw, 30vw"), titre_p, "bandeau--horaires")}
-<section class="editeur" data-editeur-horaires data-strate="{e("Editor" if not fr else "Éditeur")}">
-  <div class="editeur__colonne">
-    {surtitre("Every week" if not fr else "Chaque semaine", 1)}
-    <div class="editeur__semaine" data-editeur-semaine></div>
-    {surtitre("Closures, special hours and announcements" if not fr else "Fermetures, horaires spéciaux et annonces", 2)}
-    <p class="note">{e("An exception replaces the usual hours between two dates. Its message appears in the bar at the top of every page, from the chosen date (ten days before by default) until the last day." if not fr else "Une exception remplace les horaires habituels entre deux dates. Son message s'affiche dans la barre en haut de toutes les pages, dès la date choisie (dix jours avant par défaut) et jusqu'au dernier jour.")}</p>
-    <div class="editeur__exceptions" data-editeur-exceptions></div>
-    <p><button class="bouton bouton--ligne" type="button" data-editeur-ajouter><span>{e("+ Add an exception" if not fr else "+ Ajouter une exception")}</span></button></p>
-  </div>
-  <aside class="editeur__apercu" aria-label="{e("Preview" if not fr else "Aperçu")}">
-    <p class="surtitre"><span>{e("What visitors see" if not fr else "Ce que voient les visiteurs")}</span></p>
-    <dl class="horaires horaires--grand" data-editeur-liste></dl>
-    <p class="statut statut--grand"><span class="statut__point" aria-hidden="true"></span><span class="statut__texte" data-editeur-statut></span></p>
-    <p class="editeur__annonce"><span>{e("Top bar today" if not fr else "Barre du haut aujourd'hui")}</span> <strong data-editeur-annonce></strong></p>
-    <p class="editeur__sous">{e("Coming up" if not fr else "À venir")}</p>
-    <ul class="editeur__prochaines" data-editeur-prochaines></ul>
-    <p class="editeur__etat" data-editeur-etat role="status"></p>
-    <div class="editeur__boutons">
-      <button class="bouton" type="button" data-editeur-apercu><span>{e("Preview on the site" if not fr else "Voir sur le site")}</span></button>
-      <button class="bouton bouton--ligne" type="button" data-editeur-arreter><span>{e("Back to the published hours" if not fr else "Revenir aux horaires publiés")}</span></button>
-      <button class="bouton bouton--ligne" type="button" data-editeur-telecharger><span>{e("Download the file" if not fr else "Télécharger le fichier")}</span></button>
-    </div>
-    <p class="note">{e("For P'tit Kiwi: the downloaded file replaces assets/data/horaires.json, and the site reads it at every visit (no rebuild needed)." if not fr else "Pour P'tit Kiwi : le fichier téléchargé remplace assets/data/horaires.json, que le site relit à chaque visite (sans régénération).")}</p>
-  </aside>
-  <noscript><p class="note">{e("The editor needs JavaScript." if not fr else "L'éditeur a besoin de JavaScript.")}</p></noscript>
-</section>'''
-    ecrire(chemin, page(lang, "horaires", chemin, titre_p, corps, href_autre(lang, "horaires", prof), {"editeur": EDITEUR[lang]}, "page-horaires"))
-
 
 
 
@@ -2717,20 +2692,78 @@ def page_inscription(lang, cle):
 
 
 # ---------------------------------------------------------------- recherche sur tout le site (index généré, sans service externe)
+class _TexteDePage(HTMLParser):
+    """Texte visible du contenu principal d'une page générée : ni scripts, ni dessins, ni listes déroulantes,
+    ni éléments masqués, ni le bloc de la lettre d'information (le même sur toutes les pages)."""
+    SANS = {"script", "style", "svg", "select", "datalist", "template", "noscript", "button"}
+    VIDES = {"br", "img", "input", "hr", "meta", "link", "source", "wbr", "area", "col", "embed", "track"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.dans = False
+        self.saut = 0
+        self.morceaux = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "main":
+            self.dans = True
+            return
+        if self.dans and tag == "br" and not self.saut:
+            self.morceaux.append(" ")
+        if not self.dans or tag in self.VIDES:
+            return
+        if self.saut:
+            self.saut += 1
+        elif (tag in self.SANS or "hidden" in a or a.get("aria-hidden") == "true"
+              or {"vh", "surtitre__n"} & set((a.get("class") or "").split()) or (tag == "section" and "lettre" in (a.get("class") or "").split())):
+            self.saut = 1
+        elif tag in ("p", "li", "h1", "h2", "h3", "h4", "dt", "dd", "div", "section", "blockquote", "figcaption", "tr", "address", "summary") or (a.get("class") or "").startswith("boisson__"):
+            self.morceaux.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag == "main":
+            self.dans = False
+        elif self.dans and self.saut and tag not in self.VIDES:
+            self.saut -= 1
+
+    def handle_data(self, data):
+        if self.dans and not self.saut:
+            self.morceaux.append(data)
+
+
+def texte_de_page(chemin_fichier):
+    """Tout le texte d'une page déjà générée, sur une ligne (v9.0 · recherche plein texte)."""
+    p = SITE / chemin_fichier
+    if not p.exists():
+        return ""
+    lecteur = _TexteDePage()
+    lecteur.feed(p.read_text(encoding="utf-8"))
+    return unicodedata.normalize("NFC", re.sub(r"\s+", " ", "".join(lecteur.morceaux)).strip())
+
+
+# Mots qui placent une page en tête des résultats (demande de Lisa : « retreat » et « retraite » donnent d'abord les deux stages)
+MOTS_CLES_RECHERCHE = {"pip": "retreat retreats retraite retraites stage stages", "encaustics": "retreat retreats retraite retraites stage stages"}
+
+
 def index_recherche(lang, prof=0):
     t = C.T[lang]
     items = []
     for cle in C.PAGES:
-        if cle in ("horaires", "recherche", "accueil") or cle.startswith("inscription_"):
+        if cle == "recherche" or cle.startswith("inscription_"):
             continue
         seo = SEO.PAGES.get(cle) or {}
-        nom = t["nav"].get(cle) or cle
+        nom = t["nav"].get(cle) or TITRES_LEGAUX.get(cle, {}).get(lang) or cle
         if cle in RETRAITES:
             nom = nom_retraite(RETRAITES[cle], lang)
         desc = (seo.get("description") or {}).get(lang) if seo.get("description") else ""
-        items.append({"t": nom, "d": desc or "", "u": lien(lang, cle, prof), "g": "page"})
+        it = {"t": nom, "d": desc or "", "u": lien(lang, cle, prof), "g": "page", "x": texte_de_page(fichier(lang, cle))}
+        if cle in MOTS_CLES_RECHERCHE:
+            it["k"] = MOTS_CLES_RECHERCHE[cle]
+        items.append(it)
     for sid in ORDRE:
-        items.append({"t": SERIES[sid]["titre"][lang], "d": SERIES[sid]["texte"][lang][:160], "u": lien_salle(lang, sid, prof), "g": "serie"})
+        items.append({"t": SERIES[sid]["titre"][lang], "d": SERIES[sid]["texte"][lang][:160], "u": lien_salle(lang, sid, prof), "g": "serie",
+                      "x": texte_de_page(chemin_salle(lang, sid) + ".html")})
         for oid in LISTES[sid]:
             o = OEUVRES[oid]
             if o["titre"]:
@@ -2739,7 +2772,9 @@ def index_recherche(lang, prof=0):
         items.append({"t": x["titre"], "d": x["media"] + " · " + (L(lang, x["date"]) or ""), "u": lien(lang, "presse", prof), "g": "presse"})
     # v8.4 · œuvres de la boutique : leur page dédiée
     for slug_, (p_, genre_) in PRODUITS_PAR_SLUG.items():
-        items.append({"t": p_["nom"], "d": textes_boutique(lang, prof)[genre_] + " · " + t["nav"]["boutique"], "u": lien_produit(lang, slug_, prof), "g": "oeuvre"})
+        # sans boutique (étape 1), l'œuvre renvoie à la page « Commissions and Available Works »
+        items.append({"t": p_["nom"], "d": textes_boutique(lang, prof)[genre_] + " · " + t["nav"]["boutique"],
+                      "u": lien_produit(lang, slug_, prof) if BOUTIQUE else lien(lang, "boutique", prof, "#atelier"), "g": "oeuvre"})
     return items
 
 
@@ -2837,15 +2872,14 @@ def page_recherche(lang):
     fr = lang == "fr"
     chemin = fichier(lang, "recherche")
     prof = prof_de(chemin)
-    (SITE / "assets" / "data" / f"recherche-{lang}.json").write_text(json.dumps(index_recherche(lang, prof), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # v9.0 · le mot « Search » n'est écrit qu'une fois, dans le titre : le champ et le bouton (une loupe) portent son nom
     corps = f'''
-<section class="recherche" data-strate="{e(t["nav"]["recherche"])}">
+<section class="recherche">
   {surtitre("Works, pages, press" if not fr else "Œuvres, pages, presse")}
-  <h1 class="bandeau__titre">{lettres(t["nav"]["recherche"])}</h1>
-  <form class="recherche__form" role="search" data-recherche action="">
-    <label class="vh" for="q">{e(t["nav"]["recherche"])}</label>
-    <input id="q" name="q" type="search" autocomplete="off" placeholder="{e("A work, a series, a retreat…" if not fr else "Une œuvre, une série, une retraite…")}">
-    <button class="bouton" type="submit"><span>{e(t["nav"]["recherche"])}</span></button>
+  <h1 class="bandeau__titre" id="recherche-titre">{e(t["nav"]["recherche"])}</h1>
+  <form class="recherche__form" role="search" data-recherche action="" aria-labelledby="recherche-titre">
+    <input id="q" name="q" type="search" autocomplete="off" aria-labelledby="recherche-titre" placeholder="{e("A work, a series, a retreat…" if not fr else "Une œuvre, une série, une retraite…")}">
+    <button class="bouton recherche__bouton" type="submit" aria-labelledby="recherche-titre"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   </form>
   <p class="recherche__etat" role="status" aria-live="polite"></p>
   <ol class="recherche__resultats" data-recherche-resultats></ol>
@@ -2861,7 +2895,8 @@ def pages_publiques():
     cles = [k for k in C.PAGES if k not in NOINDEX_TOUJOURS]
     out = [(k, None) for k in cles]
     out += [("salle", sid) for sid in ORDRE]
-    out += [("produit", slug_) for slug_ in PRODUITS_PAR_SLUG]  # v8.4 · pages produit
+    if BOUTIQUE:
+        out += [("produit", slug_) for slug_ in PRODUITS_PAR_SLUG]  # v8.4 · pages produit
     return out
 
 
@@ -2941,25 +2976,39 @@ def redirections():
     def dest(lg, cible):
         return lien_salle(lg, cible[1], 0) if isinstance(cible, tuple) else lien(lg, cible, 0)
     r = []
+    vus = set()
+
+    def regle(source, destination):
+        # v9.0 · toutes les redirections sont permanentes, en 301 (lettre de Lisa du 10 décembre, R1 à R4)
+        if source != destination and source not in vus:
+            vus.add(source)
+            r.append({"source": source, "destination": destination, "statusCode": 301})
+    # adresses de la maquette jusqu'à la v8.9 (et leur forme en « .html ») vers les adresses de Lisa
+    for table, lg in ((SEO.MAQUETTE_V8, "en"), (SEO.MAQUETTE_V8_FR, "fr")):
+        for ancien, cible in table.items():
+            regle(ancien + ".html", dest(lg, cible))
+            regle(ancien, dest(lg, cible))
     for ancien, cible in SEO.ANCIENNES_MAQUETTE.items():
-        r.append({"source": ancien, "destination": dest("en", cible), "permanent": LANCEMENT})
+        regle(ancien, dest("en", cible))
     for ancien, cible in SEO.ANCIENNES_MAQUETTE_FR.items():
-        r.append({"source": ancien, "destination": dest("fr", cible), "permanent": LANCEMENT})
+        regle(ancien, dest("fr", cible))
     exacts = [(a, c) for a, c in SEO.ANCIEN_SITE.items() if a not in SEO.MOTIFS]
     motifs = [(a, SEO.ANCIEN_SITE[a]) for a in SEO.MOTIFS]
     def anciennes(paires):
         for ancien, cible in paires:
             for lg, pre in (("en", ""), ("fr", "/fr")):
-                d = dest(lg, cible)
-                if pre + ancien != d:  # ex. /press existe déjà sous le même nom
-                    r.append({"source": pre + ancien, "destination": d, "permanent": LANCEMENT})
+                regle(pre + ancien, dest(lg, cible))  # une adresse gardée telle quelle (ex. /press) n'a pas de règle
     anciennes(exacts)
     # v8.4 · pages produit de l'ancien site (/product-page/<slug>, mêmes slugs dans Wix Stores) vers leur nouvelle page ;
     # les autres produits suivent le motif général, vers la boutique
     for slug_ in PRODUITS_PAR_SLUG:
         for lg, pre in (("en", ""), ("fr", "/fr")):
-            r.append({"source": f"{pre}/product-page/{slug_}", "destination": lien_produit(lg, slug_, 0), "permanent": LANCEMENT})
+            if BOUTIQUE:  # sans boutique, le motif général suffit : vers la page des œuvres disponibles (R4)
+                regle(f"{pre}/product-page/{slug_}", lien_produit(lg, slug_, 0))
     anciennes(motifs)
+    # R3 · anciens articles de blog : /blog/… vers /post/… (une règle de groupe par langue)
+    for pre in ("", "/fr"):
+        regle(f"{pre}/blog/:chemin*", f"{pre}/post/:chemin*")
     return r
 
 # ================================================================ tout
@@ -2977,13 +3026,19 @@ for lang in LANGS:
     page_retraite(lang, "pip")
     page_retraite(lang, "encaustics")
     page_boutique(lang)
-    for _slug in PRODUITS_PAR_SLUG:
-        page_produit(lang, _slug)
-    page_produit(lang)
+    if BOUTIQUE:
+        for _slug in PRODUITS_PAR_SLUG:
+            page_produit(lang, _slug)
+        page_produit(lang)
+    else:  # étape 1 : les pages produit d'une génération précédente sont retirées
+        for _f in sorted((SITE / C.PAGES["boutique"][lang]).glob("*.html")) + [SITE / (PRODUIT_LIBRE[lang] + ".html")]:
+            if _f.exists():
+                _f.unlink()
+        if (SITE / C.PAGES["boutique"][lang]).is_dir() and not any((SITE / C.PAGES["boutique"][lang]).iterdir()):
+            (SITE / C.PAGES["boutique"][lang]).rmdir()
     page_cours_prives(lang)
     page_studio(lang)
     page_contact(lang)
-    page_horaires(lang)
     page_salon_the(lang)
     page_cosessions(lang)
     page_expositions(lang)
@@ -2995,14 +3050,27 @@ for lang in LANGS:
     page_retractation(lang)
     donnees_js(lang)
 page_404()
+for lang in ("en", "fr"):
+    (SITE / "assets" / "data" / f"recherche-{lang}.json").write_text(
+        json.dumps(index_recherche(lang, prof_de(fichier(lang, "recherche"))), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 # Maquette : pas d'indexation (le site actuel garde son référencement), en-têtes de sécurité de base,
 # aucune règle Cache-Control (Vercel revérifie chaque fichier), jamais X-Frame-Options (affichage dans Wix).
 # Lancement (--lancement) : plus de X-Robots-Tag, redirections permanentes (301 ou 308 selon l'hébergeur).
 REDIRECTIONS = redirections()
 EN_TETES = ([] if LANCEMENT else [("X-Robots-Tag", "noindex, nofollow")]) + [("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "strict-origin-when-cross-origin")]
+# v9.0 · adresses sans « .html » écrites une à une (lettre de Lisa du 10 décembre, R1) : avec « cleanUrls », Vercel renvoie
+# « /bio.html » vers « /bio » en 308 ; Lisa demande une 301. Chaque page a donc sa règle : « /bio.html » → « /bio » en 301,
+# et « /bio » affiche le fichier bio.html. Les règles des anciennes adresses passent d'abord.
+_PAGES = sorted(c for c in ECRITES if c.endswith(".html") and c != "404.html")
+_SOURCES = {r_["source"] for r_ in REDIRECTIONS}
+def _propre(c):
+    c = c[:-5]
+    return "/" + ("" if c == "index" else c[:-6] if c.endswith("/index") else c)
+REDIRECTIONS_HTML = [{"source": "/" + c, "destination": _propre(c), "statusCode": 301} for c in _PAGES if "/" + c not in _SOURCES]
 (SITE / "vercel.json").write_text(json.dumps({
-    "cleanUrls": True, "trailingSlash": False,
-    "redirects": REDIRECTIONS,
+    "cleanUrls": False, "trailingSlash": False,
+    "redirects": REDIRECTIONS + REDIRECTIONS_HTML,
+    "rewrites": [{"source": _propre(c), "destination": "/" + c} for c in _PAGES if not (c == "index.html" or c.endswith("/index.html"))],
     "headers": [{"source": "/(.*)", "headers": [{"key": k, "value": v} for k, v in EN_TETES]}],
 }, indent=2) + "\n")
 if LANCEMENT:
@@ -3010,17 +3078,26 @@ if LANCEMENT:
     # Motifs Vercel « /a/:nom* » → « /a/* » ; l'ordre est gardé : précises d'abord, motifs ensuite.
     def _motif(src):
         return re.sub(r":[a-z_]+\*", "*", src)
-    assert not any(":" in r_["destination"] for r_ in REDIRECTIONS), "destination avec paramètre : à convertir pour _redirects"
-    (SITE / "_redirects").write_text("".join(f'{_motif(r_["source"])} {r_["destination"]} 301\n' for r_ in REDIRECTIONS), encoding="utf-8")
+    def _suite(dst):
+        return re.sub(r":[a-z_]+\*", ":splat", dst)
+    assert not any(":" in _suite(r_["destination"]).replace(":splat", "") for r_ in REDIRECTIONS), "destination avec paramètre : à convertir pour _redirects"
+    (SITE / "_redirects").write_text("".join(f'{_motif(r_["source"])} {_suite(r_["destination"])} 301\n' for r_ in REDIRECTIONS), encoding="utf-8")
     (SITE / "_headers").write_text("/*\n" + "".join(f"  {k}: {v}\n" for k, v in EN_TETES), encoding="utf-8")
-(SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /manage/\nDisallow: /fr/gestion/\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+(SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 ecrire_plan_du_site()
 ecrire_llms()
 print("pages générées, liens :", MODE, "· œuvres :", len(OEUVRES))
+# pages d'une génération précédente (adresse changée ou page retirée) : à supprimer à la main, jamais gardées par mégarde
+_restes = sorted(str(f.relative_to(SITE)) for f in SITE.rglob("*.html")
+                 if not {"outils", "connecteurs", "node_modules", ".git", "assets"} & set(f.relative_to(SITE).parts) and str(f.relative_to(SITE)) not in ECRITES)
+if _restes:
+    print("ATTENTION · pages qui ne sont plus générées, encore sur le disque :", ", ".join(_restes))
 if LANCEMENT:
     print("LANCEMENT ·", SITE_URL, "· indexation ouverte ·", len(REDIRECTIONS), "redirections permanentes")
     print("À régler avant de pointer le domaine :")
-    for _p in ("paiement : le panier est encore un essai (« Commande test ») ; brancher le paiement Wix du site de Lisa",
+    for _p in ("boutique : fermée pour l'étape 1 (contenu.py, BOUTIQUE_EN_LIGNE = False ; « --boutique oui » pour la copie d'entraînement). À l'étape 2, le panier est encore un essai (« Commande test ») ; brancher le paiement Wix du site de Lisa",
+               "horaires : créer les collections Wix « Horaires » et « Exceptions » dans le site de Lisa (mêmes champs que sur le site de test), puis lancer outils/horaires_wix.py",
+               "blog : les adresses /post/… et /feed restent libres pour le blog ; la règle /blog/… → /post/… est déjà en place",
                "Wix : outils/wix_headless.py et outils/boutique_wix.py pointent sur le site de test (formulaires, boutique) ; mettre ceux du site de Lisa",
                "blog : les boutons « Read the story » (contenu.py, HISTOIRES) visent des articles de l'ancien site ; les afficher sur le nouveau site ou retirer les liens",
                "hébergeur : vérifier une dizaine d'anciennes adresses (redirections) et l'en-tête de sécurité une fois le site déposé"):

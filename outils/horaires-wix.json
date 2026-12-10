@@ -1,0 +1,43 @@
+{
+  "_info": "Copie des collections Wix « Horaires » et « Exceptions », écrite par outils/horaires_wix.py. Ne pas modifier à la main : les horaires se changent dans le tableau de bord Wix.",
+  "fuseau": "Europe/Paris",
+  "maj": "2026-12-10",
+  "horaires": [
+    {
+      "jour": 1,
+      "ouvert": false
+    },
+    {
+      "jour": 2,
+      "ouvert": false
+    },
+    {
+      "jour": 3,
+      "ouvert": false
+    },
+    {
+      "jour": 4,
+      "ouvert": true,
+      "debut": "14:30",
+      "fin": "18:30"
+    },
+    {
+      "jour": 5,
+      "ouvert": true,
+      "debut": "14:30",
+      "fin": "18:30"
+    },
+    {
+      "jour": 6,
+      "ouvert": true,
+      "debut": "14:30",
+      "fin": "18:30"
+    },
+    {
+      "jour": 0,
+      "ouvert": false,
+      "surRendezVous": true
+    }
+  ],
+  "exceptions": []
+}

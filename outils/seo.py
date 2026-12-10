@@ -117,9 +117,6 @@ PAGES = {
                   "fr": "Contacter Lisa Cirenza et l'Espace Créa-Tea-Vité, La Clusaz"},
         "description": {"en": "Ask about a work, a retreat, a private course or an event: write to Lisa Cirenza or visit Espace Créa-Tea-Vité, 27 Passage du Mont Blanc, La Clusaz.",
                         "fr": "Une œuvre, une retraite, un cours privé ou un événement : écrivez à Lisa Cirenza ou passez à l'Espace Créa-Tea-Vité, 27 Passage du Mont Blanc, à La Clusaz."}},
-    "horaires": {
-        "titre": {"en": "Opening hours editor (internal tool)", "fr": "Éditeur des horaires (outil interne)"},
-        "description": {"en": "Internal tool to edit the opening hours of Espace Créa-Tea-Vité.", "fr": "Outil interne pour modifier les horaires de l'Espace Créa-Tea-Vité."}},
 }
 
 SUFFIXE_SALLE = {"en": "Works · Lisa Cirenza", "fr": "Œuvres · Lisa Cirenza"}
@@ -131,21 +128,21 @@ SUFFIXE_RETRAITE = {"en": "Painting retreat in La Clusaz", "fr": "Retraite de pe
 # Le français de Wix vit sous /fr/ avec les mêmes chemins : la même table sert avec le préfixe /fr.
 ANCIEN_SITE = {
     # artiste
-    "/bio": "artiste", "/cvhighlights": "parcours", "/about-9": "parcours", "/press": "presse", "/ft-article": "presse",
-    "/artworks": "oeuvres", "/original-works": "oeuvres", "/commissions": ("salle", "commissions"), "/salon": "studio",
-    "/shop-1": "boutique", "/product-page/:slug*": "boutique", "/art-collection-and-care": "studio", "/art-tech": "studio",
-    "/feed": "studio", "/feed/:path*": "studio", "/single-post/:path*": "studio",
+    "/bio": "artiste", "/cvhighlights": "parcours", "/about-9": "parcours", "/press": "presse",
+    "/artworks": "oeuvres", "/original-works": "boutique", "/commissions": ("salle", "commissions"),
+    "/shop-1": "boutique", "/product-page/:slug*": "boutique",
+    # v9.0 · /feed et /post/… restent libres pour le blog (liste de Lisa, sections 1 et 4) : plus de renvoi vers Studio notes
     # Espace
-    "/espace-crea-tea-vite": "espace", "/salon-de-crea-tea-vite": "salon_the", "/espace-crea-tea-vite/wineandart": "evenements",
-    "/privateclasses": "cours_prives", "/privatecourses": "cours_prives", "/single-project": "cours_prives",
+    "/espace-crea-tea-vite": "espace", "/salon-de-crea-tea-vite": "espace", "/espace-crea-tea-vite/wineandart": "evenements",
+    "/privateclasses": "cours_prives", "/privatecourses": "cours_prives",
     "/privatehire": "evenements", "/service-page/co-creating-sessions": "cosessions", "/booking-calendar/co-creating-sessions": "cosessions",
-    "/book-online": "cosessions", "/pricing-plans/plans-pricing": "cosessions", "/thebasicscourse": "cosessions",
-    "/sansfrontiere": "cosessions", "/creativitesansfrontieres": "cosessions", "/boundlesscreativity": "cosessions",
-    "/service-page/:slug*": "cosessions",
+    "/pricing-plans/plans-pricing": "cosessions", "/thebasicscourse": "cosessions",
+    "/sansfrontiere": "cosessions", "/boundlesscreativity": "cosessions",
+    # v9.0 · section 5 de la liste de Lisa (à supprimer) : plus de règle pour /creativitesansfrontieres ni de règle de groupe /service-page/…
     "/service-page/wine-tasting-art": "evenements", "/service-page/regardscuban": "expositions", "/cubasoir%C3%A9e": "expositions",
     "/service-page/randonnez-observez-peignez": "cours_prives",
     "/exhibitions": "expositions", "/about-3": "expositions", "/connect": "contact",
-    "/inquiry-services-page": "contact", "/payment-request-page": "contact",
+    "/payment-request-page": "contact",
     # retraites
     "/june2027retreat": "pip", "/service-page/juneregistration2027": "pip", "/service-page/painting-in-paradise-2027-june": "pip",
     "/event-details/painting-in-paradise-2027-june": "pip", "/event-details/painting-in-paradise-2027-june-2027-06-21-15-00": "pip",
@@ -156,10 +153,34 @@ ANCIEN_SITE = {
     "/residencysupplies": "retraites", "/service-page/molten-may-invitational-residency-2027": "retraites",
     "/service-page/registration-2026": "retraites", "/service-page/registration-closed-for-2025": "retraites",
     # pages techniques et anciennes pages sans équivalent
-    "/website-terms-and-privacy-policy": "conditions_site", "/general-4": "accueil", "/archived-pages": "accueil", "/ubu": "accueil",
+    "/website-terms-and-privacy-policy": "conditions_site", "/archived-pages": "accueil", "/ubu": "accueil",
+    # v9.0 · section 3 de la liste de Lisa : les 13 redirections à garder (6 existaient déjà ci-dessus)
+    "/copy-of-reg-sept-27": "inscription_pip", "/sept2027alpineadventures": "encaustics", "/service-page/autumn-alpine-pause": "encaustics",
+    "/about-2": "espace", "/about-4": "evenements", "/home": "accueil", "/www.cirenza.com/pressnews": "presse",
 }
+# Les 13 redirections de la section 3 de la liste de Lisa (23 novembre 2026), pour le tableau des adresses
+# v9.0 · lettre de Lisa du 10 décembre, R6 : les 8 pages « sans équivalent » de sa liste (section 2) n'ont AUCUNE règle,
+# elle envoie sa décision : /book-online, /salon, /art-tech, /ft-article, /art-collection-and-care, /general-4,
+# /inquiry-services-page, /single-project.
+ORPHELINES = ("/book-online", "/salon", "/art-tech", "/ft-article", "/art-collection-and-care", "/general-4",
+              "/inquiry-services-page", "/single-project")
+SECTION_3 = ("/copy-of-website-terms-and-privacy-policy", "/copy-of-reg-sept-27", "/sept2027waxretreat", "/sept2027alpineadventures",
+             "/service-page/painting-in-paradise-2027-june", "/service-page/autumn-alpine-pause", "/about-2", "/salon-de-crea-tea-vite",
+             "/about-3", "/about-4", "/about-9", "/home", "/www.cirenza.com/pressnews")
 # Ordre : les adresses précises d'abord, puis les motifs (Vercel applique la première règle qui correspond)
-MOTIFS = ("/product-page/:slug*", "/feed/:path*", "/single-post/:path*", "/service-page/:slug*")
+MOTIFS = ("/product-page/:slug*",)
+# v9.0 · adresses de la maquette jusqu'à la v8.9, remplacées par celles du site actuel de Lisa (R1)
+MAQUETTE_V8 = {
+    "/works": "oeuvres", "/artist": "artiste", "/cv": "parcours", "/available-works": "boutique", "/works/commissions": ("salle", "commissions"),
+    "/espace": "espace", "/bespoke-courses": "cours_prives", "/gather": "evenements", "/exhibitions-events": "expositions", "/contact": "contact",
+    "/retreats/painting-in-paradise": "pip", "/retreats/alpine-creative-pause": "encaustics", "/terms-of-use": "conditions_site",
+}
+MAQUETTE_V8_FR = {
+    "/fr/oeuvres": "oeuvres", "/fr/artiste": "artiste", "/fr/parcours": "parcours", "/fr/presse": "presse", "/fr/oeuvres-disponibles": "boutique",
+    "/fr/oeuvres/commandes": ("salle", "commissions"), "/fr/espace": "espace", "/fr/cours-sur-mesure": "cours_prives",
+    "/fr/se-reunir-a-l-espace": "evenements", "/fr/expositions-evenements": "expositions", "/fr/contact": "contact",
+    "/fr/retraites/painting-in-paradise": "pip", "/fr/retraites/pause-creative-alpine": "encaustics", "/fr/terms-of-use": "conditions_site",
+}
 # Anciennes adresses de la maquette elle-même (v4 et v5)
 ANCIENNES_MAQUETTE = {
     "/retreats/molten-magic": "encaustics", "/retreats/alpine-pause": "encaustics", "/retreats/alpine-encaustics": "encaustics",
