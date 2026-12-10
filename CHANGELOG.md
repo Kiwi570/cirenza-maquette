@@ -25,6 +25,11 @@ Recherche (E2.15) :
 
 Vérifié : 73 pages sur ordinateur et téléphone (146 chargements, aucune erreur de script, aucune image cassée, aucun défilement horizontal), audit statique des liens, des ancres et des redirections.
 
+Après la mise en ligne, le même jour :
+- Vérifié en ligne : les 72 adresses répondent, les 243 redirections répondent 301 vers la bonne page, 18 adresses sans règle répondent 404 ; avant tout choix dans le bandeau, aucun cookie, aucun stockage, aucun appel de mesure ; trois envois réels de formulaires reçus par le Wix de test.
+- Page Espace (D10) : la galerie défilante est nommée par son titre (`aria-labelledby`) au lieu de le répéter ; chaque titre n'existe qu'une fois dans le HTML.
+- `outils/tableau_adresses.py` et `outils/adresses/` : tableau des redirections demandé par Lisa (R5). `REPONSES-LISA-4.md` : compte rendu Z, liste L, réponses S1 et S5.
+
 Ne peut pas être tenu sur l'hébergement Wix de test : adresses sans « .html », redirections, retrait du badge « Built on Wix Headless » et des scripts de mesure Wix (E2.12, E2.13).
 
 ## v8.9 · 9 décembre 2026 · pages plus légères sur téléphone

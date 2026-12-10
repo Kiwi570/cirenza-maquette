@@ -1459,8 +1459,8 @@ def carnet(lang, prof, cle):
         w, h = MED["photos"][src]["800"]
         items.append(f'<li class="carnet__item" style="--r:{w / h:.4f}">{figure_photo(prof, src, en if lang == "en" else fr, "", "fossile carnet__img", "(max-width: 900px) 70vw, 30vw")}</li>')
     return (f'<section class="carnet" data-strate="{e(c["titre"][i])}">'
-            f'<div class="carnet__tete">{surtitre(c["sur"][i])}<h2 class="titre-section">{lettres(c["titre"][i])}</h2></div>'
-            f'<div class="carnet__fenetre" tabindex="0" role="region" aria-label="{e(c["titre"][i])}"><ul class="carnet__piste" data-defile>{"".join(items)}</ul></div></section>')
+            f'<div class="carnet__tete">{surtitre(c["sur"][i])}<h2 class="titre-section" id="carnet-{cle}">{lettres(c["titre"][i])}</h2></div>'
+            f'<div class="carnet__fenetre" tabindex="0" role="region" aria-labelledby="carnet-{cle}"><ul class="carnet__piste" data-defile>{"".join(items)}</ul></div></section>')
 
 
 def avec_carnet(corps, lang, prof, cle):
